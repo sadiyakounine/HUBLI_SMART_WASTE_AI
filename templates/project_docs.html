@@ -1,0 +1,590 @@
+{% extends "base.html" %}
+{% block title %}Hubballi Smart Waste AI – Project Documentation{% endblock %}
+{% block heading %}Hubballi Smart Waste AI – Project Documentation{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>HUBBALLI SMART WASTE AI – PROJECT DOCUMENTATION:</b> Evidence-based technical reference and implementation progress report for the Hubballi municipal cleanliness, AI classification, road-network route optimization, offline GPS telemetry, and WebAuthn authentication system. Every capability below strictly distinguishes <b>IMPLEMENTED</b>, <b>TESTED</b>, <b>SIMULATED</b>, <b>DESIGN ONLY</b>, and <b>PENDING</b>.
+</div>
+
+<section class="panel" style="margin-bottom: 20px;">
+  <div class="panel-header" style="margin-bottom: 12px;">
+    <div>
+      <h2 style="margin: 0; font-size: 20px; color: var(--slate-900);">Hubballi Smart Waste AI – Project Implementation &amp; Progress Report</h2>
+      <p style="margin-top: 4px;">Hubballi Urban Scope Only (Dharwad Strictly Excluded) &middot; Standalone Documentation: <code>docs/HUBBALLI_SMART_WASTE_AI_PROJECT_IMPLEMENTATION_AND_PROGRESS_REPORT.md</code></p>
+    </div>
+    <span class="badge badge-success">Active Project Report</span>
+  </div>
+
+  <!-- NAVIGATION JUMP BAR -->
+  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+    <a href="#sec1" class="btn btn-outline btn-sm">1. Overview &amp; Objectives</a>
+    <a href="#sec2" class="btn btn-outline btn-sm">2. Problem &amp; Solution</a>
+    <a href="#sec3" class="btn btn-outline btn-sm">3. Architecture &amp; Stack</a>
+    <a href="#sec4" class="btn btn-outline btn-sm">4. Implemented Modules</a>
+    <a href="#sec5" class="btn btn-outline btn-sm">5. Backend / Frontend / DB</a>
+    <a href="#sec6" class="btn btn-outline btn-sm">6. API Endpoints</a>
+    <a href="#sec7" class="btn btn-outline btn-sm">7. Security &amp; Audit Fixes</a>
+    <a href="#sec8" class="btn btn-outline btn-sm">8. Testing Results</a>
+    <a href="#sec9" class="btn btn-outline btn-sm">9. Screenshots &amp; Evidence</a>
+    <a href="#sec10" class="btn btn-outline btn-sm">10. Locality &amp; Route Audit</a>
+    <a href="#sec11" class="btn btn-outline btn-sm">11. CCTV Phase 6A Design</a>
+    <a href="#sec12" class="btn btn-outline btn-sm">12. Work Status Matrix</a>
+    <a href="#sec13" class="btn btn-outline btn-sm">13. Limitations &amp; Risks</a>
+    <a href="#sec14" class="btn btn-outline btn-sm">14. Future Roadmap</a>
+    <a href="#sec15" class="btn btn-outline btn-sm">15. Completion Assessment</a>
+  </div>
+</section>
+
+<!-- 1. PROJECT OVERVIEW AND OBJECTIVES -->
+<section id="sec1" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>1. Project Overview and Objectives</h3>
+      <p>Civic waste monitoring, AI classification, and Hubballi-only municipal dispatch prototype</p>
+    </div>
+    <span class="badge badge-success">IMPLEMENTED (Local Prototype)</span>
+  </div>
+  <div style="font-size: 13px; line-height: 1.75; color: var(--slate-700);">
+    <p><b>Hubballi Smart Waste AI</b> is a Flask + MySQL + Machine Learning municipal waste-management and cleanliness monitoring system scoped strictly to <b>Hubballi city</b> (with neighboring Dharwad explicitly excluded across validation, routing, and telemetry layers).</p>
+    <ul style="margin: 6px 0 0 20px;">
+      <li>Provide citizen garbage reporting with automated tracking codes (<code>HBL-2026-XXXXXX</code>) and 5-stage public resolution visibility.</li>
+      <li>Assist categorization and dispatch via TF-IDF + Logistic Regression NLP, Random Forest urgency scoring, TF-IDF cosine duplicate detection, and MobileNetV2 image classification.</li>
+      <li>Model Hubballi-only refuse vehicle routes over a 40-locality / 139-edge road graph enforcing directional restrictions (such as Broadway &rarr; Durgad Bail one-way).</li>
+      <li>Establish a vendor-neutral offline GPS telemetry backend contract (<code>phone_gps</code> + future <code>dedicated_tracker</code>) and FIDO2/WebAuthn passkey security for ordinary users and administrators.</li>
+      <li>Clearly segregate simulated records, architectural specs (CCTV Phase 6A), and unresolved statutory GIS boundaries rather than overclaiming field deployment.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2. PROBLEM STATEMENT AND PROPOSED SOLUTION -->
+<section id="sec2" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>2. Problem Statement and Proposed Solution</h3>
+      <p>Addressing unverified dumping intake, manual dispatch gaps, and route inefficiency in Hubballi</p>
+    </div>
+  </div>
+  <div class="two-col-grid" style="font-size: 13px; line-height: 1.7; color: var(--slate-700);">
+    <div>
+      <h4 style="color: #991b1b; font-size: 14px; margin-bottom: 6px;">Problem Statement</h4>
+      <ul style="margin-left: 18px;">
+        <li>Misrouted civic grievances due to free-text locations crossing Hubballi–Dharwad boundaries or lacking locality coordinates.</li>
+        <li>Slow manual triage of Wet, Dry, Sanitary, and Special-care waste and repeated filings near existing complaints.</li>
+        <li>Lack of transparent before/after cleanup accountability and role-isolated supervisor workflows.</li>
+        <li>Poor network resilience during field GPS logging and risks of passwordless or weak authentication shortcuts.</li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="color: #065f46; font-size: 14px; margin-bottom: 6px;">Proposed &amp; Implemented Solution</h4>
+      <ul style="margin-left: 18px;">
+        <li>Catalogued 40-locality Hubballi intake validation rejecting Dharwad localities and mapping approved entries to provisional reference coordinates.</li>
+        <li>Dual ML pipeline (text NLP + MobileNetV2 computer vision) plus multi-criteria hotspot scoring <code>S(L)</code>.</li>
+        <li>Role-based portals for citizens, cleaning supervisors, and HDMC administrators backed by CSRF protection, session timeouts, and WebAuthn passkeys.</li>
+        <li>Vendor-neutral offline GPS batch ingestion API (Stage 2.2) alongside clean architectural isolation for un-deployed CCTV Phase 6A specs.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 3. SYSTEM ARCHITECTURE AND TECHNOLOGY STACK -->
+<section id="sec3" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>3. System Architecture and Technology Stack</h3>
+      <p>Modular Python Flask backend, browser client layer, ML/optimization engines, and MySQL persistence</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Technology / Components Verified in Repository</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Web Backend</b></td>
+          <td>Python 3.10, Flask 3.x (<code>app.py</code>), <code>python-dotenv</code>, <code>werkzeug.security</code> (<code>scrypt</code>), <code>mysql-connector-python&gt;=8.3</code></td>
+          <td><span class="badge badge-success">IMPLEMENTED</span></td>
+        </tr>
+        <tr>
+          <td><b>Frontend &amp; GIS UI</b></td>
+          <td>Jinja2 HTML5/CSS3 templates, vanilla JS (<code>static/app.js</code>, <code>static/webauthn_client.js</code>), Leaflet.js 1.9.4 (OpenStreetMap), Chart.js, EN/KN/HI UI switcher</td>
+          <td><span class="badge badge-success">IMPLEMENTED</span></td>
+        </tr>
+        <tr>
+          <td><b>AI &amp; ML Engines</b></td>
+          <td>Scikit-Learn (TF-IDF Logistic Regression + Random Forest 150 trees + Cosine Duplicate Detector in <code>ml/</code>), TensorFlow/Keras MobileNetV2 (<code>services/image_classifier.py</code>)</td>
+          <td><span class="badge badge-success">IMPLEMENTED / TESTED</span></td>
+        </tr>
+        <tr>
+          <td><b>Routing &amp; Spatial Data</b></td>
+          <td>Dijkstra shortest-path, Priority Nearest Neighbour, 2-Opt TSP, Sector-Sweep VRP (<code>services/route_optimizer.py</code>, <code>data/route_network/hubballi_road_network.json</code>)</td>
+          <td><span class="badge badge-success">IMPLEMENTED / TESTED</span></td>
+        </tr>
+        <tr>
+          <td><b>24/7 Live Monitoring &amp; Tracking</b></td>
+          <td><code>services/live_monitoring.py</code> (40-locality state machine, background daemon watchdog thread, dynamic cleanliness scoring, online/stale/offline vitality, alert deduplication, daily/weekly/monthly reports) backed by <code>services/monitoring_redis_store.py</code> (Redis 7.x multi-worker adapter, atomic leader election, heartbeat sorted sets, safe degraded mode)</td>
+          <td><span class="badge badge-success">IMPLEMENTED / TESTED (31/31 Isolated Tests [20 Service + 11 Redis]; Physical Daemon &amp; Hardware GPS Pending)</span></td>
+        </tr>
+        <tr>
+          <td><b>Authentication &amp; WebAuthn</b></td>
+          <td><code>webauthn&gt;=2.1,&lt;3.0</code> (2.8.0), <code>cryptography</code>, <code>cbor2</code>; Stage 1 session/CSRF/secret hardening + <code>services/webauthn_auth.py</code></td>
+          <td><span class="badge badge-warning">IMPLEMENTED (Isolated Tested; Live MySQL/Browser PENDING)</span></td>
+        </tr>
+        <tr>
+          <td><b>Offline GPS Backend</b></td>
+          <td><code>services/gps_telemetry.py</code> (SHA-256 Bearer auth, bounded chunked JSON batch API, dual-source state without averaging) backed by <code>InMemoryGpsTelemetryRepository</code></td>
+          <td><span class="badge badge-low">IMPLEMENTED CONTRACT (Non-Persistent In-Memory Only)</span></td>
+        </tr>
+        <tr>
+          <td><b>Database</b></td>
+          <td>MySQL 8.0 schema (<code>database/schema.sql</code>, <code>database/migration_complete.sql</code>, <code>database/backup_restore.py</code>)</td>
+          <td><span class="badge badge-warning">CORE 12 TABLES DEPLOYABLE; WEBAUTHN MIGRATION PENDING APPROVAL</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 4. IMPLEMENTED MODULES AND FEATURES -->
+<section id="sec4" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>4. Implemented Modules and Features</h3>
+      <p>Status-tagged inventory across all 11 functional and architectural areas</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Module / Feature</th>
+          <th>Repository Implementation Summary</th>
+          <th>Classification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Garbage Reporting &amp; Hotspots</b></td>
+          <td><code>/report</code> validates against 40 Hubballi localities &amp; Dharwad exclusion, generates tracking code <code>HBL-2026-XXXXXX</code>, runs NLP + duplicate check (<code>ml/duplicate_detector.py</code>), and feeds MCDA severity ranking <code>S(L)</code> on dashboard.</td>
+          <td><span class="badge badge-success">IMPLEMENTED</span></td>
+        </tr>
+        <tr>
+          <td><b>Citizen, Shopkeeper &amp; Residential Responsibilities &amp; Drainage Resilience</b></td>
+          <td>Public <code>/register</code> signup (citizens), enhanced Drainage &amp; Flood Reports (<code>/drainage</code> — with <b>+ Add Affected Area</b> user intake, <b>+ Report Drainage/Flood Issue</b> complaint intake, <code>DRN-2026-</code> reference numbers, 4-stage tracking stepper, private contact protection, and schema proposal), complaint feedback <code>/feedback/&lt;id&gt;</code>, segregation guide (<code>/segregation</code>), and register views <code>/shops</code> &amp; <code>/residential</code>.</td>
+          <td><span class="badge badge-success">IMPLEMENTED / TESTED (Drainage Module 12/12 Isolated Tests; Advisory 100m Concepts Not Enforced Digitally)</span></td>
+        </tr>
+        <tr>
+          <td><b>Violation Records, Warnings &amp; Proposed Penalties</b></td>
+          <td><code>/violations</code> displays <code>violation_records</code> (<code>subject_type</code>, <code>verification_status</code>, <code>warning_stage</code>, <code>resolution_status</code>) with explicit banner clarifying no automatic guilt or fine enforcement.</td>
+          <td><span class="badge badge-low">PROTOTYPE RECORD-KEEPING ONLY (No Automated Penalty Engine)</span></td>
+        </tr>
+        <tr>
+          <td><b>Cleanup Task Management</b></td>
+          <td><code>/admin/assign/&lt;id&gt;</code> creates <code>cleanup_tasks</code>; supervisors use <code>/staff/tasks</code>, <code>/staff/update/&lt;id&gt;</code>, <code>/staff/complete/&lt;id&gt;</code> with photo upload; hardened by FIX 3 (<code>@role_required("staff", "admin")</code> + <code>assigned_staff_id</code> ownership).</td>
+          <td><span class="badge badge-success">IMPLEMENTED &amp; ISOLATED TESTED</span></td>
+        </tr>
+        <tr>
+          <td><b>Smart Bins &amp; IoT Monitoring</b></td>
+          <td><code>/smart-bins</code> and <code>/api/map-data</code> display fill levels (&gt;85% overflowing badge) seeded in <code>smart_bins</code>.</td>
+          <td><span class="badge badge-neutral">SIMULATED (No Physical Ultrasonic IoT Sensors)</span></td>
+        </tr>
+        <tr>
+          <td><b>Vehicle &amp; Offline GPS Tracking Architecture</b></td>
+          <td><code>/vehicles</code> UI reads seeded <code>collection_vehicles</code> (SIMULATED). Separately, Stage 2.2 offline GPS API (<code>/api/gps/v1/locations/batch</code>, <code>/latest</code>) validates 16 fields, SHA-256 Bearer auth, separate <code>phone_gps</code> &amp; <code>dedicated_tracker</code> states, and adapter dispatch (24/24 isolated tests).</td>
+          <td><span class="badge badge-low">UI SIMULATED / API CONTRACT IMPLEMENTED (In-Memory; Android &amp; DB Persistence PENDING)</span></td>
+        </tr>
+        <tr>
+          <td><b>Collection Fleet &amp; Locality Management (+ Add Area)</b></td>
+          <td><code>/vehicles</code> (<code>templates/fleet_vehicles.html</code>) features a prominent <b>+ Add Area</b> button and modal dialog for adding urban Hubballi localities (required name, optional description/address details). Backed by <code>services/fleet_area_manager.py</code>: citizen submissions are tagged <code>Pending Approval</code>; admins directly register <code>Approved</code> areas; admin queue supports single-click approval (<code>/admin/fleet/areas/&lt;id&gt;/approve</code>) and rejection (<code>/admin/fleet/areas/&lt;id&gt;/reject</code>); only approved areas enter active fleet coverage and dynamically sync into 24/7 live monitoring (<code>LiveMonitoringService.add_monitored_area()</code>). Enforces case-insensitive duplicate prevention, strict Hubballi boundaries (rejects Dharwad), and immutable preservation of all 40 canonical catalogue localities.</td>
+          <td><span class="badge badge-success">IMPLEMENTED &amp; ISOLATED TESTED (12/12 Isolated Tests; Zero DB Calls)</span></td>
+        </tr>
+        <tr>
+          <td><b>24/7 Area-Wise Live Monitoring &amp; Tracking</b></td>
+          <td>Dedicated 24/7 dashboard (<code>/monitoring</code>, <code>templates/live_monitoring.html</code>) powered by <code>services/live_monitoring.py</code>: 40 canonical Hubballi localities, dynamic cleanliness scoring ($0-100$), real-time vehicle vitality (Online/Stale/Offline), last-known GPS preservation, automated alert engine with deduplication (Garbage Accumulation, Drainage Overflow, Vehicle Offline), staff/admin ACK/Resolve actions with CSRF/RBAC, and Daily/Weekly/Monthly historical reports. Tier 1 Redis persistence adapter (<code>services/monitoring_redis_store.py</code>) provides multi-worker WSGI state sync, atomic Redlock leader election, heartbeat sorted sets, event deduplication, and safe degraded mode reporting.</td>
+          <td><span class="badge badge-success">IMPLEMENTED &amp; ISOLATED TESTED (31/31 Isolated Tests [20 Service + 11 Redis]; Physical Daemon &amp; Hardware GPS Pending)</span></td>
+        </tr>
+        <tr>
+          <td><b>Hubballi Locality Catalogue &amp; Route Optimization</b></td>
+          <td><code>/routes</code> &amp; <code>/api/optimize-route</code> plan TSP/2-Opt/NN/VRP capacity-constrained loops across 40 Hubballi localities (11 Dharwad localities excluded); 40 nodes / 139 edges / 122.75 km graph; fuel/time/CO<sub>2</sub> numbers derive from configured assumptions.</td>
+          <td><span class="badge badge-success">ROUTING IMPLEMENTED &amp; TESTED (Savings Metrics SIMULATED)</span></td>
+        </tr>
+        <tr>
+          <td><b>Maps &amp; Smart Monitoring Dashboard</b></td>
+          <td><code>dashboard.html</code> + <code>static/app.js</code> render Leaflet OpenStreetMap clustering within Hubballi bounding box, client-side status/priority/category filters, 4 Chart.js charts, MCDA hotspot list, and EN/KN/HI UI text switching.</td>
+          <td><span class="badge badge-success">IMPLEMENTED (Uses Seeded Demo Records Locally)</span></td>
+        </tr>
+        <tr>
+          <td><b>Waste Classification (MobileNetV2 + NLP)</b></td>
+          <td><code>services/image_classifier.py</code> loads <code>ml/mobilenetv2_waste_classifier.keras</code> (4 classes, 98.48% benchmark validation accuracy over 1,444 validation images; independent <code>test/</code> set unavailable and 6 augmented <code>Sanitary/</code> duplicates identified across train/val) via <code>/api/classify-image</code> and <code>/ai</code>; <code>ml/predictor.py</code> runs NLP category/priority models trained on 192 synthetic samples.</td>
+          <td><span class="badge badge-success">IMPLEMENTED &amp; BENCHMARKED (Benchmark/Synthetic Data Only)</span></td>
+        </tr>
+        <tr>
+          <td><b>Green Spaces &amp; Tree Plantation Monitoring</b></td>
+          <td><code>/green</code> queries <code>green_spaces</code> (site, area, activity, planned/planted tree counts, maintenance status) as an advisory register.</td>
+          <td><span class="badge badge-low">PROTOTYPE RECORD REGISTER</span></td>
+        </tr>
+        <tr>
+          <td><b>User / Admin Auth &amp; WebAuthn Passkeys</b></td>
+          <td><code>/login</code>, <code>/register</code>, <code>/account/security</code>, <code>/admin/portal</code>, <code>/api/webauthn/*</code>, <code>/api/admin/webauthn/*</code> support password login, admin step-up, FIDO2 P-256 registration/login, revocation/removal, session hardening, and FIX 1/2/3 security fixes.</td>
+          <td><span class="badge badge-warning">IMPLEMENTED, ISOLATED TESTED &amp; AUTOMATED BROWSER QA COMPLETED (Live MySQL &amp; Physical Windows Hello Hardware QA PENDING MANUAL VERIFICATION)</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 5. BACKEND, FRONTEND AND DATABASE ARCHITECTURE -->
+<section id="sec5" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>5. Backend, Frontend and Database Architecture</h3>
+      <p>Application structure, query isolation, and schema tables</p>
+    </div>
+  </div>
+  <div style="font-size: 13px; line-height: 1.75; color: var(--slate-700);">
+    <p><b>Backend Layer (<code>app.py</code> &amp; <code>services/</code>):</b> Parameterized MySQL helpers (<code>query_all</code>, <code>query_one</code>, <code>execute</code>, and atomic <code>execute_in_transaction</code>) require environment credentials via <code>get_db_config()</code> with zero hardcoded fallback passwords. Dedicated service modules isolate ML inference (<code>services/image_classifier.py</code>), locality data (<code>services/hubballi_localities.py</code>), route graphs (<code>services/route_optimizer.py</code>), GPS telemetry (<code>services/gps_telemetry.py</code>), and WebAuthn passkeys (<code>services/webauthn_auth.py</code>).</p>
+    <p><b>Frontend Layer (<code>templates/</code> &amp; <code>static/</code>):</b> Server-rendered Jinja2 templates extend <code>base.html</code>, carrying <code>&lt;meta name="csrf-token"&gt;</code> and client-side Leaflet, Chart.js, and WebAuthn helpers (<code>static/app.js</code>, <code>static/webauthn_client.js</code>).</p>
+    <p><b>Database Schema (<code>database/schema.sql</code> &amp; <code>database/migration_complete.sql</code>):</b> Defines 12 core tables (<code>users</code>, <code>garbage_reports</code>, <code>smart_bins</code>, <code>collection_vehicles</code>, <code>cleanup_tasks</code>, <code>drainage_reports</code>, <code>complaint_feedback</code>, <code>audit_logs</code>, <code>shops</code>, <code>residential_streets</code>, <code>violation_records</code>, <code>green_spaces</code>) plus 2 pending WebAuthn tables in <code>migration_complete.sql</code> (<code>user_webauthn_credentials</code>, <code>webauthn_challenges</code> — DDL ready, DBA migration execution <b>PENDING</b>).</p>
+  </div>
+</section>
+
+<!-- 6. API FUNCTIONALITY AND INTEGRATIONS IMPLEMENTED -->
+<section id="sec6" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>6. API Functionality and Integrations Implemented</h3>
+      <p>REST/JSON endpoints verified in <code>app.py</code></p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Endpoint</th>
+          <th>Method &amp; Auth</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>/api/map-data</code></td><td><code>GET</code> (Public)</td><td>Returns reports, simulated bins, and fleet vehicles for dashboard Leaflet rendering.</td></tr>
+        <tr><td><code>/api/predict-waste</code></td><td><code>POST</code> (CSRF)</td><td>Real-time TF-IDF + Random Forest prediction of waste category and priority.</td></tr>
+        <tr><td><code>/api/classify-image</code></td><td><code>POST</code> (CSRF, Multipart)</td><td>Runs MobileNetV2 waste image classification and returns class probabilities.</td></tr>
+        <tr><td><code>/api/optimize-route</code></td><td><code>POST</code> (CSRF)</td><td>Computes optimized Hubballi TSP/VRP collection sequences from road graph.</td></tr>
+        <tr><td><code>/api/hubballi-localities</code></td><td><code>GET</code> (Public)</td><td>Searches/filters the 40-entry Hubballi locality register.</td></tr>
+        <tr><td><code>/api/gps/v1/locations/batch</code></td><td><code>POST</code> (Bearer Token)</td><td>Headless batch ingestion (max 100 fixes / 256 KB) for <code>phone_gps</code> &amp; <code>dedicated_tracker</code> (volatile in-memory).</td></tr>
+        <tr><td><code>/api/gps/v1/vehicles/&lt;id&gt;/latest</code></td><td><code>GET</code> (Bearer Token)</td><td>Per-device and primary non-averaged vehicle GPS state retrieval.</td></tr>
+        <tr><td><code>/monitoring</code></td><td><code>GET</code> (Public)</td><td>Dedicated 24/7 Area-Wise Live Monitoring &amp; Tracking dashboard with Leaflet map, area cards, fleet vitality, alerts feed, and time-series selector.</td></tr>
+        <tr><td><code>/api/monitoring/summary</code></td><td><code>GET</code> (Public)</td><td>Returns overall municipal cleanliness KPI, area breakdown, fleet status counts, active alerts count, and watchdog vitality.</td></tr>
+        <tr><td><code>/api/monitoring/areas[&lt;name&gt;]</code></td><td><code>GET</code> (Public)</td><td>Returns cleanliness scores, pending complaints, active drainage incidents, and assigned vehicles for 40 Hubballi areas (citizen private contact masked).</td></tr>
+        <tr><td><code>/api/monitoring/vehicles</code></td><td><code>GET</code> (Public)</td><td>Live vehicle tracking feed with coordinates, speed, heading, heartbeat age, and Online/Stale/Offline connectivity status.</td></tr>
+        <tr><td><code>/api/monitoring/alerts</code></td><td><code>GET</code> (Public)</td><td>Lists deduplicated incident alerts (Garbage Accumulation, Drainage Overflow, Vehicle Offline) with severity and occurrence count.</td></tr>
+        <tr><td><code>/api/monitoring/alerts/&lt;id&gt;/ack|resolve</code></td><td><code>POST</code> (<code>staff/admin</code> + CSRF)</td><td>Acknowledges or resolves active incident alerts; role-enforced and audit-logged.</td></tr>
+        <tr><td><code>/api/monitoring/health</code></td><td><code>GET</code> (Public)</td><td>Returns watchdog thread health, uptime seconds, tick count, and areas monitored count.</td></tr>
+        <tr><td><code>/api/monitoring/reports</code></td><td><code>GET</code> (Public)</td><td>Computes historical time-series analytics across daily, weekly, or monthly timeframes.</td></tr>
+        <tr><td><code>/fleet/areas/add</code></td><td><code>POST</code> (Session + CSRF)</td><td>Registers a new Hubballi locality. Citizens submit for admin review (<code>Pending Approval</code>); admins immediately approve (<code>Approved</code>) and activate into fleet. Rejects Dharwad and duplicates.</td></tr>
+        <tr><td><code>/admin/fleet/areas/&lt;id&gt;/approve</code></td><td><code>POST</code> (<code>admin</code> + CSRF)</td><td>Approves a pending citizen-submitted area, activating it in the active collection fleet and live monitoring registry.</td></tr>
+        <tr><td><code>/admin/fleet/areas/&lt;id&gt;/reject</code></td><td><code>POST</code> (<code>admin</code> + CSRF)</td><td>Rejects a pending citizen-submitted area, keeping it excluded from the active collection fleet.</td></tr>
+        <tr><td><code>/api/fleet/areas</code></td><td><code>GET</code> (Public)</td><td>Returns JSON lists of active collection fleet coverage areas (canonical 40 + approved custom) and pending submissions.</td></tr>
+        <tr><td><code>/api/captcha/refresh</code></td><td><code>GET/POST</code> (Public)</td><td>Generates and returns a fresh security CAPTCHA challenge (SVG + challenge ID) for the active login session.</td></tr>
+        <tr><td><code>/api/auth/step-up-password</code></td><td><code>POST</code> (Session + CSRF)</td><td>Password re-verification unlocking WebAuthn enrollment window (180s admin / 300s user).</td></tr>
+        <tr><td><code>/api/webauthn/register/options|verify</code></td><td><code>POST</code> (Session + CSRF + Origin)</td><td>Generates registration challenge and verifies FIDO2 credential attestation.</td></tr>
+        <tr><td><code>/api/webauthn/login/options|verify</code></td><td><code>POST</code> (CSRF + Origin)</td><td>Issues single-use challenge and authenticates user/admin via WebAuthn assertion.</td></tr>
+        <tr><td><code>/api/webauthn/credentials*</code></td><td><code>GET/POST</code> (Session + Ownership)</td><td>Lists, revokes, or removes the authenticated user's own passkeys.</td></tr>
+        <tr><td><code>/api/admin/webauthn/credentials*</code></td><td><code>GET/POST</code> (<code>admin</code> + CSRF)</td><td>Lists all system passkeys and revokes/removes compromised credentials.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 7. SECURITY IMPROVEMENTS AND AUTHENTICATION PROTECTIONS -->
+<section id="sec7" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>7. Security Improvements and Authentication Protections</h3>
+      <p>Stage 1 hardening, Stage 2 WebAuthn passkeys, independent security audit, and High-Risk Remediations (FIX 1–3)</p>
+    </div>
+    <span class="badge badge-warning">HIGH-RISK FIXES TESTED IN ISOLATION; MEDIUM/LOW BACKLOG OPEN</span>
+  </div>
+  <div style="font-size: 13px; line-height: 1.75; color: var(--slate-700);">
+    <ul style="margin: 6px 0 12px 20px;">
+      <li><b>Stage 1 Auth, Secret &amp; CSRF Hardening:</b> Removed hardcoded static <code>SECRET_KEY</code> fallback (<code>validate_secret_key_for_startup</code>), enforced <code>HttpOnly</code> + <code>SameSite=Lax</code> cookies (<code>Secure</code> via <code>HTTPS_ENABLED</code>), added idle (30 min) and max-age (8h) session expiry, full session regeneration (<code>session.clear()</code>) + CSRF rotation on login, <code>POST /logout</code>, <code>POST /admin/backup</code>, CSRF enforcement on forms and JS <code>fetch()</code>, and disabled passwordless <code>/quick-login/admin</code> by default.</li>
+      <li><b>Stage 2 WebAuthn Biometric Authentication:</b> Public-key-only storage (<code>user_webauthn_credentials</code>), forbidden raw biometric payload rejection (<code>FORBIDDEN_BIOMETRIC_DATA</code>), strict user verification (<code>UV=1</code>), origin/RP ID/signature/monotonic <code>sign_count</code> checks, and strict separation blocking ordinary-user passkeys from administrator login.</li>
+      <li><b>Independent Security Audit (<code>ADMIN_USER_BIOMETRIC_LOGIN_SECURITY_AUDIT.md</code>):</b> Passed 12/15 checks at code/isolated level; flagged 0 CRITICAL and 3 HIGH defects.</li>
+      <li><b>High-Risk Remediation Completed (<code>ADMIN_USER_BIOMETRIC_HIGH_RISK_FIX_REPORT.md</code>):</b>
+        <ul style="margin: 4px 0 4px 20px;">
+          <li><b>FIX 1 (Challenge Replay Race):</b> Updated <code>MySqlWebAuthnRepository.consume_challenge()</code> to run a conditional <code>UPDATE ... WHERE challenge_id = %s AND consumed = FALSE</code> inside <code>execute_in_transaction()</code> verifying <code>rowcount == 1</code> and failing closed if unconfigured.</li>
+          <li><b>FIX 2 (Hardcoded DB Password Removed):</b> Replaced hardcoded <code>DB_PASSWORD</code> default in <code>get_db()</code> with strict <code>get_db_config()</code> / <code>DatabaseConfigurationError</code> env checks.</li>
+          <li><b>FIX 3 (Staff Endpoint IDOR/RBAC):</b> Protected <code>/staff/tasks</code>, <code>/staff/update/&lt;id&gt;</code>, and <code>/staff/complete/&lt;id&gt;</code> with <code>@role_required("staff", "admin")</code> plus <code>_authorize_staff_task_mutation()</code> enforcing <code>assigned_staff_id</code> ownership.</li>
+        </ul>
+      </li>
+      <li><b>Stage 2 Automated Browser &amp; WebAuthn QA (COMPLETED):</b>
+        <ul style="margin: 4px 0 4px 20px;">
+          <li><b>Microsoft Edge Live Browser Verification:</b> Headless Edge loaded <code>http://localhost:5000/login</code> against mock repository (zero live MySQL access); successfully detected OS-level platform authenticator via <code>PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable() == true</code> and rendered dynamic UI banner: <i>"Platform biometric authenticator detected (e.g., Windows Hello / device passkey ready)."</i> (Screenshot preserved: <code>docs/screenshots/edge_webauthn_login_page.png</code>).</li>
+          <li><b>Google Chrome Live Browser Verification:</b> Headless Chrome verified DOM capability detection and fallback UI styling (<code>isUserVerifyingPlatformAuthenticatorAvailable() == false</code> in headless sandbox), rendering: <i>"No local platform biometric authenticator reported as active. External/cross-device FIDO2 passkeys or username/password login remain available."</i> (Screenshot preserved: <code>docs/screenshots/chrome_webauthn_login_page.png</code>).</li>
+          <li><b>API Contract Negotiation:</b> Verified challenge options endpoints (missing username &rarr; HTTP 400 <code>USERNAME_REQUIRED</code>; non-existent user &rarr; HTTP 404 <code>BIOMETRIC_UNAVAILABLE_FOR_ACCOUNT</code>; user with no registered credentials &rarr; HTTP 404 <code>NO_ACTIVE_PASSKEYS</code>; enrolled user &rarr; HTTP 200 with 32-byte single-use challenge and <code>publicKey=True</code>).</li>
+          <li><b>Password Fallback Verification:</b> Validated that users can authenticate seamlessly via standard credentials (<code>citizen_sneha</code> + password + single-use vector CAPTCHA) returning HTTP 302 redirect to home.</li>
+          <li><b>Physical Biometric Hardware Boundary:</b> Physical Windows Hello registration and authentication gestures (fingerprint sensor touch, infrared facial scan, OS <code>Consent.exe</code> dialogs) remain <b>BLOCKED / PENDING MANUAL VERIFICATION</b> because automated headless test scripts cannot physically actuate user biometric sensors.</li>
+        </ul>
+      </li>
+      <li><b>Login Rate Limiting &amp; Brute-Force Throttling:</b> Implemented thread-safe sliding-window rate limiter (<code>services/login_rate_limiter.py</code>) tracking failed login attempts per client IP and normalized username (5 failures in 300s window triggering 300s cooldown). Returns HTTP 429 Too Many Requests with standard <code>Retry-After</code> headers and user feedback countdown. Automated counter reset on successful authentication, strict resistance to account enumeration (identical 429 response regardless of username existence), no permanent account lockouts in MySQL, zero external package dependencies, and explicit architectural disclosure of single-process in-memory isolation in multi-worker WSGI deployments.</li>
+      <li><b>Open Security &amp; Verification Backlog (PENDING):</b> Stage 2 automated browser and API QA is <b>COMPLETED</b>; however, physical Windows Hello biometric sensor gestures, live MySQL InnoDB concurrency under real multi-threaded locking, and remaining MEDIUM/LOW audit items (case-sensitive <code>ascii_bin</code> collation for WebAuthn IDs, missing <code>users.is_active</code> column, step-up confirmation on credential revoke/remove, disabling <code>debug=True</code> outside dev, <code>FLASK_STRICT_SECURITY=true</code> in prod) remain <b>PENDING MANUAL VERIFICATION / DBA DEPLOYMENT</b>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8. TESTING PERFORMED, WITH EXACT TEST COUNTS AND RESULTS -->
+<section id="sec8" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>8. Testing Performed, with Exact Test Counts and Results</h3>
+      <p>Strict separation between newly verified isolated suites and historical DB-connected suites</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Test Suite File</th>
+          <th>Verification Scope</th>
+          <th>Execution Status &amp; Exact Counts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>tests/test_live_monitoring_isolated.py</code></td>
+          <td>40-locality catalogue initialization (Dharwad excluded), cleanliness scoring &amp; status transitions, live telemetry ingestion, vehicle connectivity (Online/Stale/Offline), last known GPS preservation, alert generation &amp; deduplication, alert lifecycle (Ack/Resolve), staff/admin RBAC + CSRF, time-series reporting, watchdog health, server restart recovery, citizen privacy protection, duplicate thread prevention, acknowledged alert status preservation, multi-vehicle offline isolation, and Dharwad API query rejection</td>
+          <td><span class="badge badge-success">TESTED (20 / 20 PASSED, 0 failed; get_db blocked)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_drainage_isolated.py</code></td>
+          <td>'+ Add Affected Area' user intake &amp; pending verification marking, '+ Report Drainage/Flood Issue' form, reference number <code>DRN-2026-</code> generation, 4-stage tracking stepper, contact privacy protection, staff/admin update authorization, and Dharwad locality exclusion</td>
+          <td><span class="badge badge-success">TESTED (12 / 12 PASSED, 0 failed; get_db blocked)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_webauthn_and_auth_security_isolated.py</code></td>
+          <td>Stage 1 auth/CSRF/session, Stage 2 WebAuthn virtual P-256 authenticator, FIX 1 mocked transaction concurrency (<code>test_10</code>), FIX 2 env DB config (<code>test_11</code>), FIX 3 staff RBAC/ownership (<code>test_12</code>), documentation rename &amp; navigation labels (<code>test_13</code>)</td>
+          <td><span class="badge badge-success">TESTED (13 / 13 PASSED, 0 failed; get_db blocked)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_gps_telemetry_isolated.py</code></td>
+          <td>Offline dual-source GPS API, 16-field contract, SHA-256 auth, token revocation, bounded chunk reads, Hubballi/Dharwad bounds</td>
+          <td><span class="badge badge-success">TESTED (24 / 24 PASSED, 0 failed; get_db blocked)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_route_optimizer_isolated.py</code></td>
+          <td>40-locality classification, 11 Dharwad exclusions, 1-way Broadway rule, depot return, VRP capacity &amp; provenance checks</td>
+          <td><span class="badge badge-success">TESTED (15 / 15 PASSED, 0 failed; no DB)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_redis_persistence_isolated.py</code></td>
+          <td>Redis persistence store adapter: connection failure fallback, automatic reconnection, restart state survival, multi-worker consistency, distributed watchdog leader election (atomic Redlock Lua release), lease expiry/takeover, alert lifecycle, heartbeat sorted sets, and event deduplication</td>
+          <td><span class="badge badge-success">TESTED (11 / 11 PASSED, 0 failed; get_db blocked)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_fleet_areas_isolated.py</code></td>
+          <td>Collection Fleet &amp; Locality Management: <code>+ Add Area</code> button &amp; modal visibility, form validation (rejecting empty/short names), case-insensitive duplicate prevention against 40 canonical catalogue localities &amp; aliases, duplicate prevention against custom areas, strict Hubballi urban limits &amp; Dharwad exclusion, citizen submission (<code>Pending Approval</code>) workflow, admin direct addition (<code>Approved</code>) workflow, admin approval workflow, admin rejection workflow, unauthorized user rejection, 40 canonical localities immutable baseline preservation, and zero database access guarantee</td>
+          <td><span class="badge badge-success">TESTED (12 / 12 PASSED, 0 failed; get_db blocked)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_auth_captcha_and_confirmation_isolated.py</code></td>
+          <td>Hardened Login CAPTCHA &amp; Registration Password Confirmation: pure vector geometric path (<path>) rendering with zero <text> tags, cryptographic HMAC-SHA256 representation in session cookies (zero plaintext in cookies/HTML/API), thread-safe server-side challenge registry, mandatory client challenge ID enforcement, rejection of missing, incorrect, expired, and already-used CAPTCHAs, automated regeneration after failed attempt, <code>/api/captcha/refresh</code> endpoint, registration password confirmation with real-time matching indicator, mismatch rejection with clear feedback, zero storage of confirm password in DB, password hashing preservation, and database isolation guarantee</td>
+          <td><span class="badge badge-success">TESTED (17 / 17 PASSED, 0 failed; get_db blocked)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_login_rate_limiting_isolated.py</code></td>
+          <td>Login Rate Limiting &amp; Brute-Force Throttling: attempt limits under threshold (1–4 attempts), 5th failure lockout triggering HTTP 429 &amp; <code>Retry-After</code> header, temporary cooldown expiry without permanent lockout, counter reset upon successful authentication, client IP isolation, account-level tracking across distributed IPs, anti-enumeration protection (identical 429 behavior for existent vs non-existent accounts), mandatory visual CAPTCHA integration during rate limiting, JSON response formatting, and zero database access guarantee (<code>get_db()</code> blocked)</td>
+          <td><span class="badge badge-success">TESTED (10 / 10 PASSED, 0 failed; get_db blocked)</span></td>
+        </tr>
+        <tr>
+          <td><code>scratch/test_browser_webauthn.py</code></td>
+          <td>Stage 2 Automated Browser &amp; WebAuthn QA: Headless Microsoft Edge &amp; Google Chrome rendering, <code>PublicKeyCredential</code> platform authenticator detection, WebAuthn challenge negotiation API contract, and username/password fallback with single-use visual CAPTCHA (mocked repository, zero live MySQL access)</td>
+          <td><span class="badge badge-success">QA COMPLETED (Automated Browser &amp; API: PASS; Physical Windows Hello: PENDING MANUAL VERIFICATION)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_redis_live_integration.py</code></td>
+          <td>Physical network Redis socket &amp; wire integration probe (strictly disposable keys <code>hubli:test_disposable:*</code>; reports explicit pending status when physical Redis is offline)</td>
+          <td><span class="badge badge-warning">PENDING DAEMON (10 pending/skipped; physical Redis offline)</span></td>
+        </tr>
+        <tr>
+          <td><b>Historical Stage 2 Isolated Discovery Snapshot (<code>9</code> Suites)</b></td>
+          <td>Historical Stage 2 baseline across 9 modules (10 Rate Limiting + 17 Auth CAPTCHA/Confirmation + 20 Live Monitoring + 11 Redis Persistence + 12 Drainage + 12 Fleet Areas + 13 WebAuthn/auth + 24 GPS + 15 Routing; <code>get_db()</code> blocked)</td>
+          <td><span class="badge badge-neutral">HISTORICAL: 134 / 134 PASSED</span></td>
+        </tr>
+        <tr>
+          <td><b>Current Verified Isolated Discovery Suite (<code>24</code> Suites, <code>test_*_isolated.py</code>)</b></td>
+          <td>Complete post-restoration isolated suite across all 24 <code>*_isolated.py</code> modules (including Stage 2, P2-04 DB safety, IoT, CCTV, GPS repo, ward/route audit &amp; ML leakage tests; <code>get_db()</code> strictly blocked)</td>
+          <td><span class="badge badge-success">CURRENT: 253 / 253 PASSED (0 failed, 0 skipped; get_db blocked)</span></td>
+        </tr>
+        <tr>
+          <td><code>ml/evaluate_image_classifier.py</code></td>
+          <td>Read-only MobileNetV2 benchmark evaluation (<code>compile=False</code>) over 1,444 validation images across 4 classes (independent <code>test/</code> set pending)</td>
+          <td><span class="badge badge-success">TESTED (98.48% validation accuracy, 1,422 / 1,444 correct)</span></td>
+        </tr>
+        <tr>
+          <td><code>tests/test_image_classifier.py</code> (8 tests)</td>
+          <td>MobileNetV2 classification service, preprocessing, error handling, <code>/api/classify-image</code> &amp; mocked DB intake e2e tests (separate run; combined <code>261 / 261</code> across isolated discovery + image classifier runs)</td>
+          <td><span class="badge badge-success">CURRENT: 8 / 8 PASSED (MockReportDB; zero live MySQL)</span></td>
+        </tr>
+        <tr>
+          <td><code>test_full_suite.py</code> (9 tests), <code>test_phase1_ml.py</code> (6 tests)</td>
+          <td>Phase 1–5 live MySQL integration tests (requires local MySQL; note <code>test_full_suite.py</code> <code>test_07</code> contains a stale CAPTCHA check requiring separate review)</td>
+          <td><span class="badge badge-warning">HISTORICAL DB BASELINE (NOT re-run due to DB freeze)</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 9. SCREENSHOTS AND IMPLEMENTATION EVIDENCE -->
+<section id="sec9" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>9. Screenshots and Implementation Evidence</h3>
+      <p>Archived UI screenshots, ML evaluation charts, and engineering audit artifacts</p>
+    </div>
+  </div>
+  <div style="font-size: 13px; line-height: 1.75; color: var(--slate-700);">
+    <ul style="margin: 6px 0 0 20px;">
+      <li><b>Pre-WebAuthn Phase 1–5 UI Screenshot Archive (12 files in workspace <code>docs/screenshots/</code>):</b> <code>01_home.png</code>, <code>02_citizen_report.png</code>, <code>03_tracking.png</code>, <code>04_smart_bins.png</code>, <code>05_fleet.png</code>, <code>06_cleanup_tasks.png</code>, <code>07_drainage_reports.png</code>, <code>08_shops.png</code>, <code>09_residential_streets.png</code>, <code>10_green_spaces.png</code>, <code>11_dashboard.png</code>, <code>12_waste_classification.png</code>. <i>Disclosure: Captured prior to Stage 1/2 WebAuthn login/passkey UI updates.</i></li>
+      <li><b>WebAuthn Browser QA Screenshot Archive (2 files in workspace <code>docs/screenshots/</code>):</b> <code>edge_webauthn_login_page.png</code> (Edge live platform biometric authenticator detection banner), <code>chrome_webauthn_login_page.png</code> (Chrome fallback passkey UI rendering). <i>Physical Windows Hello hardware prompt interaction remains <b>PENDING MANUAL VERIFICATION</b>.</i></li>
+      <li><b>ML Training &amp; Benchmark Artifacts (<code>ml/evaluation/</code>):</b> <code>confusion_matrix.png</code>, <code>training_history.png</code>, <code>classification_report.txt</code>, <code>evaluation_metrics.json</code>, and <code>misclassified_samples/</code>.</li>
+      <li><b>Technical &amp; Audit Reports (<code>docs/</code>):</b> <code>OFFLINE_GPS_DATA_CONTRACT_AND_API.md</code>, <code>ADMIN_USER_BIOMETRIC_LOGIN_COMPLETION_REPORT.md</code>, <code>ADMIN_USER_BIOMETRIC_LOGIN_SECURITY_AUDIT.md</code>, <code>ADMIN_USER_BIOMETRIC_HIGH_RISK_FIX_REPORT.md</code>, and <code>HUBBALLI_SMART_WASTE_AI_PROJECT_IMPLEMENTATION_AND_PROGRESS_REPORT.md</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10. LOCALITY AND ROAD-ROUTING VALIDATION RESULTS -->
+<section id="sec10" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>10. Locality and Road-Routing Validation Results (Including Unresolved Locations)</h3>
+      <p>Graph routing vs external OpenStreetMap snapping audit and Hubballi boundary limits</p>
+    </div>
+    <span class="badge badge-warning">GRAPH TESTED; STATUTORY WARDS &amp; 7 EXCEPTION SITES PENDING</span>
+  </div>
+  <div style="font-size: 13px; line-height: 1.75; color: var(--slate-700);">
+    <ul style="margin: 6px 0 10px 20px;">
+      <li><b>Catalogue &amp; Graph Routing:</b> 40 Hubballi localities (37 provisional, 3 boundary-warning: <i>Rayapur</i>, <i>Kusugal Road</i>, <i>Gopankoppa</i>; 0 legally Gazette-verified) + 11 excluded Dharwad localities. Road graph (<code>hubballi_road_network.json</code>): 48 nodes (40 localities + 8 aliases), 139 directed edges, 122.75 km network, 0 disconnected pairs, Broadway &rarr; Durgad Bail one-way constraint enforced (0.5 km vs 2.1 km reverse detour), 0% internal graph fallback.</li>
+      <li><b>External OSM Independent Spatial Snapping Audit:</b> Measuring real distances from catalogue coordinates to external OSM/OSRM centerlines showed physical offsets from 1.47 m (<i>Vidya Nagar</i>) up to 399.25 m (<i>Rayapur</i>), identifying <b>7 exception localities</b> for forensic review:</li>
+    </ul>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>Exception Locality</th><th>Audit Verdict</th><th>Verified Physical / Administrative Evidence</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Rayapur</b></td><td><span class="badge badge-urgent">EXCLUDE_FROM_HUBBALLI</span></td><td>Census code <code>602277</code> &amp; OSM taluka border place coordinate 1,663.3 m west into Dharwad Taluka (Navalur / PIN 580009).</td></tr>
+          <tr><td><b>Tarihal</b></td><td><span class="badge badge-warning">UNRESOLVED</span></td><td>Seed coordinate lands near Rayanala ~4.96 km SE of actual Tarihal Industrial Area; no mapped HDMC depot gate.</td></tr>
+          <tr><td><b>Airport Road</b></td><td><span class="badge badge-warning">UNRESOLVED</span></td><td>Coordinate falls inside Hubballi Airport airfield polygon (<code>Way 353329026</code>); terminal gate vs residential pickup unconfirmed.</td></tr>
+          <tr><td><b>Amargol</b></td><td><span class="badge badge-warning">UNRESOLVED</span></td><td>Point sits 53.3 m west of OSM taluka line in unpaved trackland north of APMC yard; no mapped public APMC entrance gate.</td></tr>
+          <tr><td><b>Bankapur Chowk</b></td><td><span class="badge badge-warning">UNRESOLVED</span></td><td>Point lies 18.0 m from a stream ~1.27 km south of historic Bankapur Chowk junction, conflating Gabbur Gate &amp; Old Hubli aliases.</td></tr>
+          <tr><td><b>Akshay Colony</b></td><td><span class="badge badge-warning">UNRESOLVED</span></td><td>Seed point lies inside Unkal Lake polygon (<code>Way 52474117</code>) with zero feeder road; mapped neighborhood sits 1.95 km SSW on unpaved street.</td></tr>
+          <tr><td><b>Gopankoppa</b></td><td><span class="badge badge-warning">UNRESOLVED</span></td><td>Sits 80.04 m from unnamed road over unmapped ground with zero feeder link and unresolved Ward 58 vs Ward 41 boundary.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top: 8px; font-size: 12px; color: var(--slate-600);"><i>Statutory HDMC 82-ward delimitation GIS shapefiles remain <b>PENDING</b> (RTI request archived in workspace scratch; OpenCity KML returned HTTP 403).</i></p>
+  </div>
+</section>
+
+<!-- 11. CCTV PHASE 6A DESIGN STATUS AND LIMITATIONS -->
+<section id="sec11" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>11. CCTV Phase 6A Design Status and Limitations</h3>
+      <p>Proposed multi-tenant surveillance &amp; public-place governance architecture (not implemented)</p>
+    </div>
+    <span class="badge badge-neutral">DESIGN ONLY (0 Deployed Tables / 0 Live Cameras)</span>
+  </div>
+  <div style="font-size: 13px; line-height: 1.75; color: var(--slate-700);">
+    <ul style="margin: 6px 0 0 20px;">
+      <li><b>Architecture &amp; Gated Pipeline (`ENABLE_CCTV_PIPELINE=false`):</b> Feature-locked software service (<code>services/cctv_pipeline.py</code>) and unexecuted Phase 6A SQL schema specification (<code>database/migration_phase6a_cctv.sql</code>) covering cameras, jurisdictional zones, audit logs, and RBAC-gated review endpoints (<code>/api/cctv/v1/status</code>, <code>/api/cctv/v1/events</code>).</li>
+      <li><b>Geolocation &amp; Privacy Safeguards:</b> Decouples fixed camera mounting coordinates from incident ground locations across a 5-state lifecycle (<code>Unresolved</code>, <code>Approximate_Seed</code>, <code>Computed_Unconfirmed</code>, <code>Reviewer_Estimated</code>, <code>Reviewer_Confirmed</code>), enforces mandatory Gaussian privacy blurring before saving crops, and defaults all detections to <code>Held_For_Review</code> until municipal staff/admin sign-off.</li>
+      <li><b>Strict Limitations:</b> Zero Phase 6A DDL tables are executed/deployed in MySQL, zero live RTSP/ONVIF camera streams are connected (<code>PROPOSED_NOT_CONNECTED</code>), camera-to-ground homography calibration is unbuilt (<code>DEF-01</code>), statutory external notice citations remain unverified pending municipal counsel (<code>DEF-02</code>), and unconstrained CCTV detection accuracy is <b>NOT AVAILABLE / PENDING</b> field dataset collection.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 12. COMPLETED WORK, ONGOING WORK AND PENDING TASKS -->
+<section id="sec12" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>12. Completed Work, Ongoing Work and Pending Tasks</h3>
+      <p>Honest classification across implementation, simulation, design, and pending items</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead><tr><th>Classification</th><th>Verified Items</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-success">IMPLEMENTED</span></td><td>Core Flask web app, 12 base SQL table schemas, complaint intake &amp; 5-stage tracker, drainage incident reporting &amp; user area registration (<code>/drainage</code>), collection fleet locality management &amp; <b>+ Add Area</b> workflow with admin approval/rejection queues (<code>/vehicles</code>), 24/7 Area-Wise Live Monitoring &amp; Tracking dashboard with watchdog engine (<code>/monitoring</code>), Redis Persistent State Layer adapter (<code>services/monitoring_redis_store.py</code>) with multi-worker synchronization, atomic leader election, heartbeat sorted sets, event deduplication, and safe degraded mode reporting, mandatory visual SVG login security CAPTCHA (<code>services/auth_captcha.py</code>), registration password confirmation with real-time matching, thread-safe login rate limiting &amp; brute-force throttling (<code>services/login_rate_limiter.py</code>), Stage 2 automated browser QA &amp; platform authenticator detection, admin dispatch, staff workstation (with FIX 3 ownership checks), Map/Chart dashboard, MobileNetV2 &amp; NLP predictors, Dijkstra/VRP road optimizer, Stage 1 auth/session/CSRF hardening, Stage 2 WebAuthn backend &amp; UI, Stage 2.2 GPS backend API contract, and FIX 1–3 high-risk remediations.</td></tr>
+        <tr><td><span class="badge badge-success">TESTED</span></td><td>Current verified post-restoration baseline: <b>253/253</b> passing isolated tests across 24 suites + <b>8/8</b> passing separately in <code>tests/test_image_classifier.py</code> (<b>261/261</b> combined across two separate runs; <code>get_db()</code> strictly blocked), superseding the historical Stage 2 baseline of <b>134/134</b> across 9 suites; Stage 2 automated browser &amp; WebAuthn API contract verification (Edge &amp; Chrome); MobileNetV2 benchmark validation accuracy of 98.48% over 1,444 validation images (<code>BLOCKED_NO_INDEPENDENT_TEST_SET</code>; 0 exact SHA-256 overlap, 28 dHash pairs including 6 Roboflow-augmented <code>Sanitary/</code> duplicates); NLP models evaluated over 192 synthetic records; 40-locality OSM/OSRM external audit completed.</td></tr>
+        <tr><td><span class="badge badge-neutral">SIMULATED</span></td><td>Seeded MySQL demo users/complaints/shops/streets/green sites/violations; <code>smart_bins</code> ultrasonic telemetry; <code>collection_vehicles</code> map fleet; route diesel/time/CO<sub>2</sub> savings figures; volatile in-memory GPS auth/storage; synthetic software P-256 FIDO2 authenticator in isolated tests.</td></tr>
+        <tr><td><span class="badge badge-neutral">DESIGN ONLY</span></td><td>Drainage module schema proposal (<code>docs/DRAINAGE_MODULE_SCHEMA_PROPOSAL.md</code>), CCTV Phase 6A 9+1 table multi-tenant schema, 5-state geolocation architecture, proposed SMS notifications &amp; recurring vehicle scheduling (not implemented), formal HDMC RTI request template, and hardware vendor tracker adapter extensions beyond Common JSON v1.0.</td></tr>
+        <tr><td><span class="badge badge-warning">PENDING</span></td><td>Database migrations have not been executed (<code>migration_complete.sql</code> WebAuthn tables with recommended <code>ascii_bin</code> collation + <code>users.is_active</code> update; <code>DRAINAGE_MODULE_SCHEMA_PROPOSAL.md</code> unexecuted); physical Redis cluster deployment on host (Python <code>redis-8.1.0</code> is installed; live wire integration probed via <code>test_redis_live_integration.py</code> with 10/10 pending/skipped tests on absent daemon; safe degraded mode active); <code>tests/test_full_suite.py</code> stale CAPTCHA test in <code>test_07</code> requiring separate review; remaining MEDIUM/LOW security findings (step-up for passkey revoke/remove, prod strict flags); physical Windows Hello hardware testing (manual biometric gesture verification) and live MySQL InnoDB concurrency remain pending; persistent MySQL GPS storage (Stage 3) &amp; Android driver app; HDMC 82-ward official shapefile &amp; fixing 7 exception coordinates; CCTV Phase 6B/6C pilot.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 13. KNOWN LIMITATIONS AND TECHNICAL RISKS -->
+<section id="sec13" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>13. Known Limitations and Technical Risks</h3>
+      <p>Gaps blocking production readiness</p>
+    </div>
+  </div>
+  <div style="font-size: 13px; line-height: 1.75; color: var(--slate-700);">
+    <ul style="margin: 6px 0 0 20px;">
+      <li><b>Volatile GPS &amp; Rate Limiter State:</b> Stage 2.2 GPS backend uses <code>InMemoryGpsTelemetryRepository</code>, and the login rate limiter uses in-memory tracking; restarts erase state, and single-process memory is isolated per WSGI worker process. Multi-worker production deployments should back rate limiting and telemetry onto Redis.</li>
+      <li><b>Unverified Live MySQL &amp; Physical Biometric Sensor Interaction:</b> Stage 2 automated browser rendering and WebAuthn API contract checks passed on Edge and Chrome; however, physical Windows Hello biometric hardware gestures (fingerprint sensor / IR webcam via <code>Consent.exe</code>) and atomic WebAuthn challenge concurrency under live MySQL InnoDB locking remain <b>PENDING MANUAL VERIFICATION</b>.</li>
+      <li><b>Remaining Security Hardening Backlog:</b> Open MEDIUM/LOW findings (case-insensitive <code>_ci</code> WebAuthn ID collation, missing <code>users.is_active</code>, un-stepped passkey revoke/remove, <code>debug=True</code> in local runner, default <code>FLASK_STRICT_SECURITY=false</code>).</li>
+      <li><b>Geographic &amp; Benchmark Boundaries:</b> Six unresolved localities plus Dharwad-side Rayapur remain unratified; ML models are validated on benchmark/synthetic datasets rather than live Hubballi field photographs or complaints.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 14. FUTURE DEVELOPMENT AND IMPROVEMENT ROADMAP -->
+<section id="sec14" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>14. Future Development and Improvement Roadmap</h3>
+      <p>Ordered engineering sequence prior to pilot deployment</p>
+    </div>
+  </div>
+  <div style="font-size: 13px; line-height: 1.75; color: var(--slate-700);">
+    <ol style="margin: 6px 0 0 20px;">
+      <li><b>Security &amp; DB Schema Finalization:</b> Remediate open MEDIUM/LOW audit items (add <code>users.is_active</code>, enforce <code>ascii_bin</code> collation on credential/challenge IDs, JSON DB error handlers), obtain DBA approval, and apply updated <code>migration_complete.sql</code>.</li>
+      <li><b>Physical Hardware &amp; Windows Hello QA (Manual Verification):</b> Execute in-person biometric registration and authentication using physical Windows Hello fingerprint/PIN and external FIDO2 USB security keys against live MySQL staging.</li>
+      <li><b>Geospatial Reconciliation:</b> Exclude <i>Rayapur</i> from Hubballi-only sets, obtain HDMC RTI Gazette ward schedules, and verify ground access coordinates for the 6 unresolved stops.</li>
+      <li><b>Persistent Offline GPS (Stage 3):</b> Implement MySQL GPS persistence + uniqueness constraints, build native Android foreground/Room sync app, and add selected dedicated tracker vendor adapters.</li>
+      <li><b>Controlled CCTV Pilot (Phase 6B/6C):</b> Deploy 9 additive tables on isolated staging, calibrate camera homography, collect real Hubballi CCTV benchmark frames, and add multi-tenant <code>city_id</code> partitioning to legacy tables.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 15. OVERALL PROJECT COMPLETION ASSESSMENT -->
+<section id="sec15" class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>15. Overall Project Completion Assessment</h3>
+      <p>Honest subsystem maturity verdict (NOT production-ready)</p>
+    </div>
+    <span class="badge badge-low">FUNCTIONAL PROTOTYPE + VERIFIED SUBSYSTEM CONTRACTS</span>
+  </div>
+  <div style="font-size: 13px; line-height: 1.75; color: var(--slate-700);">
+    <p>The <b>Hubballi Smart Waste AI</b> repository is an active, well-structured software engineering prototype rather than a production municipal deployment:</p>
+    <ul style="margin: 6px 0 0 20px;">
+      <li><b>Core Web Platform, ML Inference, Route Engine &amp; Persistence Layer:</b> Historical Stage 2 baseline verified <code>134/134</code> isolated tests across 9 suites; current post-restoration verification passes <code>253/253</code> isolated tests across 24 suites plus <code>8/8</code> separate tests in <code>tests/test_image_classifier.py</code> (<code>261/261</code> combined across those two separate runs; <code>get_db()</code> strictly blocked) alongside the 1,444-image MobileNetV2 benchmark validation run (98.48% validation accuracy; independent <code>test/</code> split not yet evaluated; 6 augmented <code>Sanitary/</code> near-duplicates documented in the leakage audit).</li>
+      <li><b>Security, Database &amp; Browser Posture:</b> Major HIGH-risk vulnerabilities (<code>consume_challenge</code> race, hardcoded <code>DB_PASSWORD</code>, <code>/staff/*</code> authorization bypass) are remediated and tested in isolation; Stage 2 automated browser QA passed; however, database migrations have not been executed, MEDIUM/LOW hardening remains open, and physical Windows Hello biometric testing remains pending manual verification.</li>
+      <li><b>Telemetry, Statutory GIS &amp; CCTV Extensions:</b> IoT bins and fuel/carbon metrics remain simulated; GPS backend is implemented only as an in-memory API contract; official HDMC ward boundaries and 7 locality exceptions remain unresolved/excluded; CCTV Phase 6A remains a vetted non-deployed design.</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

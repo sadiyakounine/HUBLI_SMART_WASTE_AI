@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+{% block title %}Waste Quantity Monitoring | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Municipal Waste Quantity & Weighbridge Telemetry{% endblock %}
+
+{% block content %}
+<!-- SIMULATION NOTICE -->
+<div class="notice" style="margin-bottom: 20px;">
+  <b>SIMULATED WEIGHBRIDGE &amp; PAYLOAD TELEMETRY:</b> Weighbridge intake weights and category tonnages displayed here are <b>synthetic demonstration records</b> for testing municipal weighbridge intake and segregation compliance workflows. <b>No official HDMC weighbridge data is claimed or accessed.</b> All records adhere to Hubballi urban localities (Dharwad strictly excluded).
+</div>
+
+<!-- TOP PERIOD SELECTOR & STATS GRID -->
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+  <div>
+    <span style="font-size: 13px; color: var(--slate-600);">Reporting Period: </span>
+    <div class="btn-group" style="display: inline-flex; gap: 4px; vertical-align: middle;">
+      <a href="{{ url_for('waste_quantity_view', period='daily') }}" class="btn btn-sm {% if period == 'daily' %}btn-primary{% else %}btn-white{% endif %}">Daily (Today)</a>
+      <a href="{{ url_for('waste_quantity_view', period='weekly') }}" class="btn btn-sm {% if period == 'weekly' %}btn-primary{% else %}btn-white{% endif %}">Weekly (7 Days)</a>
+      <a href="{{ url_for('waste_quantity_view', period='monthly') }}" class="btn btn-sm {% if period == 'monthly' %}btn-primary{% else %}btn-white{% endif %}">Monthly Summary</a>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-primary" onclick="document.getElementById('recordWeightSection').scrollIntoView({behavior: 'smooth'})">
+    + Log Weighbridge Entry
+  </button>
+</div>
+
+{% if period_error %}
+<div class="notice" style="border-left: 4px solid #dc2626; background: #fef2f2; color: #991b1b; margin-bottom: 20px;">
+  <b>INVALID REPORTING PERIOD:</b> {{ period_error }}
+</div>
+{% endif %}
+
+{% if summary is not none %}
+<!-- KEY MUNICIPAL TONNAGE KPIS -->
+<div class="stats-grid" style="margin-bottom: 24px;">
+  <div class="stat-card" style="border-left: 4px solid var(--primary);">
+    <span class="stat-label">Total Recorded Waste</span>
+    <span class="stat-value" style="color: #0284c7;">{{ summary.total_tonnage }} <small style="font-size: 14px;">Tons</small></span>
+    <span class="stat-meta">Aggregated {{ period|capitalize }} Tonnage</span>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #10b981;">
+    <span class="stat-label">Biodegradable / Wet Waste</span>
+    <span class="stat-value" style="color: #059669;">
+      {{ summary.category_breakdown_tons.get('Wet', 0.0) }} <small style="font-size: 14px;">Tons</small>
+    </span>
+    <span class="stat-meta">{{ summary.category_percentages.get('Wet', 0.0) }}% Organic / Compost Stream</span>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #3b82f6;">
+    <span class="stat-label">Dry / Combustible Waste</span>
+    <span class="stat-value" style="color: #2563eb;">
+      {{ summary.category_breakdown_tons.get('Dry', 0.0) }} <small style="font-size: 14px;">Tons</small>
+    </span>
+    <span class="stat-meta">{{ summary.category_percentages.get('Dry', 0.0) }}% Non-Biodegradable</span>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #8b5cf6;">
+    <span class="stat-label">Recyclable Material</span>
+    <span class="stat-value" style="color: #7c3aed;">
+      {{ summary.category_breakdown_tons.get('Recyclable', 0.0) }} <small style="font-size: 14px;">Tons</small>
+    </span>
+    <span class="stat-meta">{{ summary.category_percentages.get('Recyclable', 0.0) }}% Recovery Stream</span>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #64748b;">
+    <span class="stat-label">Weighbridge Scale Tickets</span>
+    <span class="stat-value">{{ summary.total_tickets }}</span>
+    <span class="stat-meta">Inward Compactor Loads</span>
+  </div>
+</div>
+
+<!-- TWO-COLUMN BREAKDOWN: CATEGORIES & LOCALITIES -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <!-- LEFT: CATEGORY DISTRIBUTION -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>Stream Breakdown &amp; Segregation Ratio</h3>
+        <p>Proportion of wet, dry, and recyclable waste logged at Hubballi transfer facilities</p>
+      </div>
+    </div>
+
+    <div style="display: grid; gap: 14px; margin-top: 8px;">
+      {% for cat, tons in summary.category_breakdown_tons.items() %}
+        {% set pct = summary.category_percentages.get(cat, 0.0) %}
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+            <b>
+              {% if cat == 'Wet' %}🍃{% elif cat == 'Dry' %}📦{% elif cat == 'Recyclable' %}♻️{% else %}🏷️{% endif %}
+              {{ cat }} Waste
+            </b>
+            <span><b>{{ tons }} Tons</b> ({{ pct }}%)</span>
+          </div>
+          <div style="height: 10px; background: var(--slate-100); border-radius: 6px; overflow: hidden;">
+            <div style="width: {{ pct }}%; height: 100%; background: {% if cat == 'Wet' %}#10b981{% elif cat == 'Dry' %}#3b82f6{% elif cat == 'Recyclable' %}#8b5cf6{% else %}#f59e0b{% endif %};"></div>
+          </div>
+        </div>
+      {% else %}
+        <p style="color: var(--slate-400); font-size: 13px; margin: 0;">No category weighbridge entries for this period.</p>
+      {% endfor %}
+    </div>
+
+    <div style="margin-top: 18px; padding: 12px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 6px; font-size: 11px; color: var(--slate-600);">
+      <b>Municipal Segregation Objective:</b> HDMC guidelines target &gt; 55% wet organic segregation for decentralized windrow composting at Gabbur solid waste processing yard.
+    </div>
+  </section>
+
+  <!-- RIGHT: LOCALITY-WISE INTAKE -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>Locality-Wise Intake Distribution</h3>
+        <p>Tonnage contributions by Hubballi urban administrative wards</p>
+      </div>
+    </div>
+
+    <div style="display: grid; gap: 12px; margin-top: 8px;">
+      {% for loc, tons in summary.locality_breakdown_tons.items() %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--slate-50); border-radius: 6px; border: 1px solid var(--slate-200);">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="color: var(--primary);">📍</span>
+            <b style="font-size: 13px; color: var(--slate-900);">{{ loc }}</b>
+          </div>
+          <span class="badge badge-primary" style="font-size: 12px;">{{ tons }} Tons</span>
+        </div>
+      {% else %}
+        <p style="color: var(--slate-400); font-size: 13px; margin: 0;">No locality weighbridge entries for this period.</p>
+      {% endfor %}
+    </div>
+
+    <div style="margin-top: 18px; font-size: 11px; color: var(--slate-500);">
+      * Localities are verified Hubballi urban catalogue entries. Dharwad localities are rejected.
+    </div>
+  </section>
+</div>
+{% endif %}
+
+<!-- WEIGHBRIDGE SAMPLE INTAKE FORM -->
+<section class="panel" id="recordWeightSection" style="margin-bottom: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3 style="display: flex; align-items: center; gap: 8px;">
+        <span>⚖️</span> Log Weighbridge Measurement (Sample Simulation)
+      </h3>
+      <p>Record vehicle scale telemetry for incoming municipal refuse trucks</p>
+    </div>
+    <span class="badge badge-neutral">Weighmaster Terminal</span>
+  </div>
+
+  <form id="wasteIntakeForm" onsubmit="handleWasteRecord(event)" style="display: grid; gap: 14px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+      <div>
+        <label for="wbVehicle" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Vehicle Registration <span style="color: #ef4444;">*</span>
+        </label>
+        <select id="wbVehicle" class="form-control" style="font-size: 13px;">
+          <option value="KA-25-G-4401">KA-25-G-4401 (Vidyanagar)</option>
+          <option value="KA-25-G-4402">KA-25-G-4402 (Chennamma Circle)</option>
+          <option value="KA-25-G-4403">KA-25-G-4403 (Old Hubli)</option>
+          <option value="KA-25-G-4404">KA-25-G-4404 (Keshwapur)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="wbLocality" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Origin Locality (Hubballi Urban) <span style="color: #ef4444;">*</span>
+        </label>
+        <select id="wbLocality" class="form-control" style="font-size: 13px;">
+          {% for loc in localities %}
+            <option value="{{ loc.name }}">{{ loc.name }} (Provisional Ward {{ loc.ward_no or 'Central' }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label for="wbCategory" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Waste Category Stream <span style="color: #ef4444;">*</span>
+        </label>
+        <select id="wbCategory" class="form-control" style="font-size: 13px;">
+          <option value="Wet">🍃 Wet (Organic / Food Waste)</option>
+          <option value="Dry">📦 Dry (Cardboard / Plastic / Rags)</option>
+          <option value="Recyclable">♻️ Recyclable (Metals / Glass / HDPE)</option>
+          <option value="Sanitary">🏷️ Sanitary / Domestic Hazardous</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="wbWeight" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Net Payload (Tons) <span style="color: #ef4444;">*</span>
+        </label>
+        <input type="number" step="0.05" min="0.1" max="16.0" id="wbWeight" class="form-control" placeholder="e.g., 2.75" style="font-size: 13px;" required>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+      <div>
+        <label for="wbStation" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Weighbridge Location
+        </label>
+        <select id="wbStation" class="form-control" style="font-size: 13px;">
+          <option value="Gokul Road Transfer Weighbridge">Gokul Road Transfer Weighbridge</option>
+          <option value="Gabbur Solid Waste Facility Weighbridge">Gabbur Solid Waste Facility Weighbridge</option>
+          <option value="Old Hubli Secondary Depot Scale">Old Hubli Secondary Depot Scale</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="wbInspector" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Sanitarian / Weighmaster Name
+        </label>
+        <input type="text" id="wbInspector" class="form-control" value="Municipal Weighmaster" style="font-size: 13px;">
+      </div>
+    </div>
+
+    <div id="wbFeedbackMsg" style="display: none; padding: 10px; border-radius: 6px; font-size: 12px;"></div>
+
+    <div>
+      <button type="submit" class="btn btn-primary" id="wbSubmitBtn" style="font-weight: 600;">
+        📥 Save Weighbridge Ticket Record
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- RECENT WEIGHBRIDGE TICKETS TABLE -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Recent Scale Weighbridge Tickets</h3>
+      <p>Log of incoming waste transports received at Hubballi municipal facilities</p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Ticket ID</th>
+          <th>Date &amp; Time</th>
+          <th>Vehicle</th>
+          <th>Origin Locality</th>
+          <th>Waste Category</th>
+          <th>Net Weight</th>
+          <th>Scale Facility</th>
+          <th>Inspector</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in measurements %}
+          <tr>
+            <td><code>{{ m.ticket_id }}</code></td>
+            <td><small style="color: var(--slate-700);">{{ m.date }} {{ m.time }}</small></td>
+            <td><b>🚛 {{ m.vehicle_number }}</b></td>
+            <td><b>📍 {{ m.locality }}</b> <small style="color: var(--slate-500);">(Provisional Ward {{ m.ward_no }})</small></td>
+            <td>
+              <span class="badge {% if m.waste_category == 'Wet' %}badge-success{% elif m.waste_category == 'Dry' %}badge-info{% elif m.waste_category == 'Recyclable' %}badge-primary{% else %}badge-warning{% endif %}">
+                ● {{ m.waste_category }}
+              </span>
+            </td>
+            <td><b style="font-size: 14px; color: var(--slate-900);">{{ m.net_weight_tons }} Tons</b></td>
+            <td><small style="color: var(--slate-600);">{{ m.weighbridge_name }}</small></td>
+            <td><small style="color: var(--slate-500);">{{ m.inspector_name }}</small></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+async function handleWasteRecord(e) {
+  e.preventDefault();
+  const vehicle = document.getElementById('wbVehicle').value;
+  const locality = document.getElementById('wbLocality').value;
+  const category = document.getElementById('wbCategory').value;
+  const weight = parseFloat(document.getElementById('wbWeight').value);
+  const station = document.getElementById('wbStation').value;
+  const inspector = document.getElementById('wbInspector').value;
+  const feedback = document.getElementById('wbFeedbackMsg');
+  const btn = document.getElementById('wbSubmitBtn');
+
+  if (isNaN(weight) || weight <= 0) {
+    alert("Please enter a valid positive weight in tons.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Saving Ticket...";
+
+  try {
+    const resp = await fetch("{{ url_for('api_waste_quantity_record') }}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        vehicle_number: vehicle,
+        locality: locality,
+        waste_category: category,
+        net_weight_tons: weight,
+        weighbridge_name: station,
+        inspector_name: inspector
+      })
+    });
+
+    const data = await resp.json();
+    if (resp.ok && data.success) {
+      feedback.style.display = "block";
+      feedback.style.background = "#ecfdf5";
+      feedback.style.border = "1px solid #10b981";
+      feedback.style.color = "#065f46";
+      feedback.innerHTML = `<b>Success:</b> ${data.message}`;
+      setTimeout(() => { window.location.reload(); }, 900);
+    } else {
+      feedback.style.display = "block";
+      feedback.style.background = "#fef2f2";
+      feedback.style.border = "1px solid #ef4444";
+      feedback.style.color = "#991b1b";
+      feedback.innerHTML = `<b>Validation Error:</b> ${data.message || data.error}`;
+    }
+  } catch (err) {
+    feedback.style.display = "block";
+    feedback.style.background = "#fef2f2";
+    feedback.style.color = "#991b1b";
+    feedback.innerText = "Network request failed.";
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "📥 Save Weighbridge Ticket Record";
+  }
+}
+</script>
+{% endblock %}

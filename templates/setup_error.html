@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block heading %}Database connection needed{% endblock %}{% block content %}
+<section class="panel"><h3>We could not connect to MySQL.</h3><p>Follow the setup instructions in README.md.</p><div style="padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; color: #7f1d1d; margin-bottom: 12px;">{{ error or 'The municipal database service is temporarily unavailable.' }}</div><ol><li>Run <code>database/schema.sql</code> in MySQL Workbench.</li><li>Create a local <code>.env</code> file from <code>.env.example</code>.</li><li>Check your MySQL username and password.</li><li>Restart <code>python app.py</code>.</li></ol></section>
+{% endblock %}

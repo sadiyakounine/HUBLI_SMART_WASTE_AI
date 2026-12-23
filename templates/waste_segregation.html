@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Waste Segregation Guidelines | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Hubballi Citizen Waste Segregation Guidelines{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>CLEAN CITY MANDATE:</b> Effective source segregation reduces municipal landfill volumes by up to 60%. Follow HDMC guidelines to categorize household and commercial refuse properly.
+</div>
+
+<div class="three-col-grid">
+  <!-- WET WASTE -->
+  <div class="panel" style="border-top: 4px solid #10b981;">
+    <div style="font-size: 32px; margin-bottom: 8px;">🥦</div>
+    <h3 style="color: #065f46;">Wet / Organic Waste</h3>
+    <span class="badge badge-success" style="margin-bottom: 12px;">Green Bin Disposal</span>
+    <p style="font-size: 12px; color: var(--slate-600); line-height: 1.6;">
+      Biodegradable organic material suitable for municipal composting and biomethanation plants.
+    </p>
+    <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--slate-100); font-size: 11px;">
+      <b>Include:</b> Kitchen food scraps, fruit and vegetable peels, cooked rice/sambar, tea leaves, decaying flowers, garden leaf mulch.
+    </div>
+  </div>
+
+  <!-- DRY WASTE -->
+  <div class="panel" style="border-top: 4px solid #0284c7;">
+    <div style="font-size: 32px; margin-bottom: 8px;">📦</div>
+    <h3 style="color: #0369a1;">Dry / Recyclable Waste</h3>
+    <span class="badge badge-low" style="margin-bottom: 12px;">Blue Bin Disposal</span>
+    <p style="font-size: 12px; color: var(--slate-600); line-height: 1.6;">
+      Inorganic, non-biodegradable clean packaging sorted and sent to Dry Waste Collection Centres (DWCC).
+    </p>
+    <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--slate-100); font-size: 11px;">
+      <b>Include:</b> Cardboard cartons, milk packets, PET water bottles, aluminium cans, newspapers, plastic packaging wrappers.
+    </div>
+  </div>
+
+  <!-- SANITARY WASTE -->
+  <div class="panel" style="border-top: 4px solid #f59e0b;">
+    <div style="font-size: 32px; margin-bottom: 8px;">🩹</div>
+    <h3 style="color: #b45309;">Sanitary Waste</h3>
+    <span class="badge badge-medium" style="margin-bottom: 12px;">Wrap & Mark Red Cross</span>
+    <p style="font-size: 12px; color: var(--slate-600); line-height: 1.6;">
+      Personal hygiene products requiring safe thermal incineration to avoid contamination.
+    </p>
+    <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--slate-100); font-size: 11px;">
+      <b>Include:</b> Used baby diapers, adult diapers, sanitary napkins, hygiene wipes, personal bathroom tissues.
+    </div>
+  </div>
+
+  <!-- SPECIAL-CARE & HAZARDOUS -->
+  <div class="panel" style="border-top: 4px solid #ef4444;">
+    <div style="font-size: 32px; margin-bottom: 8px;">☣️</div>
+    <h3 style="color: #b91c1c;">Special-Care & Hazardous</h3>
+    <span class="badge badge-urgent" style="margin-bottom: 12px;">Separate Hazardous Box</span>
+    <p style="font-size: 12px; color: var(--slate-600); line-height: 1.6;">
+      Toxic, chemical, or biological items requiring specialized treatment under Pollution Control Board norms.
+    </p>
+    <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--slate-100); font-size: 11px;">
+      <b>Include:</b> Expired medicines, discarded syringes/needles, lithium batteries, paint cans, tube lights, pesticides.
+    </div>
+  </div>
+
+  <!-- E-WASTE -->
+  <div class="panel" style="border-top: 4px solid #8b5cf6;">
+    <div style="font-size: 32px; margin-bottom: 8px;">💻</div>
+    <h3 style="color: #6d28d9;">Electronic Waste (E-Waste)</h3>
+    <span class="badge badge-neutral" style="margin-bottom: 12px;">Authorized E-Waste Centers</span>
+    <p style="font-size: 12px; color: var(--slate-600); line-height: 1.6;">
+      Old electronic devices, cables, and circuit components requiring certified dismantling.
+    </p>
+    <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--slate-100); font-size: 11px;">
+      <b>Include:</b> Broken phones, computer motherboards, chargers, cables, circuit boards, LED bulbs.
+    </div>
+  </div>
+</div>
+{% endblock %}

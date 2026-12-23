@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Super Admin Governance | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Super Admin — Citywide Municipal Governance Overview{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>CITYWIDE GOVERNANCE VIEW (READ-ONLY SUMMARY):</b> Consolidated KPIs across Hubballi departments (Waste, Field Operations, Fleet, Complaints, and Audit Activity). Account creation and role assignment controls are reserved for a later governance phase.
+  <br>
+  <span style="display:inline-block; margin-top:6px; padding:2px 8px; border-radius:4px; background:#f1f5f9; color:#334155; font-size:12px; font-weight:600;">
+    CCTV Pipeline Status: {{ cctv_status.status }} ({{ cctv_status.hardware_connection_state }}) &bull;
+    Monitoring Store: {{ monitoring_summary.persistence_mode }}
+    {% if not monitoring_summary.is_production_safe %} (Non-Persistent Prototype Mode){% endif %}
+  </span>
+</div>
+
+<!-- CROSS-DEPARTMENT KPI CARDS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Registered Accounts</span>
+    <span class="stat-value">
+      {% if total_users is not none %}{{ total_users }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">Read-only role breakdown</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Garbage Reports</span>
+    <span class="stat-value">
+      {% if report_counts is not none %}{{ report_counts.values()|sum }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">
+      {% if report_counts is not none %}
+        Resolved: {{ report_counts.get('Resolved', 0) }} &bull; Open: {{ (report_counts.values()|sum) - report_counts.get('Resolved', 0) }}
+      {% else %}
+        Data unavailable
+      {% endif %}
+    </span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Cleanup Tasks &amp; Drainage</span>
+    <span class="stat-value">
+      {% if task_counts is not none %}{{ task_counts.values()|sum }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">
+      {% if drainage_counts is not none %}
+        Drainage reports: {{ drainage_counts.values()|sum }}
+      {% else %}
+        Drainage: Data unavailable
+      {% endif %}
+    </span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Fleet Pending Approvals</span>
+    <span class="stat-value">{{ pending_fleet_areas_count }}</span>
+    <span class="stat-meta">Active monitored areas: {{ monitoring_summary.active_monitoring_areas }} / {{ monitoring_summary.total_monitored_areas }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">RFID &amp; Weighbridge (Prototype)</span>
+    <span class="stat-value">{{ rfid_summary.verification_rate_percent }}%</span>
+    <span class="stat-meta">Daily weighbridge: {{ waste_summary.total_tonnage }} T ({{ waste_summary.data_label }})</span>
+  </div>
+</div>
+
+<!-- DEPARTMENT QUICK NAVIGATION & TELEMETRY PROVENANCE -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Department Dashboards</h3>
+        <p>Direct supervisory access across municipal operations</p>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+      <a href="{{ url_for('waste_admin_dashboard') }}" class="btn btn-outline btn-sm">⚖️ Waste Admin</a>
+      <a href="{{ url_for('field_ops_admin_dashboard') }}" class="btn btn-outline btn-sm">🛠️ Field Ops Admin</a>
+      <a href="{{ url_for('fleet_admin_dashboard') }}" class="btn btn-outline btn-sm">🚛 Fleet Admin</a>
+      <a href="{{ url_for('admin_fleet_schedules_view') }}" class="btn btn-outline btn-sm">🗓️ Vehicle Schedules</a>
+      <a href="{{ url_for('complaint_admin_dashboard') }}" class="btn btn-outline btn-sm">📋 Complaint Admin</a>
+      <a href="{{ url_for('live_monitoring_view') }}" class="btn btn-outline btn-sm">📡 Live Monitoring</a>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Accounts by Role (Read-Only)</h3>
+        <p>Current user distribution without role-edit or creation controls</p>
+      </div>
+    </div>
+    {% if role_counts is not none %}
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        {% for role_name, cnt in role_counts.items() %}
+          <span class="badge badge-neutral" style="padding: 6px 10px;">{{ role_name }}: <b>{{ cnt }}</b></span>
+        {% else %}
+          <span style="color: var(--slate-400); font-size: 13px;">No user accounts found.</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="badge badge-urgent">Data unavailable</div>
+    {% endif %}
+  </section>
+</div>
+
+<!-- ANALYTICS CHARTS -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Role Distribution Chart</h3>
+        <p>Live account counts grouped by canonical RBAC role</p>
+      </div>
+    </div>
+    {% if role_counts is none %}
+      <p style="color: #b91c1c; font-size: 13px; font-weight: 600;">Data unavailable</p>
+    {% elif role_counts|length > 0 %}
+      <div style="height: 240px;">
+        <canvas id="superRoleChart"></canvas>
+      </div>
+    {% else %}
+      <p style="color: var(--slate-500); font-size: 13px;">No user account records yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Complaints &amp; Cleanup Tasks by Status</h3>
+        <p>Database status summary across citywide civic workflows</p>
+      </div>
+    </div>
+    {% if report_counts is none %}
+      <p style="color: #b91c1c; font-size: 13px; font-weight: 600;">Data unavailable</p>
+    {% elif report_counts|length > 0 %}
+      <div style="height: 240px;">
+        <canvas id="superStatusChart"></canvas>
+      </div>
+    {% else %}
+      <p style="color: var(--slate-500); font-size: 13px;">No complaint records logged yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<!-- RECENT MUNICIPAL AUDIT LOGS -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Recent Municipal Audit Trail</h3>
+      <p>Latest 15 logged actions from MySQL <code>audit_logs</code> (no sensitive secrets displayed)</p>
+    </div>
+  </div>
+  {% if audit_logs is not none %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Actor</th>
+            <th>Role</th>
+            <th>Action</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in audit_logs %}
+            <tr>
+              <td><small style="color: var(--slate-500);">{{ log.created_at }}</small></td>
+              <td><b>{{ log.user_name }}</b></td>
+              <td><span class="badge badge-neutral">{{ log.role }}</span></td>
+              <td><code>{{ log.action_name }}</code></td>
+              <td>{{ log.details }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--slate-400); padding: 20px;">No audit records logged yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  if (!window.Chart) return;
+  {% if role_counts is not none and role_counts|length > 0 %}
+  const roleCtx = document.getElementById('superRoleChart');
+  if (roleCtx) {
+    new Chart(roleCtx, {
+      type: 'bar',
+      data: {
+        labels: {{ role_counts.keys()|list|tojson }},
+        datasets: [{
+          label: 'Accounts',
+          data: {{ role_counts.values()|list|tojson }},
+          backgroundColor: '#0f766e',
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+  {% endif %}
+
+  {% if report_counts is not none and report_counts|length > 0 %}
+  const statusCtx = document.getElementById('superStatusChart');
+  if (statusCtx) {
+    new Chart(statusCtx, {
+      type: 'doughnut',
+      data: {
+        labels: {{ report_counts.keys()|list|tojson }},
+        datasets: [{
+          data: {{ report_counts.values()|list|tojson }},
+          backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#64748b']
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+  {% endif %}
+})();
+</script>
+{% endblock %}

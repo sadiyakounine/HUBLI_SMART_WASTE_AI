@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Upload Too Large (413) | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Upload Limit Exceeded (HTTP 413){% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width: 720px; margin: 0 auto;">
+  <div class="panel-header">
+    <div>
+      <h3 style="color: #b91c1c;">Uploaded File Exceeds {{ max_upload_mb|default(16) }} MB Limit</h3>
+      <p>Your upload could not be processed because the total request size is too large.</p>
+    </div>
+    <span class="badge badge-danger">HTTP 413</span>
+  </div>
+
+  <div style="padding: 16px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; margin-bottom: 18px; color: #7f1d1d;">
+    <strong>What happened?</strong>
+    <p style="margin: 8px 0 0 0; font-size: 13px;">
+      For platform stability and security, uploads are strictly limited to a maximum total request size of
+      <b>{{ max_upload_mb|default(16) }} MB</b>. Please choose a smaller PNG, JPG, JPEG, or WEBP image and try submitting again.
+    </p>
+  </div>
+
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="{{ url_for('submit_report') }}" class="btn btn-primary">Back to Garbage Complaint Form</a>
+    <a href="{{ url_for('drainage_view') }}" class="btn btn-outline">Back to Drainage Portal</a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Return to Dashboard</a>
+  </div>
+</section>
+{% endblock %}

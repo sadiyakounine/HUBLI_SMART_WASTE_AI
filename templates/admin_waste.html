@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% block title %}Waste Management Dashboard | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Waste Management — Smart Bins, RFID, Weighbridge &amp; Green Spaces{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>WASTE OPERATIONS TELEMETRY DISCLOSURE:</b>
+  {{ rfid_summary.data_label }} &amp; {{ waste_daily.data_label }} are simulated prototype datasets ({{ waste_daily.scope }}).
+  <br>
+  <span style="display:inline-block; margin-top:6px; padding:2px 8px; border-radius:4px; background:#f1f5f9; color:#334155; font-size:12px; font-weight:600;">
+    Physical ESP32 IoT Hardware Status: {{ iot_overview.hardware_connection_state }}
+    ({{ iot_overview.physical_device_counts.online }} Online Physical Nodes)
+  </span>
+</div>
+
+<!-- WASTE KPI SUMMARY -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Smart Bins Tracked</span>
+    <span class="stat-value">
+      {% if bins is not none %}{{ bins|length }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">
+      {% if overflowing_count is not none %}
+        Overflowing (&gt;85%): {{ overflowing_count }}
+      {% else %}
+        Overflow count: Data unavailable
+      {% endif %}
+    </span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">RFID Collection Rate (Prototype)</span>
+    <span class="stat-value">{{ rfid_summary.verification_rate_percent }}%</span>
+    <span class="stat-meta">Collected {{ rfid_summary.collected_count }} / {{ rfid_summary.total_tags }} (Missed: {{ rfid_summary.missed_count }})</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Daily Weighbridge (Simulated)</span>
+    <span class="stat-value">{{ waste_daily.total_tonnage }} T</span>
+    <span class="stat-meta">{{ waste_daily.total_tickets }} weighbridge tickets</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Weekly Weighbridge (Simulated)</span>
+    <span class="stat-value">{{ waste_weekly.total_tonnage }} T</span>
+    <span class="stat-meta">{{ waste_weekly.total_tickets }} tickets &bull; Hubballi Urban Limits</span>
+  </div>
+</div>
+
+<!-- QUICK WORKFLOW TOOLS -->
+<div style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;">
+  <a href="{{ url_for('smart_bins_view') }}" class="btn btn-outline btn-sm">🗑 Open Smart Bins View</a>
+  <a href="{{ url_for('rfid_verification_view') }}" class="btn btn-outline btn-sm">🏷️ Open RFID Verification</a>
+  <a href="{{ url_for('waste_quantity_view') }}" class="btn btn-outline btn-sm">⚖️ Open Weighbridge Console</a>
+  <a href="{{ url_for('waste_segregation_view') }}" class="btn btn-outline btn-sm">♻ Waste Segregation Guide</a>
+</div>
+
+<!-- ANALYTICS CHARTS -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Daily Weighbridge Composition (Simulated Tons)</h3>
+        <p>{{ waste_daily.data_label }}</p>
+      </div>
+    </div>
+    {% if waste_daily is none %}
+      <p style="color: #b91c1c; font-size: 13px; font-weight: 600;">Data unavailable</p>
+    {% elif waste_daily.category_breakdown_tons %}
+      <div style="height: 240px;">
+        <canvas id="wasteWeighbridgeChart"></canvas>
+      </div>
+    {% else %}
+      <p style="color: var(--slate-500); font-size: 13px;">No weighbridge category entries for this period.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Citizen Reports by Waste Category</h3>
+        <p>Live distribution from MySQL <code>garbage_reports</code></p>
+      </div>
+    </div>
+    {% if category_counts is none %}
+      <p style="color: #b91c1c; font-size: 13px; font-weight: 600;">Data unavailable</p>
+    {% elif category_counts|length > 0 %}
+      <div style="height: 240px;">
+        <canvas id="wasteCategoryChart"></canvas>
+      </div>
+    {% else %}
+      <p style="color: var(--slate-500); font-size: 13px;">No garbage report categories recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<!-- SMART BINS TABLE -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Smart IoT Bins Fill-Level Register</h3>
+      <p>Sorted highest fill percentage first with data provenance labels</p>
+    </div>
+  </div>
+  {% if bins is not none %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Bin Code</th>
+            <th>Location &amp; Area</th>
+            <th>Waste Type</th>
+            <th>Fill Level</th>
+            <th>Status</th>
+            <th>Provenance Label</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bins %}
+            <tr>
+              <td><b>{{ b.bin_code }}</b></td>
+              <td>{{ b.location_name }} <small style="display:block; color: var(--slate-400);">{{ b.area }}</small></td>
+              <td><span class="badge badge-neutral">{{ b.waste_type }}</span></td>
+              <td><b>{% if b.fill_level_percent is not none %}{{ b.fill_level_percent }}%{% else %}N/A{% endif %}</b> <small>({{ b.capacity_liters }}L)</small></td>
+              <td>
+                <span class="badge {% if b.status == 'Overflowing' %}badge-urgent{% elif b.status == 'Full' %}badge-high{% elif b.status == 'Half-Full' %}badge-medium{% else %}badge-success{% endif %}">
+                  {{ b.status }}
+                </span>
+              </td>
+              <td><small style="color: var(--slate-500);">{{ b.data_label or 'Simulated Demo Telemetry' }}</small></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--slate-400); padding: 20px;">No smart bin records found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+  {% endif %}
+</section>
+
+<!-- RFID & GREEN SPACES -->
+<div class="two-col-grid">
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Recent RFID Verification Records (Simulated)</h3>
+        <p>{{ rfid_summary.data_label }}</p>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Tag ID</th>
+            <th>Locality</th>
+            <th>Status</th>
+            <th>Vehicle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rfid_recent %}
+            <tr>
+              <td><code>{{ r.tag_id }}</code></td>
+              <td>{{ r.locality }} <small style="display:block; color: var(--slate-400);">{{ r.entity_name }}</small></td>
+              <td>
+                <span class="badge {% if r.status == 'Collected' %}badge-success{% elif r.status == 'Missed' %}badge-urgent{% else %}badge-warning{% endif %}">
+                  {{ r.status }}
+                </span>
+              </td>
+              <td><small>{{ r.vehicle_number }}</small></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--slate-400);">No RFID records available.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Green Hubballi &amp; Plantation Sites</h3>
+        <p>Latest municipal greenery maintenance records</p>
+      </div>
+    </div>
+    {% if green_spaces is not none %}
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th>Activity</th>
+              <th>Trees</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for g in green_spaces %}
+              <tr>
+                <td><b>{{ g.site_name }}</b> <small style="display:block; color: var(--slate-400);">{{ g.area }}</small></td>
+                <td>{{ g.activity }}</td>
+                <td>{{ g.trees_planted }} / {{ g.trees_planned }}</td>
+                <td><span class="badge badge-neutral">{{ g.maintenance_status }}</span></td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--slate-400);">No green space records found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  if (!window.Chart) return;
+  {% if waste_daily.category_breakdown_tons %}
+  const wbCtx = document.getElementById('wasteWeighbridgeChart');
+  if (wbCtx) {
+    new Chart(wbCtx, {
+      type: 'doughnut',
+      data: {
+        labels: {{ waste_daily.category_breakdown_tons.keys()|list|tojson }},
+        datasets: [{
+          data: {{ waste_daily.category_breakdown_tons.values()|list|tojson }},
+          backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444']
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+  {% endif %}
+
+  {% if category_counts is not none and category_counts|length > 0 %}
+  const catCtx = document.getElementById('wasteCategoryChart');
+  if (catCtx) {
+    new Chart(catCtx, {
+      type: 'bar',
+      data: {
+        labels: {{ category_counts.keys()|list|tojson }},
+        datasets: [{
+          label: 'Reports',
+          data: {{ category_counts.values()|list|tojson }},
+          backgroundColor: '#0284c7',
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+  {% endif %}
+})();
+</script>
+{% endblock %}

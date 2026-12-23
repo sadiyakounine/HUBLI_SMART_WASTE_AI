@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Fleet Management Dashboard | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Fleet Management — Compactor Dispatch, Telemetry &amp; Area Approvals{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>FLEET TELEMETRY &amp; GPS PROVENANCE NOTICE:</b> Simulated municipal roster rows remain strictly separated from live verified GPS device states.
+  GPS state backend: <b>{{ 'Persistent Storage' if gps_storage_persistent else 'In-Memory Prototype Mode' }}</b>.
+</div>
+
+<!-- FLEET KPI CARDS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Fleet Vehicles Tracked</span>
+    <span class="stat-value">
+      {% if vehicles is not none %}{{ vehicles|length }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">Combined simulated + verified telemetry pins</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Vehicles On Route</span>
+    <span class="stat-value" style="color: #10b981;">
+      {% if on_route_count is not none %}{{ on_route_count }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">Active Hubballi collection shifts</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Total Fleet Payload Capacity</span>
+    <span class="stat-value">
+      {% if total_capacity_tons is not none %}{{ total_capacity_tons }} T{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">
+      {% if available_capacity_tons is not none %}Available: {{ available_capacity_tons }} T (Rated total: {{ total_capacity_tons }} T){% else %}Aggregate rated capacity{% endif %}
+    </span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Collection Service Areas</span>
+    <span class="stat-value">{{ approved_areas|length }}</span>
+    <span class="stat-meta">Pending citizen submissions: {{ pending_areas|length }}</span>
+  </div>
+</div>
+
+<!-- QUICK WORKFLOW TOOLS -->
+<div style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;">
+  <a href="{{ url_for('admin_fleet_schedules_view') }}" class="btn btn-primary btn-sm">🗓️ Manage Vehicle Schedules &amp; Reports</a>
+  <a href="{{ url_for('fleet_vehicles_view') }}" class="btn btn-outline btn-sm">🚛 Open Fleet Map &amp; Route Replay</a>
+  <a href="{{ url_for('routes') }}" class="btn btn-outline btn-sm">⇢ Open Dijkstra Route Optimizer</a>
+</div>
+
+<!-- PENDING AREA SUBMISSIONS FOR FLEET APPROVAL -->
+{% if pending_areas %}
+<section class="panel" style="margin-bottom: 24px; border-left: 4px solid #f59e0b;">
+  <div class="panel-header" style="background: #fffbeb;">
+    <div>
+      <h3 style="color: #92400e;">Pending Area Submissions ({{ pending_areas|length }})</h3>
+      <p style="color: #b45309;">Hubballi localities submitted for collection fleet activation</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Area ID</th>
+          <th>Locality Name</th>
+          <th>Description &amp; Landmark</th>
+          <th>Submitted At</th>
+          <th>Review Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pending_areas %}
+          <tr>
+            <td><code>{{ p.area_id }}</code></td>
+            <td><b>{{ p.name }}</b></td>
+            <td>
+              <div>{{ p.description or 'No description provided' }}</div>
+              {% if p.location_details %}<small style="color: var(--slate-500);">{{ p.location_details }}</small>{% endif %}
+            </td>
+            <td><small style="color: var(--slate-500);">{{ p.submitted_at }}</small></td>
+            <td>
+              <div style="display: inline-flex; gap: 6px;">
+                <form method="post" action="{{ url_for('fleet_approve_area', area_id=p.area_id) }}" style="display: inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-success">✓ Approve</button>
+                </form>
+                <form method="post" action="{{ url_for('fleet_reject_area', area_id=p.area_id) }}" style="display: inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-danger">✕ Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<!-- PAYLOAD CHART & AREA SUMMARY -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Vehicle Payload Fill Levels (%)</h3>
+        <p>Current compactor utilization across fleet entries</p>
+      </div>
+    </div>
+    {% if vehicles is none %}
+      <p style="color: #b91c1c; font-size: 13px; font-weight: 600;">Data unavailable</p>
+    {% elif vehicles|length > 0 %}
+      <div style="height: 220px;">
+        <canvas id="fleetLoadChart"></canvas>
+      </div>
+    {% else %}
+      <p style="color: var(--slate-500); font-size: 13px;">No fleet vehicles recorded yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Active Hubballi Fleet Zones</h3>
+        <p>Sample of {{ approved_areas|length }} approved catalogue &amp; custom zones</p>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow-y: auto;">
+      {% for a in approved_areas[:24] %}
+        <span class="badge badge-neutral">{{ a.name }}{% if a.ward_no %} (W{{ a.ward_no }}){% endif %}</span>
+      {% else %}
+        <span style="color: var(--slate-400); font-size: 13px;">No approved fleet areas registered.</span>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<!-- FLEET VEHICLES ROSTER (PRIVACY-SAFE, PROVENANCE-TAGGED) -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Fleet Vehicles Roster &amp; Telemetry Provenance</h3>
+      <p>Personal phone contacts withheld on executive overview; live GPS telemetry tagged separately from demo rows</p>
+    </div>
+  </div>
+  {% if vehicles is not none %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Vehicle Number</th>
+            <th>Driver</th>
+            <th>Assigned Zone</th>
+            <th>Load %</th>
+            <th>Status</th>
+            <th>Telemetry Label</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in vehicles %}
+            <tr>
+              <td><b>{{ v.vehicle_number }}</b></td>
+              <td>{{ v.driver_name }}</td>
+              <td><span class="badge badge-neutral">{{ v.assigned_area }}</span></td>
+              <td><b>{% if v.load_status_percent is not none %}{{ v.load_status_percent }}%{% else %}N/A{% endif %}</b></td>
+              <td>
+                <span class="badge {% if v.vehicle_status == 'On Route' %}badge-success{% elif v.vehicle_status == 'Idle' %}badge-neutral{% else %}badge-warning{% endif %}">
+                  {{ v.vehicle_status }}
+                </span>
+              </td>
+              <td><small style="color: var(--slate-500);">{{ v.data_label or 'Simulated Fleet Telemetry' }}</small></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--slate-400); padding: 20px;">No fleet vehicles recorded.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  if (!window.Chart) return;
+  {% if vehicles is not none and vehicles|length > 0 %}
+  const ctx = document.getElementById('fleetLoadChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: [{% for v in vehicles[:10] %}{{ v.vehicle_number|tojson }}{% if not loop.last %}, {% endif %}{% endfor %}],
+        datasets: [{
+          label: 'Load %',
+          data: [{% for v in vehicles[:10] %}{{ (v.load_status_percent if v.load_status_percent is not none else 0)|tojson }}{% if not loop.last %}, {% endif %}{% endfor %}],
+          backgroundColor: '#059669',
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } }
+    });
+  }
+  {% endif %}
+})();
+</script>
+{% endblock %}

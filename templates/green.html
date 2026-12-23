@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block heading %}Green Hubballi{% endblock %}{% block content %}
+<div class="page-intro"><p>Track proposed tree plantation and public-space development activities.</p><span class="tag neutral">Proposal module</span></div>
+<section class="panel"><h3>Green initiative register</h3><div class="table-wrap"><table><thead><tr><th>Site</th><th>Area</th><th>Activity</th><th>Trees planned</th><th>Planted</th><th>Maintenance</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.site_name }}</td><td>{{ r.area }}</td><td>{{ r.activity }}</td><td>{{ r.trees_planned }}</td><td>{{ r.trees_planted }}</td><td>{{ r.maintenance_status }}</td></tr>{% else %}<tr><td colspan="6">No initiatives recorded.</td></tr>{% endfor %}</tbody></table></div><p class="small-note">Plantation proposals require permissions, suitable native species, safety checks and maintenance planning.</p></section>
+{% endblock %}

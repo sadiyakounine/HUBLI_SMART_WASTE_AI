@@ -1,0 +1,775 @@
+{% extends "base.html" %}
+{% block title %}24/7 Area-Wise Live Monitoring &amp; Tracking | Hubli Smart Waste AI{% endblock %}
+{% block heading %}24/7 Area-Wise Live Monitoring &amp; Tracking System{% endblock %}
+
+{% block content %}
+<div class="notice" style="margin-bottom: 20px;">
+  <b>24/7 CONTINUOUS SURVEILLANCE &amp; TELEMETRY DISPATCH:</b> Real-time monitoring across 40 Hubballi localities. Distinguishes verified hardware/mobile GPS from simulated fleet data, and marks all provisional HDMC ward boundaries as <b>Unverified / Provisional</b> pending official GIS polygons.
+  <br>
+  <span style="display:inline-block; margin-top:6px; padding:2px 8px; border-radius:4px; background:#fef2f2; color:#991b1b; font-size:12px; font-weight:600;">
+    CCTV + AI Illegal Dumping Pipeline: PROPOSED_NOT_CONNECTED (Feature Lock: ENABLE_CCTV_PIPELINE=false)
+  </span>
+</div>
+
+{% if not summary.is_production_safe %}
+<div class="alert alert-warning" style="margin-bottom: 20px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid #d97706; padding: 12px 16px; border-radius: 6px; color: #92400e;">
+  <div style="display: flex; align-items: flex-start; gap: 10px;">
+    <span style="font-size: 20px; line-height: 1;">⚠️</span>
+    <div style="flex: 1;">
+      <b style="font-size: 13px; color: #78350f;">PERSISTENCE DEGRADED (Operating in {{ summary.persistence_mode }} Mode):</b>
+      <div style="font-size: 12px; margin-top: 4px; color: #b45309;">
+        Physical Redis server is offline or unavailable. Real-time telemetry, vehicle heartbeats, and alert acknowledgments are operating in volatile in-memory fallback.
+        <ul style="margin: 4px 0 0 18px; padding: 0;">
+          {% for reason in summary.degraded_reasons %}
+          <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- 1. HIGH-LEVEL KPI METRICS -->
+<div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px;">
+  <div class="stat-card" style="border-left: 4px solid var(--primary);">
+    <div class="stat-label">Monitored Localities</div>
+    <div class="stat-value" id="kpiTotalAreas">{{ summary.total_monitored_areas }}</div>
+    <small style="color: var(--slate-500); font-size: 11px;">100% Hubballi Catalogue (40)</small>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #10b981;">
+    <div class="stat-label">Active Monitoring</div>
+    <div class="stat-value" id="kpiActiveAreas" style="color: #059669;">{{ summary.active_monitoring_areas }}</div>
+    <small style="color: var(--slate-500); font-size: 11px;">Localities with Live Telemetry</small>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+    <div class="stat-label">Pending Complaints</div>
+    <div class="stat-value" id="kpiAreasWithComplaints" style="color: #d97706;">{{ summary.areas_with_pending_complaints }}</div>
+    <small style="color: var(--slate-500); font-size: 11px;">Areas Requiring Dispatch</small>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #ef4444;">
+    <div class="stat-label">Active Municipal Alerts</div>
+    <div class="stat-value" id="kpiActiveAlerts" style="color: #dc2626;">{{ summary.active_alerts_count }}</div>
+    <small style="color: var(--slate-500); font-size: 11px;">Accumulations &amp; Overflows</small>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #3b82f6;">
+    <div class="stat-label">Vehicles Online / Offline</div>
+    <div class="stat-value" style="font-size: 22px;">
+      <span id="kpiVehiclesOnline" style="color: #059669;">{{ summary.vehicles_online }}</span>
+      <span style="color: var(--slate-400); font-size: 18px;"> / </span>
+      <span id="kpiVehiclesOffline" style="color: #ef4444;">{{ summary.vehicles_offline }}</span>
+    </div>
+    <small style="color: var(--slate-500); font-size: 11px;">Heartbeat &lt; 90s vs Stale</small>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid #8b5cf6;">
+    <div class="stat-label">Watchdog Service</div>
+    <div class="stat-value" style="font-size: 18px; color: #7c3aed; display: flex; align-items: center; gap: 6px;">
+      <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #10b981;"></span>
+      <span>24/7 ACTIVE</span>
+    </div>
+    <small style="color: var(--slate-500); font-size: 11px;">Tick Interval: 30s</small>
+  </div>
+
+  <div class="stat-card" style="border-left: 4px solid {% if summary.is_production_safe %}#10b981{% else %}#f59e0b{% endif %};">
+    <div class="stat-label">Persistence Tier</div>
+    <div class="stat-value" style="font-size: 15px; font-weight: 700; color: {% if summary.is_production_safe %}#059669{% else %}#d97706{% endif %}; display: flex; align-items: center; gap: 6px;">
+      <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: {% if summary.is_production_safe %}#10b981{% else %}#f59e0b{% endif %};"></span>
+      <span id="kpiPersistenceMode">{{ summary.persistence_mode }}</span>
+    </div>
+    <small style="color: var(--slate-500); font-size: 11px;">{% if summary.is_production_safe %}Redis 7.x Multi-Worker{% else %}Volatile In-Memory Fallback{% endif %}</small>
+  </div>
+</div>
+
+<!-- 2. INTERACTIVE 24/7 MONITORING MAP -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h3 style="display: flex; align-items: center; gap: 8px;">
+        <span>🗺️</span> Hubballi Geographic 24/7 Surveillance Map
+      </h3>
+      <p>Interactive spatial view of verified localities, collection vehicles, active complaints, and drainage risks</p>
+    </div>
+
+    <!-- Map Filter Controls -->
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+      <select id="mapCleanlinessFilter" class="form-control" style="font-size: 12px; padding: 6px 10px; width: auto;" onchange="applyMapFilters()">
+        <option value="all">Cleanliness: All Statuses</option>
+        <option value="Clean">Clean (Score ≥ 80)</option>
+        <option value="Moderate">Moderate (60-79)</option>
+        <option value="Needs Attention">Needs Attention (40-59)</option>
+        <option value="Critical">Critical (&lt; 40)</option>
+      </select>
+
+      <button type="button" class="btn btn-white btn-sm" onclick="refreshMonitoringData()">
+        🔄 Refresh Feed
+      </button>
+    </div>
+  </div>
+
+  <!-- Map Canvas -->
+  <div id="monitoringMap" style="height: 480px; width: 100%; border-radius: 0 0 8px 8px; z-index: 1;"></div>
+
+  <!-- Map Legend -->
+  <div style="padding: 10px 16px; background: var(--slate-50); border-top: 1px solid var(--slate-200); display: flex; flex-wrap: wrap; gap: 16px; font-size: 11px; color: var(--slate-600); align-items: center;">
+    <b>Map Legend:</b>
+    <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #10b981;"></span> Clean (Score ≥ 80)</span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #3b82f6;"></span> Moderate (60-79)</span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #f59e0b;"></span> Needs Attention (40-59)</span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444;"></span> Critical (&lt; 40)</span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;">🚛 Vehicle (Online)</span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;">🌊 Drainage Incident</span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;">⚠️ Hotspot</span>
+  </div>
+</section>
+
+<!-- 3. AREA-WISE LIVE MONITORING & ALERTS TWO-COLUMN WORKFLOW -->
+<div class="two-col-grid" style="gap: 24px; align-items: start; margin-bottom: 24px;">
+
+  <!-- LEFT COLUMN: AREA-WISE CLEANLINESS & ACTIVITY DIRECTORY -->
+  <section class="panel">
+    <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+      <div>
+        <h3>Area-Wise Cleanliness &amp; Surveillance</h3>
+        <p>Live status across all 40 Hubballi catalogue localities</p>
+      </div>
+
+      <!-- Quick Area Search -->
+      <input type="text" id="areaSearchInput" class="form-control" placeholder="Search area name..." 
+             style="font-size: 12px; padding: 6px 10px; width: 170px;" oninput="filterAreaCards()">
+    </div>
+
+    <!-- Filter Pills -->
+    <div style="padding: 10px 16px; background: var(--slate-50); border-bottom: 1px solid var(--slate-200); display: flex; flex-wrap: wrap; gap: 6px;">
+      <button type="button" class="btn btn-sm btn-primary filter-pill active" onclick="setAreaStatusFilter('all', this)" style="font-size: 11px; padding: 3px 10px;">All (40)</button>
+      <button type="button" class="btn btn-sm btn-white filter-pill" onclick="setAreaStatusFilter('clean', this)" style="font-size: 11px; padding: 3px 10px;">Clean</button>
+      <button type="button" class="btn btn-sm btn-white filter-pill" onclick="setAreaStatusFilter('moderate', this)" style="font-size: 11px; padding: 3px 10px;">Moderate</button>
+      <button type="button" class="btn btn-sm btn-white filter-pill" onclick="setAreaStatusFilter('needs attention', this)" style="font-size: 11px; padding: 3px 10px;">Needs Attention</button>
+      <button type="button" class="btn btn-sm btn-white filter-pill" onclick="setAreaStatusFilter('critical', this)" style="font-size: 11px; padding: 3px 10px;">Critical</button>
+    </div>
+
+    <!-- Area Cards Scrollable Container -->
+    <div id="areaCardsContainer" style="padding: 14px 16px; max-height: 580px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+      {% for a in areas %}
+        <div class="area-card" data-name="{{ a.locality_name|lower }}" data-status="{{ a.cleanliness_status|lower }}"
+             style="padding: 12px 14px; background: #ffffff; border: 1px solid var(--slate-200); border-radius: 8px; border-left: 4px solid {% if a.cleanliness_status == 'Clean' %}#10b981{% elif a.cleanliness_status == 'Moderate' %}#3b82f6{% elif a.cleanliness_status == 'Needs Attention' %}#f59e0b{% else %}#ef4444{% endif %};">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+            <div>
+              <b style="font-size: 14px; color: var(--slate-900);">{{ a.locality_name }}</b>
+              {% if a.ward_no %}
+                <span style="font-size: 11px; color: var(--slate-500); margin-left: 4px;">(Prov. Ward {{ a.ward_no }} &mdash; Unverified / Provisional)</span>
+              {% else %}
+                <span style="font-size: 11px; color: var(--slate-400); margin-left: 4px;">(Unverified / Provisional)</span>
+              {% endif %}
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <span class="badge {% if a.cleanliness_status == 'Clean' %}badge-success{% elif a.cleanliness_status == 'Moderate' %}badge-primary{% elif a.cleanliness_status == 'Needs Attention' %}badge-warning{% else %}badge-high{% endif %}" style="font-size: 11px;">
+                {{ a.cleanliness_status }} ({{ a.cleanliness_score }}/100)
+              </span>
+            </div>
+          </div>
+
+          <!-- Metrics Row -->
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; font-size: 11px; background: var(--slate-50); padding: 6px 8px; border-radius: 4px;">
+            <div>Complaints: <b>{{ a.pending_complaints_count }}</b></div>
+            <div>Drainage: <b>{{ a.active_drainage_issues_count }}</b></div>
+            <div>Hotspots: <b>{{ a.unresolved_hotspots_count }}</b></div>
+          </div>
+
+          <!-- Footer with Vehicle & Drilldown Button -->
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--slate-500);">
+            <span>
+              {% if a.assigned_vehicle_number %}
+                🚛 {{ a.assigned_vehicle_number }} ({{ a.collection_status }})
+              {% else %}
+                🚛 Unassigned
+              {% endif %}
+            </span>
+            <button type="button" class="btn btn-white btn-sm" style="font-size: 10px; padding: 2px 8px;" onclick="openAreaDetail('{{ a.locality_name }}')">
+              🔍 Inspect Area
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN: 24/7 ALERTS & EVENT FEED -->
+  <section class="panel">
+    <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+      <div>
+        <h3 style="display: flex; align-items: center; gap: 8px;">
+          <span>🚨</span> Automated Municipal Alerts Feed
+        </h3>
+        <p>Real-time notifications triggered by accumulation, overflows, and telemetry drops</p>
+      </div>
+
+      <select id="alertFilter" class="form-control" style="font-size: 12px; padding: 4px 8px; width: auto;" onchange="loadAlertsFeed()">
+        <option value="active" selected>Active Alerts</option>
+        <option value="acknowledged">Acknowledged</option>
+        <option value="resolved">Resolved</option>
+        <option value="all">All Alerts</option>
+      </select>
+    </div>
+
+    <!-- Alert List Container -->
+    <div id="alertsContainer" style="padding: 14px 16px; max-height: 580px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+      <div style="text-align: center; color: var(--slate-400); padding: 30px;">
+        Loading live municipal alerts...
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- 4. REAL-TIME COLLECTION FLEET LIVE TRACKING TABLE -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3 style="display: flex; align-items: center; gap: 8px;">
+        <span>🚛</span> 24/7 Refuse Collection Fleet Real-Time Tracking
+      </h3>
+      <p>Dual-source telemetry stream verification: Driver Mobile GPS vs Dedicated Hardware Tracker</p>
+    </div>
+    <span class="badge badge-neutral" id="fleetLastUpdate">Live Stream Active</span>
+  </div>
+
+  <div style="overflow-x: auto;">
+    <table class="table" style="width: 100%; font-size: 12px; border-collapse: collapse;">
+      <thead>
+        <tr style="background: var(--slate-50); border-bottom: 2px solid var(--slate-200); text-align: left;">
+          <th style="padding: 10px 12px;">Vehicle #</th>
+          <th style="padding: 10px 12px;">Driver Name</th>
+          <th style="padding: 10px 12px;">Assigned Locality</th>
+          <th style="padding: 10px 12px;">Connectivity</th>
+          <th style="padding: 10px 12px;">Speed / Battery</th>
+          <th style="padding: 10px 12px;">Load Status</th>
+          <th style="padding: 10px 12px;">Telemetry Stream</th>
+          <th style="padding: 10px 12px;">Last Heartbeat</th>
+        </tr>
+      </thead>
+      <tbody id="fleetTableBody">
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 20px; color: var(--slate-400);">
+            Loading real-time vehicle GPS feeds...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 5. TIME-SERIES MONITORING REPORTS (DAILY, WEEKLY, MONTHLY) -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+    <div>
+      <h3 style="display: flex; align-items: center; gap: 8px;">
+        <span>📊</span> Area-Wise Performance &amp; Cleanliness Trends
+      </h3>
+      <p>Historical aggregations for municipal administration and zonal officer review</p>
+    </div>
+
+    <div style="display: flex; gap: 6px;">
+      <button type="button" class="btn btn-sm btn-primary report-period-btn active" onclick="loadReportPeriod('daily', this)">Daily (24h)</button>
+      <button type="button" class="btn btn-sm btn-white report-period-btn" onclick="loadReportPeriod('weekly', this)">Weekly (7d)</button>
+      <button type="button" class="btn btn-sm btn-white report-period-btn" onclick="loadReportPeriod('monthly', this)">Monthly (30d)</button>
+    </div>
+  </div>
+
+  <div style="padding: 18px 20px;">
+    <div id="reportSummaryBox" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px;">
+      <!-- Populated via JS -->
+    </div>
+
+    <h4 style="font-size: 13px; text-transform: uppercase; color: var(--slate-600); margin-bottom: 10px;">
+      Top Priority Localities Requiring Intervention:
+    </h4>
+    <div id="priorityAreasList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;">
+      <!-- Populated via JS -->
+    </div>
+  </div>
+</section>
+
+<!-- 6. 24/7 OPERATIONAL ARCHITECTURE & HARDWARE DISCLOSURE -->
+<section class="panel" style="border: 1px solid var(--slate-300); background: #f8fafc;">
+  <div class="panel-header" style="background: transparent;">
+    <div>
+      <h3 style="font-size: 15px; color: var(--slate-800);">
+        <span>⚙️</span> 24/7 System Architecture &amp; Hardware Dependencies
+      </h3>
+      <p style="font-size: 12px; color: var(--slate-500);">Honest disclosure of server runtime, background worker availability, and physical sensor interfaces</p>
+    </div>
+    <span class="badge badge-neutral">Architecture Specification</span>
+  </div>
+
+  <div style="padding: 14px 20px; font-size: 12px; line-height: 1.6; color: var(--slate-700);">
+    <ul style="margin: 0 0 0 18px;">
+      <li><b>Background Monitoring Watchdog:</b> Executes continuously in a daemon worker thread within the Flask WSGI process at configurable 30-second cycles. Evaluates vehicle offline transitions, stale GPS heartbeats, and accumulated complaints without requiring an active browser tab.</li>
+      <li><b>Dual-Source GPS Hardware Ingestion:</b> Supports Android smartphone foreground tracking and vendor-neutral dedicated AIS-140 vehicle trackers via <code>POST /api/gps/v1/locations/batch</code>. Enforces SHA-256 Bearer token authentication and bounded 256 KB payloads.</li>
+      <li><b>Simulated vs Real Telemetry Transparency:</b> Seeded database vehicles are explicitly tagged <code>Simulated Fleet GPS</code>. Live devices authenticated through the GPS API are tagged <code>Verified Device Telemetry</code>. No synthetic GPS paths are fabricated.</li>
+      <li><b>Production 24/7 Deployment Prerequisite:</b> Continuous multi-day operations in field production require a dedicated process supervisor (Systemd, Supervisord, or Docker), persistent database storage (Stage 3), and physical vehicle GNSS receivers.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- AREA DRILLDOWN MODAL -->
+<div id="areaDetailModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px;">
+  <div style="background: #ffffff; border-radius: 10px; max-width: 600px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);">
+    <div style="padding: 16px 20px; border-bottom: 1px solid var(--slate-200); display: flex; justify-content: space-between; align-items: center;">
+      <h3 id="modalAreaName" style="margin: 0; font-size: 16px; color: var(--slate-900);">Locality Inspection</h3>
+      <button type="button" class="btn btn-white btn-sm" onclick="closeAreaModal()">✕</button>
+    </div>
+    <div id="modalAreaBody" style="padding: 20px; font-size: 13px;">
+      Loading locality metrics...
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Leaflet CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+let liveMap = null;
+let localitiesLayer = null;
+let vehiclesLayer = null;
+let incidentsLayer = null;
+let cachedAreas = [];
+let currentFilter = "all";
+
+document.addEventListener("DOMContentLoaded", function() {
+  initMonitoringMap();
+  refreshMonitoringData();
+  loadReportPeriod("daily");
+
+  // Auto-refresh feeds every 30 seconds
+  setInterval(refreshMonitoringData, 30000);
+});
+
+function getCsrfToken() {
+  const meta = document.querySelector('meta[name="csrf-token"]');
+  return meta ? meta.getAttribute("content") || "" : "";
+}
+
+// -----------------------------------------------------------------------------
+// MAP INITIALIZATION
+// -----------------------------------------------------------------------------
+function initMonitoringMap() {
+  const hubballiCenter = [15.3647, 75.1240];
+  liveMap = L.map("monitoringMap").setView(hubballiCenter, 13);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(liveMap);
+
+  localitiesLayer = L.layerGroup().addTo(liveMap);
+  incidentsLayer = L.layerGroup().addTo(liveMap);
+  vehiclesLayer = L.layerGroup().addTo(liveMap);
+}
+
+// -----------------------------------------------------------------------------
+// REFRESH DATA FEEDS
+// -----------------------------------------------------------------------------
+function refreshMonitoringData() {
+  // 1. Fetch Area States
+  fetch("/api/monitoring/areas")
+    .then(r => r.json())
+    .then(data => {
+      cachedAreas = data.areas || [];
+      renderMapLocalities();
+    })
+    .catch(e => console.error("Could not fetch monitoring areas:", e));
+
+  // 2. Fetch Fleet Vehicles
+  fetch("/api/monitoring/vehicles")
+    .then(r => r.json())
+    .then(data => {
+      renderFleetTracking(data.vehicles || []);
+    })
+    .catch(e => console.error("Could not fetch vehicles:", e));
+
+  // 3. Fetch Alerts
+  loadAlertsFeed();
+
+  // 4. Fetch Summary KPIs
+  fetch("/api/monitoring/summary")
+    .then(r => r.json())
+    .then(s => {
+      if (document.getElementById("kpiTotalAreas")) document.getElementById("kpiTotalAreas").innerText = s.total_monitored_areas;
+      if (document.getElementById("kpiActiveAreas")) document.getElementById("kpiActiveAreas").innerText = s.active_monitoring_areas;
+      if (document.getElementById("kpiAreasWithComplaints")) document.getElementById("kpiAreasWithComplaints").innerText = s.areas_with_pending_complaints;
+      if (document.getElementById("kpiActiveAlerts")) document.getElementById("kpiActiveAlerts").innerText = s.active_alerts_count;
+      if (document.getElementById("kpiVehiclesOnline")) document.getElementById("kpiVehiclesOnline").innerText = s.vehicles_online;
+      if (document.getElementById("kpiVehiclesOffline")) document.getElementById("kpiVehiclesOffline").innerText = s.vehicles_offline;
+    })
+    .catch(e => console.error("Could not fetch summary:", e));
+}
+
+// -----------------------------------------------------------------------------
+// MAP RENDERING
+// -----------------------------------------------------------------------------
+function renderMapLocalities() {
+  if (!localitiesLayer) return;
+  localitiesLayer.clearLayers();
+
+  const filter = document.getElementById("mapCleanlinessFilter").value;
+
+  cachedAreas.forEach(area => {
+    if (filter !== "all" && area.cleanliness_status !== filter) return;
+
+    let color = "#10b981";
+    if (area.cleanliness_status === "Moderate") color = "#3b82f6";
+    if (area.cleanliness_status === "Needs Attention") color = "#f59e0b";
+    if (area.cleanliness_status === "Critical") color = "#ef4444";
+
+    const circle = L.circleMarker([area.lat, area.lng], {
+      radius: 9,
+      fillColor: color,
+      color: "#ffffff",
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 0.85
+    });
+
+    const wardPopupLabel = area.ward_no
+      ? `Prov. Ward ${area.ward_no} (Unverified / Provisional)`
+      : "Ward Unassigned (Unverified / Provisional)";
+    circle.bindPopup(`
+      <div style="font-family: inherit; font-size: 12px; min-width: 180px;">
+        <b style="font-size: 14px; color: #0f172a;">${area.locality_name}</b><br>
+        <small style="color: #64748b;">${wardPopupLabel}</small>
+        <div style="margin: 4px 0;">
+          <span style="display: inline-block; padding: 2px 6px; border-radius: 4px; font-weight: 700; background: ${color}; color: #ffffff; font-size: 10px;">
+            ${area.cleanliness_status} (${area.cleanliness_score}/100)
+          </span>
+        </div>
+        <p style="margin: 4px 0;">Pending Complaints: <b>${area.pending_complaints_count}</b></p>
+        <p style="margin: 4px 0;">Drainage Blockages: <b>${area.active_drainage_issues_count}</b></p>
+        <p style="margin: 4px 0;">Assigned Vehicle: <b>${area.assigned_vehicle_number || "Unassigned"}</b></p>
+        <button type="button" class="btn btn-primary btn-sm" style="width: 100%; margin-top: 6px; font-size: 11px; padding: 3px 6px;" onclick="openAreaDetail('${area.locality_name}')">
+          Inspect Details
+        </button>
+      </div>
+    `);
+
+    localitiesLayer.addLayer(circle);
+  });
+}
+
+function applyMapFilters() {
+  renderMapLocalities();
+}
+
+// -----------------------------------------------------------------------------
+// FLEET TRACKING RENDERING
+// -----------------------------------------------------------------------------
+function renderFleetTracking(vehicles) {
+  const tbody = document.getElementById("fleetTableBody");
+  if (!tbody) return;
+
+  if (vehiclesLayer) vehiclesLayer.clearLayers();
+
+  if (vehicles.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; padding: 14px; color: var(--slate-400);">No collection vehicles registered.</td></tr>`;
+    return;
+  }
+
+  let html = "";
+  vehicles.forEach(v => {
+    let connBadge = `<span class="badge badge-success">Online</span>`;
+    if (v.connectivity_status === "Stale") connBadge = `<span class="badge badge-warning">Stale</span>`;
+    if (v.connectivity_status === "Offline") connBadge = `<span class="badge badge-high">Offline</span>`;
+
+    html += `
+      <tr style="border-bottom: 1px solid var(--slate-200);">
+        <td style="padding: 10px 12px; font-weight: 700; color: var(--slate-900);">${v.vehicle_number}</td>
+        <td style="padding: 10px 12px;">${v.driver_name}</td>
+        <td style="padding: 10px 12px;">${v.assigned_area}</td>
+        <td style="padding: 10px 12px;">${connBadge}</td>
+        <td style="padding: 10px 12px;">${v.speed_kmh} km/h ${v.battery_percent ? '· ' + v.battery_percent + '%' : ''}</td>
+        <td style="padding: 10px 12px;">
+          <div style="background: var(--slate-200); border-radius: 4px; height: 8px; width: 60px; display: inline-block; vertical-align: middle; margin-right: 4px;">
+            <div style="background: var(--primary); height: 8px; border-radius: 4px; width: ${v.load_status_percent}%;"></div>
+          </div>
+          ${v.load_status_percent}%
+        </td>
+        <td style="padding: 10px 12px;"><small style="color: var(--slate-500);">${v.data_label}</small></td>
+        <td style="padding: 10px 12px; font-size: 11px; color: var(--slate-500);">${v.last_heartbeat}</td>
+      </tr>
+    `;
+
+    // Map marker for vehicle
+    if (vehiclesLayer && v.lat && v.lng) {
+      const vIcon = L.divIcon({
+        className: 'vehicle-marker',
+        html: `<div style="background: ${v.connectivity_status === 'Online' ? '#059669' : '#dc2626'}; color: white; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3); font-size: 13px;">🚛</div>`,
+        iconSize: [26, 26]
+      });
+
+      const m = L.marker([v.lat, v.lng], { icon: vIcon });
+      m.bindPopup(`
+        <div style="font-size: 12px;">
+          <b>${v.vehicle_number}</b> (${v.driver_name})<br>
+          Status: <b>${v.connectivity_status}</b> (${v.speed_kmh} km/h)<br>
+          Area: ${v.assigned_area}<br>
+          Stream: <i>${v.data_label}</i><br>
+          Last Fix: ${v.last_heartbeat}
+        </div>
+      `);
+      vehiclesLayer.addLayer(m);
+    }
+  });
+
+  tbody.innerHTML = html;
+}
+
+// -----------------------------------------------------------------------------
+// ALERTS FEED
+// -----------------------------------------------------------------------------
+function loadAlertsFeed() {
+  const container = document.getElementById("alertsContainer");
+  const filter = document.getElementById("alertFilter") ? document.getElementById("alertFilter").value : "active";
+  if (!container) return;
+
+  const url = filter === "all" ? "/api/monitoring/alerts" : `/api/monitoring/alerts?status=${filter}`;
+  fetch(url)
+    .then(r => r.json())
+    .then(data => {
+      const alerts = data.alerts || [];
+      if (alerts.length === 0) {
+        container.innerHTML = `<div style="padding: 30px; text-align: center; color: var(--slate-400); font-size: 13px;">No ${filter} alerts recorded. All sectors operating smoothly.</div>`;
+        return;
+      }
+
+      let html = "";
+      alerts.forEach(a => {
+        let borderCol = "#ef4444";
+        if (a.severity === "High") borderCol = "#f97316";
+        if (a.severity === "Medium") borderCol = "#f59e0b";
+        if (a.severity === "Low") borderCol = "#3b82f6";
+
+        html += `
+          <div style="padding: 12px 14px; background: #ffffff; border: 1px solid var(--slate-200); border-radius: 8px; border-left: 4px solid ${borderCol};">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+              <div>
+                <b style="font-size: 13px; color: var(--slate-900);">${a.alert_type}</b>
+                <span style="font-size: 12px; color: var(--slate-600); margin-left: 4px;">· ${a.locality}</span>
+              </div>
+              <span class="badge badge-${a.severity.toLowerCase()}" style="font-size: 10px;">${a.severity}</span>
+            </div>
+            <p style="font-size: 12px; color: var(--slate-700); margin: 4px 0 8px;">${a.message}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--slate-400);">
+              <span>${a.timestamp} (Occurrences: ${a.occurrence_count})</span>
+              <div style="display: flex; gap: 4px;">
+                ${a.status === 'Active' ? `
+                  <button type="button" class="btn btn-white btn-sm" style="font-size: 10px; padding: 2px 6px;" onclick="ackAlert('${a.alert_id}')">Acknowledge</button>
+                  <button type="button" class="btn btn-primary btn-sm" style="font-size: 10px; padding: 2px 6px;" onclick="resolveAlert('${a.alert_id}')">Resolve</button>
+                ` : `<span class="badge badge-neutral">${a.status}</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    })
+    .catch(e => console.error("Could not fetch alerts:", e));
+}
+
+function ackAlert(alertId) {
+  fetch(`/api/monitoring/alerts/${alertId}/ack`, {
+    method: "POST",
+    headers: {
+      "X-CSRF-Token": getCsrfToken(),
+      "Content-Type": "application/json"
+    }
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.success) {
+      loadAlertsFeed();
+    } else {
+      alert(res.message || "Could not acknowledge alert.");
+    }
+  })
+  .catch(e => alert("Authorization required (staff/admin only)."));
+}
+
+function resolveAlert(alertId) {
+  fetch(`/api/monitoring/alerts/${alertId}/resolve`, {
+    method: "POST",
+    headers: {
+      "X-CSRF-Token": getCsrfToken(),
+      "Content-Type": "application/json"
+    }
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.success) {
+      loadAlertsFeed();
+      refreshMonitoringData();
+    } else {
+      alert(res.message || "Could not resolve alert.");
+    }
+  })
+  .catch(e => alert("Authorization required (staff/admin only)."));
+}
+
+// -----------------------------------------------------------------------------
+// AREA CARDS FILTERING
+// -----------------------------------------------------------------------------
+function filterAreaCards() {
+  const query = (document.getElementById("areaSearchInput").value || "").toLowerCase();
+  const cards = document.querySelectorAll(".area-card");
+
+  cards.forEach(card => {
+    const name = card.getAttribute("data-name") || "";
+    const status = card.getAttribute("data-status") || "";
+    const matchesQuery = name.includes(query);
+    const matchesStatus = (currentFilter === "all" || status === currentFilter);
+
+    if (matchesQuery && matchesStatus) {
+      card.style.display = "block";
+    } else {
+      card.style.display = "none";
+    }
+  });
+}
+
+function setAreaStatusFilter(status, btn) {
+  currentFilter = status;
+  document.querySelectorAll(".filter-pill").forEach(b => {
+    b.classList.remove("btn-primary", "active");
+    b.classList.add("btn-white");
+  });
+  if (btn) {
+    btn.classList.remove("btn-white");
+    btn.classList.add("btn-primary", "active");
+  }
+  filterAreaCards();
+}
+
+// -----------------------------------------------------------------------------
+// AREA DRILLDOWN MODAL
+// -----------------------------------------------------------------------------
+function openAreaDetail(areaName) {
+  const modal = document.getElementById("areaDetailModal");
+  const title = document.getElementById("modalAreaName");
+  const body = document.getElementById("modalAreaBody");
+
+  if (!modal || !body) return;
+
+  title.innerText = `Locality Deep Dive: ${areaName}`;
+  body.innerHTML = `Loading surveillance metrics for ${areaName}...`;
+  modal.style.display = "flex";
+
+  fetch(`/api/monitoring/areas/${encodeURIComponent(areaName)}`)
+    .then(r => r.json())
+    .then(d => {
+      let alertsHtml = "";
+      (d.active_alerts || []).forEach(al => {
+        alertsHtml += `<div style="padding: 6px 8px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 4px; color: #9f1239; margin-bottom: 4px; font-size: 11px;">⚠️ [${al.severity}] ${al.message}</div>`;
+      });
+      if (!alertsHtml) alertsHtml = `<span style="color: #059669;">No active alerts.</span>`;
+
+      let eventsHtml = "";
+      (d.recent_events || []).forEach(ev => {
+        eventsHtml += `<li style="margin-bottom: 4px; font-size: 11px; color: var(--slate-600);"><small>${ev.timestamp}:</small> ${ev.details}</li>`;
+      });
+      if (!eventsHtml) eventsHtml = `<li>No recent events logged.</li>`;
+
+      body.innerHTML = `
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+          <div style="background: var(--slate-50); padding: 10px; border-radius: 6px;">
+            <b>Cleanliness Score:</b> ${d.cleanliness_score}/100 (${d.cleanliness_status})<br>
+            <b>Ward Number:</b> ${d.ward_no ? ('Prov. Ward ' + d.ward_no + ' (Unverified / Provisional)') : 'Unverified / Provisional'}<br>
+            <b>Category:</b> ${d.category}
+          </div>
+          <div style="background: var(--slate-50); padding: 10px; border-radius: 6px;">
+            <b>Active Complaints:</b> ${d.pending_complaints_count}<br>
+            <b>Drainage Blockages:</b> ${d.active_drainage_issues_count}<br>
+            <b>Assigned Vehicle:</b> ${d.assigned_vehicle_number || 'None'}
+          </div>
+        </div>
+
+        <h4 style="font-size: 12px; text-transform: uppercase; color: var(--slate-600); margin-bottom: 6px;">Active Municipal Alerts</h4>
+        <div style="margin-bottom: 14px;">${alertsHtml}</div>
+
+        <h4 style="font-size: 12px; text-transform: uppercase; color: var(--slate-600); margin-bottom: 6px;">Recent Telemetry &amp; Event Logs</h4>
+        <ul style="margin: 0; padding-left: 18px;">${eventsHtml}</ul>
+      `;
+    })
+    .catch(e => {
+      body.innerHTML = `<div style="color: red;">Could not load details for ${areaName}.</div>`;
+    });
+}
+
+function closeAreaModal() {
+  const modal = document.getElementById("areaDetailModal");
+  if (modal) modal.style.display = "none";
+}
+
+// -----------------------------------------------------------------------------
+// TIME-SERIES REPORTS (DAILY, WEEKLY, MONTHLY)
+// -----------------------------------------------------------------------------
+function loadReportPeriod(period, btn) {
+  if (btn) {
+    document.querySelectorAll(".report-period-btn").forEach(b => {
+      b.classList.remove("btn-primary", "active");
+      b.classList.add("btn-white");
+    });
+    btn.classList.remove("btn-white");
+    btn.classList.add("btn-primary", "active");
+  }
+
+  fetch(`/api/monitoring/reports?period=${period}`)
+    .then(r => r.json())
+    .then(data => {
+      const summaryBox = document.getElementById("reportSummaryBox");
+      const priorityList = document.getElementById("priorityAreasList");
+
+      if (summaryBox) {
+        summaryBox.innerHTML = `
+          <div style="background: var(--slate-50); padding: 12px; border-radius: 8px; border: 1px solid var(--slate-200);">
+            <div style="font-size: 11px; color: var(--slate-500); text-transform: uppercase;">City Cleanliness Index</div>
+            <div style="font-size: 24px; font-weight: 700; color: #059669;">${data.citywide_cleanliness_index} / 100</div>
+            <small style="color: var(--slate-400); font-size: 10px;">${data.period_label}</small>
+          </div>
+          <div style="background: var(--slate-50); padding: 12px; border-radius: 8px; border: 1px solid var(--slate-200);">
+            <div style="font-size: 11px; color: var(--slate-500); text-transform: uppercase;">Status Distribution</div>
+            <div style="font-size: 13px; margin-top: 4px;">
+              <span style="color: #10b981;">Clean: ${data.status_breakdown.clean}</span> · 
+              <span style="color: #3b82f6;">Mod: ${data.status_breakdown.moderate}</span> · 
+              <span style="color: #ef4444;">Crit: ${data.status_breakdown.critical}</span>
+            </div>
+          </div>
+          <div style="background: var(--slate-50); padding: 12px; border-radius: 8px; border: 1px solid var(--slate-200);">
+            <div style="font-size: 11px; color: var(--slate-500); text-transform: uppercase;">Active Incidents</div>
+            <div style="font-size: 20px; font-weight: 700; color: var(--slate-800);">${data.total_pending_complaints} Complaints · ${data.total_drainage_issues} Drains</div>
+          </div>
+        `;
+      }
+
+      if (priorityList) {
+        let phtml = "";
+        (data.intervention_priority_areas || []).forEach(area => {
+          phtml += `
+            <div style="padding: 10px; background: #ffffff; border: 1px solid var(--slate-200); border-radius: 6px; border-left: 3px solid #ef4444; font-size: 12px;">
+              <b>${area.locality_name}</b> (${area.cleanliness_score}/100)<br>
+              <span style="color: var(--slate-500); font-size: 11px;">Complaints: ${area.pending_complaints_count} · Status: ${area.cleanliness_status}</span>
+            </div>
+          `;
+        });
+        priorityList.innerHTML = phtml || `<span style="color: var(--slate-400);">No priority alerts.</span>`;
+      }
+    })
+    .catch(e => console.error("Could not fetch reports:", e));
+}
+</script>
+{% endblock %}

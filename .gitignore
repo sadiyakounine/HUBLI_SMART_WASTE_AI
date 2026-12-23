@@ -1,0 +1,40 @@
+# Environment secrets & local credential option files
+.env
+.env.*
+!.env.example
+*.cnf
+
+# Generated runtime backups & staging SQL dumps only
+database/backups/
+scratch/staging_dumps/
+pre_*_staging*.sql
+staging_*.sql
+
+# Preserve versioned source SQL scripts explicitly
+!database/schema.sql
+!database/migration_complete.sql
+
+# Virtual environments & Python bytecode caches
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# ML training datasets and backups (retain runtime .keras/.pkl artifacts only)
+ml/dataset/
+ml/backups/
+ml/evaluation/misclassified_samples/
+
+# Redundant model checkpoints
+ml/mobilenetv2_checkpoint_latest.keras
+ml/mobilenetv2_waste_classifier_epoch6_backup.keras
+
+# Backup and temporary files
+*.bak
+scratch/
+
+# Runtime uploads
+static/uploads/*
+!static/uploads/.gitkeep

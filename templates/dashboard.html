@@ -1,0 +1,612 @@
+{% extends "base.html" %}
+{% block title %}City Cleanliness Dashboard | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Hubballi Smart City Cleanliness Command Center{% endblock %}
+
+{% block content %}
+<!-- WELCOME HERO BANNER -->
+<section class="welcome-hero">
+  <div>
+    <span class="eyebrow" style="color: #6ee7b7;" data-i18n="welcome_hero">CLEANER STREETS START WITH BETTER INFORMATION</span>
+    <h1>Welcome to Hubballi Smart Waste AI</h1>
+    <p data-i18n="welcome_sub">A centralized artificial intelligence platform connecting citizens, municipal sanitarians, and HDMC administration for cleaner neighbourhoods, automated route planning, and real-time hotspot mitigation.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('submit_report') }}" class="btn btn-white" data-i18n="report_now">🚨 Report Waste (AI-Assisted)</a>
+      <a href="{{ url_for('public_track') }}" class="btn btn-outline" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);" data-i18n="track_status">🔍 Track Complaint</a>
+      <a href="{{ url_for('citizen_schedules_view') }}" class="btn btn-outline" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);">🗓️ Collection Schedules</a>
+      <a href="{{ url_for('routes') }}" class="btn btn-outline" style="background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);">⇢ Dijkstra Route Planning</a>
+    </div>
+  </div>
+  <div style="font-size: 80px; opacity: 0.2; user-select: none;">🏙️</div>
+</section>
+
+<!-- DEMONSTRATION INTEGRITY NOTICE -->
+<div class="notice">
+  <b>PROTOTYPE DATA INTEGRITY NOTICE:</b> This system is a software prototype engineered for Hubballi, Karnataka. Seeded records and IoT telemetry shown below are clearly marked <b>synthetic demonstration data</b> for system evaluation.
+</div>
+
+{% if citizen_schedule %}
+<!-- CITIZEN LOCALITY COLLECTION SCHEDULE & IN-APP NOTIFICATIONS -->
+<section class="panel" style="margin-bottom: 24px; border-left: 4px solid #059669;">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+    <div>
+      <h3>🗓️ Your Locality Collection Schedule: {{ citizen_schedule.locality }}</h3>
+      <p>{{ citizen_schedule.tracking_disclosure }} &bull; {{ citizen_schedule.notification_channel_notice }}</p>
+    </div>
+    <a href="{{ url_for('citizen_schedules_view', locality=citizen_schedule.locality) }}" class="btn btn-outline btn-sm">View 40-Ward Schedule &rarr;</a>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 12px;">
+      <div style="font-size: 12px; color: var(--slate-600);">Status Today ({{ citizen_schedule.service_date }}, {{ citizen_schedule.weekday }})</div>
+      {% if citizen_schedule.scheduled_today %}
+        <div style="font-size: 16px; font-weight: 700; color: #059669; margin: 4px 0;">
+          Scheduled at {{ citizen_schedule.expected_collection_time_12h }}
+        </div>
+        {% if citizen_schedule.today_schedules %}
+          <small style="color: var(--slate-500);">Vehicle {{ citizen_schedule.today_schedules[0].vehicle_number }} &bull; {{ citizen_schedule.today_schedules[0].tracking_label }}</small>
+        {% endif %}
+      {% else %}
+        <div style="font-size: 15px; font-weight: 700; color: #b45309; margin: 4px 0;">
+          Not scheduled in your locality today
+        </div>
+        <small style="color: var(--slate-500);">Check weekly days on the schedules page.</small>
+      {% endif %}
+    </div>
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 12px;">
+      <div style="font-size: 12px; color: var(--slate-600); margin-bottom: 4px;">Latest In-App Schedule Notification</div>
+      {% if citizen_schedule.notifications %}
+        <div style="font-size: 13px; font-weight: 600; color: var(--slate-900);">{{ citizen_schedule.notifications[0].message }}</div>
+        <small style="color: var(--slate-400);">{{ citizen_schedule.notifications[0].delivery_channel }}</small>
+      {% else %}
+        <div style="font-size: 13px; color: var(--slate-500);">No active notifications for today.</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- KEY MUNICIPAL KPI METRICS (PHASE 3 ENHANCED) -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label" data-i18n="total_reports">Total Recorded Complaints</span>
+    <span class="stat-value">{{ stats.reports }}</span>
+    <span class="stat-meta">Citywide citizen submissions</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label" data-i18n="open_reports">Pending Resolution</span>
+    <span class="stat-value" style="color: #ea580c;">{{ stats.open }}</span>
+    <span class="stat-meta">Requiring field dispatch</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Resolved Complaints</span>
+    <span class="stat-value" style="color: #10b981;" id="resolvedComplaintsCount">{{ stats.resolved|default(0) }}</span>
+    <span class="stat-meta">Closed municipal cleanups</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Urgent & High Priority</span>
+    <span class="stat-value" style="color: #dc2626;" id="urgentHighComplaintsCount">{{ urgent_high_count|default(0) }}</span>
+    <span class="stat-meta">Active high-urgency reports</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Resolution Rate</span>
+    <span class="stat-value" style="color: #0284c7;">{{ ((stats.resolved|default(0)) / (stats.reports if stats.reports > 0 else 1) * 100)|round(1) }}%</span>
+    <span class="stat-meta">Cleanup completion index</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label" data-i18n="smart_bins">Monitored Smart Bins</span>
+    <span class="stat-value" style="color: #059669;">{{ stats.bins }}</span>
+    <span class="stat-meta">Hubballi IoT sensor network</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Active Collection Fleet</span>
+    <span class="stat-value" style="color: #0284c7;">{{ stats.vehicles }}</span>
+    <span class="stat-meta">GPS-tracked compactor trucks</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Cleanup Tasks Resolved</span>
+    <span class="stat-value" style="color: #10b981;">{{ cleanup_stats.completed }} <small style="font-size: 13px; color: var(--slate-400);">/ {{ cleanup_stats.total }}</small></span>
+    <span class="stat-meta">{{ cleanup_stats.rate_percent }}% verified completion</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">RFID Collection Verified</span>
+    <span class="stat-value" style="color: #0284c7;">{{ rfid_summary.verification_rate_percent }}%</span>
+    <span class="stat-meta">{{ rfid_summary.collected_count }}/{{ rfid_summary.total_tags }} tags scanned (Simulated)</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Daily Waste Intake</span>
+    <span class="stat-value" style="color: #7c3aed;">{{ waste_summary.total_tonnage }} <small style="font-size: 13px;">Tons</small></span>
+    <span class="stat-meta">Wet: {{ waste_summary.category_percentages.get('Wet', 0.0) }}% | Dry: {{ waste_summary.category_percentages.get('Dry', 0.0) }}%</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Locality Cleanliness Index</span>
+    <span class="stat-value" style="color: #059669;">
+      {% if command_centre.locality_health.cleanliness_index is not none %}{{ command_centre.locality_health.cleanliness_index }}<small style="font-size: 13px;">/100</small>{% else %}<span style="font-size: 14px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">40 Hubballi Urban Wards</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Municipal Alerts</span>
+    <span class="stat-value" style="color: {% if command_centre.alerts.active_count > 0 %}#dc2626{% else %}#10b981{% endif %};">{{ command_centre.alerts.active_count }}</span>
+    <span class="stat-meta">Active Watchdog Notifications</span>
+  </div>
+</div>
+
+<!-- SMART MONITORING & CONTROL CENTRE UNIFIED COMMAND PANEL -->
+<section class="panel" style="margin-bottom: 24px; border-top: 4px solid var(--primary);">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h3 style="display: flex; align-items: center; gap: 8px;">
+        <span>🎛️</span> Hubballi Smart Waste Command &amp; Control Centre
+      </h3>
+      <p>Unified operations matrix coordinating garbage hotspots, cleanup dispatch, vehicle GPS, RFID collection, waste tonnages, and municipal alerts</p>
+    </div>
+    <div style="display: flex; gap: 6px; align-items: center;">
+      <span class="badge badge-primary">Central Command</span>
+      <span class="badge badge-neutral" style="font-size: 11px;">Hubballi Scope Only</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 10px;">
+    <!-- Column 1: Hotspots & Intake -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <b style="font-size: 13px; color: var(--slate-900);">🚨 Garbage Hotspots</b>
+        <span class="badge badge-urgent">{{ critical_hotspots_count|default(0) }} Critical · {{ hotspots|length }} Active</span>
+      </div>
+      <div style="font-size: 12px; color: var(--slate-600); margin-bottom: 8px;">Top accumulation clusters requiring field dispatch:</div>
+      <div style="display: grid; gap: 6px;">
+        {% for h in hotspots[:3] %}
+          <div style="display: flex; justify-content: space-between; background: white; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--slate-200); font-size: 12px;">
+            <span>📍 <b>{{ h.location }}</b></span>
+            <span style="color: #dc2626; font-weight: bold;">{{ h.reports }} reports</span>
+          </div>
+        {% else %}
+          <div style="background: white; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--slate-200); font-size: 12px; color: var(--slate-500);">
+            No active accumulation hotspots recorded.
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Column 2: Cleanup Tasks Dispatch -->
+    {% set _dash_role = session.get('user', {}).get('role') %}
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <b style="font-size: 13px; color: var(--slate-900);">👷 Field Cleanup Tasks</b>
+        <span class="badge badge-success">{{ cleanup_stats.rate_percent }}% Verified</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+        <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid var(--slate-200); text-align: center;">
+          <div style="font-size: 18px; font-weight: bold; color: #10b981;">{{ cleanup_stats.completed }}</div>
+          <small style="color: var(--slate-500); font-size: 11px;">Completed Tasks</small>
+        </div>
+        <div style="background: white; padding: 8px; border-radius: 6px; border: 1px solid var(--slate-200); text-align: center;">
+          <div style="font-size: 18px; font-weight: bold; color: #ea580c;">{{ cleanup_stats.pending }}</div>
+          <small style="color: var(--slate-500); font-size: 11px;">Pending Action</small>
+        </div>
+      </div>
+      {% if _dash_role in ['staff', 'field_ops_admin', 'admin', 'super_admin'] %}
+        <a href="{{ url_for('staff_tasks') }}" class="btn btn-sm btn-outline" style="width: 100%; justify-content: center; font-size: 11px;">View Staff Task Board &rarr;</a>
+      {% else %}
+        <span class="badge badge-neutral" style="display: block; text-align: center; padding: 6px;">Staff / Field Ops Access Only</span>
+      {% endif %}
+    </div>
+
+    <!-- Column 3: Fleet Tracking & Route Replay -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <b style="font-size: 13px; color: var(--slate-900);">🚛 Fleet GPS &amp; Replay</b>
+        <span class="badge badge-info">{{ command_centre.fleet_status.online }} Online</span>
+      </div>
+      <div style="font-size: 12px; color: var(--slate-600); margin-bottom: 8px;">
+        <span>Active Compactor Trucks: <b>{{ command_centre.fleet_status.total_vehicles }} units</b></span><br>
+        <span>Active Operational Routes: <b>{{ command_centre.fleet_status.routes_active }} Hubballi Wards</b></span>
+      </div>
+      <div style="font-size: 11px; color: var(--slate-500); margin-bottom: 10px;">* Includes historical breadcrumb telemetry &amp; playback.</div>
+      <a href="{{ url_for('fleet_vehicles_view') }}" class="btn btn-sm btn-outline" style="width: 100%; justify-content: center; font-size: 11px;">Open Fleet Map &amp; Route Replay &rarr;</a>
+    </div>
+
+    <!-- Column 4: RFID Collection Verification -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <b style="font-size: 13px; color: var(--slate-900);">🏷️ RFID Verification</b>
+        <span class="badge badge-primary">{{ rfid_summary.verification_rate_percent }}% Rate</span>
+      </div>
+      <div style="font-size: 12px; color: var(--slate-600); margin-bottom: 8px;">
+        <span>✅ Verified Scans: <b>{{ rfid_summary.collected_count }}</b></span> &bull; 
+        <span>❌ Missed: <b>{{ rfid_summary.missed_count }}</b></span> &bull; 
+        <span>⏳ Pending: <b>{{ rfid_summary.pending_count }}</b></span>
+      </div>
+      <div style="font-size: 11px; color: var(--slate-500); margin-bottom: 10px;">* Prototype UHF / NFC collection scanner ledger.</div>
+      {% if _dash_role in ['waste_admin', 'super_admin'] %}
+        <a href="{{ url_for('rfid_verification_view') }}" class="btn btn-sm btn-outline" style="width: 100%; justify-content: center; font-size: 11px;">RFID Scanning Simulator &rarr;</a>
+      {% else %}
+        <span class="badge badge-neutral" style="display: block; text-align: center; padding: 6px;">Waste Management Access Only</span>
+      {% endif %}
+    </div>
+
+    <!-- Column 5: Waste Quantity Summaries -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <b style="font-size: 13px; color: var(--slate-900);">⚖️ Waste Weighbridge</b>
+        <span class="badge badge-neutral">{{ waste_summary.total_tonnage }} Tons Today</span>
+      </div>
+      <div style="font-size: 12px; color: var(--slate-600); margin-bottom: 8px;">
+        <span>🍃 Wet Stream: <b>{{ waste_summary.category_breakdown_tons.get('Wet', 0.0) }} T ({{ waste_summary.category_percentages.get('Wet', 0.0) }}%)</b></span><br>
+        <span>📦 Dry Stream: <b>{{ waste_summary.category_breakdown_tons.get('Dry', 0.0) }} T ({{ waste_summary.category_percentages.get('Dry', 0.0) }}%)</b></span>
+      </div>
+      <div style="font-size: 11px; color: var(--slate-500); margin-bottom: 10px;">* Scale intake records at Gokul Road &amp; Gabbur facilities.</div>
+      {% if _dash_role in ['waste_admin', 'super_admin'] %}
+        <a href="{{ url_for('waste_quantity_view') }}" class="btn btn-sm btn-outline" style="width: 100%; justify-content: center; font-size: 11px;">Waste Quantity Logs &rarr;</a>
+      {% else %}
+        <span class="badge badge-neutral" style="display: block; text-align: center; padding: 6px;">Waste Management Access Only</span>
+      {% endif %}
+    </div>
+
+    <!-- Column 6: Locality Cleanliness Scores & Alerts -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 14px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <b style="font-size: 13px; color: var(--slate-900);">📡 Locality Cleanliness &amp; Alerts</b>
+        <span class="badge {% if command_centre.alerts.active_count > 0 %}badge-urgent{% else %}badge-success{% endif %}">{{ command_centre.alerts.active_count }} Active Alerts</span>
+      </div>
+      <div style="font-size: 12px; color: var(--slate-600); margin-bottom: 8px;">
+        <span>Citywide Cleanliness Index: <b>{% if command_centre.locality_health.cleanliness_index is not none %}{{ command_centre.locality_health.cleanliness_index }}/100{% else %}Data unavailable{% endif %}</b></span><br>
+        <span>Clean Areas: <b style="color: #059669;">{{ command_centre.locality_health.clean_areas if command_centre.locality_health.clean_areas is not none else 'N/A' }}</b> &bull; Critical: <b style="color: #dc2626;">{{ command_centre.locality_health.critical_areas if command_centre.locality_health.critical_areas is not none else 'N/A' }}</b></span>
+      </div>
+      <div style="font-size: 11px; color: var(--slate-500); margin-bottom: 10px;">* 24/7 automated watchdog telemetry feed.</div>
+      <a href="{{ url_for('live_monitoring_view') }}" class="btn btn-sm btn-outline" style="width: 100%; justify-content: center; font-size: 11px;">24/7 Live Monitoring Panel &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- TWO COLUMN SECTION: MAP + HOTSPOTS/CHARTS -->
+<div class="two-col-grid">
+  <!-- LEFT: INTERACTIVE LEAFLET OPENSTREETMAP -->
+  <section class="panel">
+    <div class="panel-header" style="margin-bottom: 12px;">
+      <div>
+        <h3 data-i18n="map_title">Hubballi Geographic Cleanliness & Hotspot Map</h3>
+        <p>Interactive OpenStreetMap with client-side clustering, status tracking, and layer filters (Hubballi Urban Only)</p>
+      </div>
+      <span class="badge badge-success">Live OpenStreetMap</span>
+    </div>
+
+    <!-- CLIENT-SIDE MAP CONTROLS & FILTER BAR -->
+    <div class="map-filter-bar" style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) auto; gap: 10px; align-items: end;">
+        <!-- Status Filter -->
+        <div>
+          <label style="font-size: 11px; font-weight: 700; color: var(--slate-700); display: block; margin-bottom: 4px;">Status</label>
+          <select id="mapFilterStatus" class="form-control" style="font-size: 11px; padding: 6px 8px; width: 100%;">
+            <option value="all">All Statuses</option>
+            <option value="Reported">Reported (Active)</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Cleaning Assigned">Cleaning Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved (Closed)</option>
+          </select>
+        </div>
+
+        <!-- Priority Filter -->
+        <div>
+          <label style="font-size: 11px; font-weight: 700; color: var(--slate-700); display: block; margin-bottom: 4px;">Priority</label>
+          <select id="mapFilterPriority" class="form-control" style="font-size: 11px; padding: 6px 8px; width: 100%;">
+            <option value="all">All Priorities</option>
+            <option value="Urgent">Urgent</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+
+        <!-- Waste Category Filter -->
+        <div>
+          <label style="font-size: 11px; font-weight: 700; color: var(--slate-700); display: block; margin-bottom: 4px;">Category</label>
+          <select id="mapFilterCategory" class="form-control" style="font-size: 11px; padding: 6px 8px; width: 100%;">
+            <option value="all">All Categories</option>
+            <option value="Wet">Wet Waste</option>
+            <option value="Dry">Dry Waste</option>
+            <option value="Sanitary">Sanitary Waste</option>
+            <option value="Special-care">Special-care</option>
+            <option value="Unclassified">Unclassified</option>
+          </select>
+        </div>
+
+        <!-- Layer Toggles -->
+        <div style="display: flex; gap: 10px; align-items: center; padding-bottom: 4px; flex-wrap: wrap;">
+          <label style="font-size: 11px; color: var(--slate-700); display: flex; align-items: center; gap: 4px; cursor: pointer;">
+            <input type="checkbox" id="layerToggleReports" checked> Complaints
+          </label>
+          <label style="font-size: 11px; color: var(--slate-700); display: flex; align-items: center; gap: 4px; cursor: pointer;">
+            <input type="checkbox" id="layerToggleBins" checked> Smart Bins
+          </label>
+          <label style="font-size: 11px; color: var(--slate-700); display: flex; align-items: center; gap: 4px; cursor: pointer;">
+            <input type="checkbox" id="layerToggleVehicles" checked> Fleet GPS
+          </label>
+        </div>
+
+        <!-- Reset Button -->
+        <div>
+          <button type="button" id="resetMapFiltersBtn" class="btn btn-secondary btn-sm" style="font-size: 11px; padding: 6px 12px;">Reset</button>
+        </div>
+      </div>
+
+      <!-- FILTER SUMMARY STRIP -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--slate-200); font-size: 11px; color: var(--slate-600); flex-wrap: wrap; gap: 6px;">
+        <div>
+          <span>Visible Complaints: <b id="visibleComplaintsCount" style="color: var(--primary);">0</b></span>
+          <span style="margin: 0 6px;">•</span>
+          <span>Centroid Clusters: <b id="activeClustersCount" style="color: #ea580c;">0</b></span>
+        </div>
+        <div id="unmappedNotice" style="display: none; color: #b45309;">
+          ⚠️ <span id="unmappedComplaintsCount">0</span> unmapped complaints (missing/provisional coordinates excluded from map)
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPTY FILTER RESULTS NOTIFICATION -->
+    <div id="mapNoResultsAlert" style="display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; font-size: 12px; color: #92400e;">
+      ℹ️ No map markers match the active filter criteria. Click <b>Reset</b> above to restore all Hubballi layers.
+    </div>
+
+    <!-- MAP CANVAS CONTAINER -->
+    <div id="hubliMap"></div>
+
+    <!-- COMPREHENSIVE STATUS & ENTITY LEGEND -->
+    <div style="margin-top: 14px; padding: 10px 12px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 6px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11px; font-weight: 700; color: var(--slate-700);">
+        <span>MAP STYLING & STATUS GUIDE</span>
+        <span style="font-size: 10px; font-weight: 400; color: var(--slate-500);">Hubballi Municipal Bounding Box Only</span>
+      </div>
+      
+      <!-- Legend items grid -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; font-size: 11px;">
+        <span style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #dc2626; border: 2px solid white; box-shadow: 0 0 0 1px #dc2626;"></span> Reported (Urgent)
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #0284c7; border: 2px solid #f59e0b;"></span> Under Review
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #0284c7; border: 2px solid #6366f1;"></span> Cleaning Assigned
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #ea580c; border: 2px dashed #f97316;"></span> In Progress
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #ecfdf5; border: 2px solid #10b981;"></span> Resolved (Closed)
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px;">
+          <span style="display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #ea580c; color: white; font-size: 9px; font-weight: 700;">3+</span> Centroid Cluster
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #10b981; border: 1px solid #0f172a;"></span> Smart Bin (&le;85%)
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px;">
+          <span style="width: 10px; height: 10px; border-radius: 50%; background: #dc2626; border: 1px solid #0f172a;"></span> Bin Overflowing
+        </span>
+        <span style="display: flex; align-items: center; gap: 6px;">
+          <span>🚛</span> Fleet GPS (Simulated)
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: HOTSPOT PRIORITIZATION & ANALYTICS DOUGHNUT -->
+  <div style="display: flex; flex-direction: column; gap: 20px;">
+    <!-- PHASE 4: CLEANUP PRIORITIZATION ADVISORY PANEL -->
+    <section class="panel" style="margin-bottom: 0;">
+      <div class="panel-header" style="margin-bottom: 12px;">
+        <div>
+          <h3 data-i18n="hotspots">Cleanup Prioritization Advisory</h3>
+          <p>Ranked dispatch suggestions based on Multi-Criteria Severity S(L)</p>
+        </div>
+      </div>
+
+      <!-- Severity Count Chips -->
+      <div class="hotspot-chip-group" style="margin-bottom: 12px;">
+        <span class="hotspot-chip critical">Critical: <b id="criticalHotspotsCount">{{ (hotspot_tier_counts.Critical if hotspot_tier_counts is defined else critical_hotspots_count)|default(0) }}</b></span>
+        <span class="hotspot-chip high">High: <b id="highHotspotsCount">{{ (hotspot_tier_counts.High if hotspot_tier_counts is defined else 0)|default(0) }}</b></span>
+        <span class="hotspot-chip moderate">Moderate: <b id="moderateHotspotsCount">{{ (hotspot_tier_counts.Moderate if hotspot_tier_counts is defined else 0)|default(0) }}</b></span>
+        <span class="hotspot-chip low">Low: <b id="lowHotspotsCount">{{ (hotspot_tier_counts.Low if hotspot_tier_counts is defined else 0)|default(0) }}</b></span>
+      </div>
+
+      <!-- Ranked Advisory Dispatch Cards -->
+      <div id="cleanupPrioritizationList" style="display: flex; flex-direction: column; gap: 8px;">
+        {% for h in hotspots %}
+          <div class="cleanup-card {{ h.badge_class|default('moderate') }}-border" style="margin-bottom: 4px;">
+            <div>
+              <b style="font-size: 13px; color: var(--slate-800);">{{ h.location }}</b>
+              <small style="display: block; color: var(--slate-400); font-size: 11px;">MCDA Score: {{ "%.2f"|format(h.score|default(0.0)) }} &middot; {{ h.reports }} active complaint(s)</small>
+            </div>
+            <span class="badge badge-{{ h.badge_class|default('medium') }}" style="font-size: 11px;">{{ h.classification|default('MCDA Active') }}</span>
+          </div>
+        {% else %}
+          <p style="color: var(--slate-400); font-size: 12px;">No active accumulation hotspots recorded.</p>
+        {% endfor %}
+      </div>
+
+      <small style="display: block; margin-top: 10px; font-size: 10px; color: var(--slate-400); line-height: 1.4;">
+        ⚠️ <i>Decision-support suggestions for HDMC field sanitarians. This is a prototype prioritization model, not an automated municipal enforcement order or fine.</i>
+      </small>
+    </section>
+
+    <!-- WASTE SEGREGATION DOUGHNUT CHART -->
+    <section class="panel" style="margin-bottom: 0;">
+      <div class="panel-header">
+        <div>
+          <h3>Waste Segregation Overview</h3>
+          <p>Distribution by category across recorded complaints</p>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="wasteCategoryChart"></canvas>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- PHASE 4: FULL LOCALITY-WISE HOTSPOT SEVERITY RANKING -->
+<section class="panel" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Hubballi Waste Hotspot Intelligence & Multi-Criteria Ranking</h3>
+      <p>Locality-wise severity score calculated via formula S(L) = &sum; [Priority Weight &times; Status Weight &times; Time Decay]</p>
+    </div>
+    <span class="badge badge-neutral" style="font-size: 11px;">MCDA Scoring Engine</span>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 50px;">Rank</th>
+          <th>Locality Name</th>
+          <th>Classification</th>
+          <th>Severity Score S(L)</th>
+          <th>Complaints Breakdown</th>
+          <th>Dominant Stream</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="hotspotRankingBody">
+        <tr>
+          <td colspan="7" style="text-align: center; color: var(--slate-400); padding: 18px;">
+            Computing locality hotspot intelligence from active Hubballi complaints...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top: 12px; padding: 10px 14px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 6px; font-size: 11px; color: var(--slate-600); line-height: 1.5;">
+    <b>Methodological Disclosures & Scientific Transparency:</b>
+    <ul style="margin: 4px 0 0 16px; padding: 0;">
+      <li><b>Severity Weights:</b> Priority (Urgent=4.0, High=2.5, Medium=1.2, Low=0.8) &times; Status (Reported=1.5, Under Review=1.2, Cleaning Assigned=0.8, In Progress=0.8, Resolved=0.0).</li>
+      <li><b>Time Decay:</b> Standard 7-day half-life decay. Unitary factor (1.0) applied when report intake timestamps are absent from map telemetry.</li>
+      <li><b>Fairness & Data Limitations:</b> A higher complaint count indicates citizen reporting density and does not prove higher physical pollution levels without independent physical audit. Resolved complaints (score 0.0) are strictly excluded from active hotspots.</li>
+      <li><b>Classification Thresholds:</b> Critical (&ge; 15.0), High (8.0–14.99), Moderate (3.0–7.99), Low (0.01–2.99).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PHASE 3: COMPREHENSIVE ANALYTICS & KPI CHARTS -->
+<section class="panel" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Hubballi Municipal Waste Analytics & Distribution Insights</h3>
+      <p>Multi-dimensional operational breakdown of citizen complaints and sanitation metrics</p>
+    </div>
+    <span class="badge badge-success" style="font-size: 11px;">Live Chart.js</span>
+  </div>
+
+  <div class="analytics-grid">
+    <!-- Chart 1: Status Distribution -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 16px;">
+      <h4 style="font-size: 13px; font-weight: 700; color: var(--slate-800); margin-bottom: 4px;">Complaint Status Distribution</h4>
+      <p style="font-size: 11px; color: var(--slate-500); margin-bottom: 12px;">Operational progression of reported issues</p>
+      <div style="position: relative; height: 230px; width: 100%;">
+        <canvas id="statusDistributionChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 2: Priority Breakdown -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 16px;">
+      <h4 style="font-size: 13px; font-weight: 700; color: var(--slate-800); margin-bottom: 4px;">Intake Priority Distribution</h4>
+      <p style="font-size: 11px; color: var(--slate-500); margin-bottom: 12px;">Urgency levels assigned by citizens and AI</p>
+      <div style="position: relative; height: 230px; width: 100%;">
+        <canvas id="priorityDistributionChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 3: Locality Comparison -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 16px;">
+      <h4 style="font-size: 13px; font-weight: 700; color: var(--slate-800); margin-bottom: 4px;">Locality Report Comparison (Top 7)</h4>
+      <p style="font-size: 11px; color: var(--slate-500); margin-bottom: 12px;">Report density across prominent Hubballi sectors</p>
+      <div style="position: relative; height: 230px; width: 100%;">
+        <canvas id="localityComparisonChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 4: Intake Trend -->
+    <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+        <h4 style="font-size: 13px; font-weight: 700; color: var(--slate-800);">Complaint Intake Trend</h4>
+        <span style="font-size: 9px; color: var(--slate-500); background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">Telemetry cycle</span>
+      </div>
+      <p style="font-size: 11px; color: var(--slate-500); margin-bottom: 12px;">Temporal intake volume across monitoring periods</p>
+      <div style="position: relative; height: 230px; width: 100%;">
+        <canvas id="reportTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECENT COMPLAINTS TABLE -->
+<section class="panel" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3 data-i18n="recent_complaints">Recent Garbage Complaints in Hubballi</h3>
+      <p>Latest citizen submissions and automated tracking records</p>
+    </div>
+    <a href="{{ url_for('submit_report') }}" class="btn btn-primary btn-sm">＋ File New Complaint</a>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Tracking ID</th>
+          <th>Location / Area</th>
+          <th>Waste Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Reported On</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recent %}
+          <tr>
+            <td><b>{{ r.tracking_code or ('#HBL-' ~ r.report_id) }}</b></td>
+            <td>{{ r.location }}</td>
+            <td><span class="badge badge-neutral">{{ r.waste_category }}</span></td>
+            <td>
+              <span class="badge badge-{{ r.priority|lower }}">{{ r.priority }}</span>
+            </td>
+            <td>
+              <span class="badge {% if r.status == 'Resolved' %}badge-success{% else %}badge-warning{% endif %}">{{ r.status }}</span>
+            </td>
+            <td>{{ r.created_at }}</td>
+            <td>
+              <a href="{{ url_for('public_track', code=r.tracking_code or ('HBL-' ~ r.report_id)) }}" class="btn btn-outline btn-sm">Track Progress →</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--slate-400); padding: 24px;">No garbage reports registered yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if not is_authenticated %}
+  <!-- RESTORED GUEST LOGIN SECTION INSIDE MAIN DASHBOARD -->
+  {% set login_section_margin = '32px auto 16px' %}
+  {% include '_login_section.html' %}
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // Pass category stats from backend to Chart.js
+    const categoryStats = {{ stats.categories|tojson|safe }};
+    initAdminCharts({ categories: categoryStats });
+  });
+</script>
+{% if not is_authenticated %}
+  {% include '_login_scripts.html' %}
+{% endif %}
+{% endblock %}

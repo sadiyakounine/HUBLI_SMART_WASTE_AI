@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+{% block title %}Garbage Vehicle Scheduling &amp; Reports | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Garbage Vehicle Scheduling &amp; Collection Management (Hubballi){% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>PROTOTYPE &amp; STORAGE DISCLOSURE:</b> Because live MySQL does not yet contain persistent scheduling tables (see proposed DDL in <code>database/migration_vehicle_scheduling_proposal.sql</code>), baseline 40-locality schedules are seeded as <b>Simulated Schedule Prototype</b> records in-memory. Notifications are generated <b>In-App Only (No SMS gateway configured)</b>. Hubballi Urban Area only (Dharwad excluded).
+</div>
+
+<!-- SUMMARY KPI GRID -->
+<div class="stats-grid" style="margin-bottom: 24px;">
+  <div class="stat-card">
+    <span class="stat-label">Canonical Locality Coverage</span>
+    <span class="stat-value" style="color: #059669;">
+      {{ reports.locality_coverage.covered_canonical_count }} / {{ reports.locality_coverage.total_canonical_localities }}
+    </span>
+    <span class="stat-meta">{{ reports.locality_coverage.coverage_percent }}% Hubballi wards active</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Active Vehicle Schedules</span>
+    <span class="stat-value" style="color: #0284c7;">{{ reports.active_schedules }}</span>
+    <span class="stat-meta">Paused: {{ reports.paused_schedules }} &bull; Cancelled: {{ reports.cancelled_schedules }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Today's Scheduled Stops</span>
+    <span class="stat-value">{{ reports.daily_count }}</span>
+    <span class="stat-meta">{{ reports.service_date }} ({{ reports.weekday }})</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Completed / Missed Logs</span>
+    <span class="stat-value" style="color: #d97706;">{{ reports.collection_outcomes.total_completed }} / {{ reports.collection_outcomes.total_missed }}</span>
+    <span class="stat-meta">Rescheduled: {{ reports.collection_outcomes.total_rescheduled }}</span>
+  </div>
+</div>
+
+<!-- QUICK LINKS -->
+<div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+  <a href="{{ url_for('fleet_admin_dashboard') }}" class="btn btn-outline btn-sm">&larr; Fleet Admin Dashboard</a>
+  <a href="{{ url_for('driver_schedules_view') }}?view=all" class="btn btn-outline btn-sm">👷 Open Driver Schedule Monitor</a>
+  <a href="{{ url_for('citizen_schedules_view') }}" class="btn btn-outline btn-sm">🏡 Open Citizen Schedule Portal</a>
+</div>
+
+<!-- 1. CREATE NEW COLLECTION SCHEDULE FORM -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Create Garbage Collection Schedule</h3>
+      <p>Assign vehicle, driver, approved Hubballi depot, locality, Mon–Sun days, Morning/Evening shift, and dates (conflict-checked)</p>
+    </div>
+    <span class="badge badge-info">Dharwad Strictly Excluded</span>
+  </div>
+
+  <form method="post" action="{{ url_for('api_schedules_collection') }}" style="display: grid; gap: 14px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
+      <div>
+        <label style="font-size: 12px; font-weight: 700;">Garbage Vehicle *</label>
+        <select name="vehicle_number" id="schedVehicleSelect" class="form-control" required onchange="syncDriverFromVehicle()">
+          {% for v in fleet_roster %}
+            <option value="{{ v.vehicle_number }}" data-driver="{{ v.driver_name }}" data-username="{{ v.driver_username or '' }}" data-staff="{{ v.assigned_staff_id or '' }}" data-depot="{{ v.default_depot }}">
+              {{ v.vehicle_number }} — {{ v.vehicle_type }} ({{ v.default_depot }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size: 12px; font-weight: 700;">Assigned Driver Name *</label>
+        <input type="text" name="driver_name" id="schedDriverName" class="form-control" value="{{ fleet_roster[0].driver_name if fleet_roster else '' }}" required minlength="2">
+      </div>
+
+      <div>
+        <label style="font-size: 12px; font-weight: 700;">Linked Driver Staff Username (Optional)</label>
+        <input type="text" name="driver_username" id="schedDriverUsername" list="staffUsernameList" class="form-control" value="{{ fleet_roster[0].driver_username if fleet_roster else '' }}" placeholder="e.g., staff_ramesh">
+        <datalist id="staffUsernameList">
+          <option value="staff_ramesh">Ramesh Patil (staff_ramesh)</option>
+          <option value="staff_manjunath">Manjunath Bellad (staff_manjunath)</option>
+          <option value="staff_irfan">Irfan Sheikh (staff_irfan)</option>
+          <option value="staff_anand">Anand Kulkarni (staff_anand)</option>
+          {% for st in staff_candidates %}
+            <option value="{{ st.username }}">{{ st.full_name }} ({{ st.username }})</option>
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div>
+        <label style="font-size: 12px; font-weight: 700;">Approved Hubballi Depot *</label>
+        <select name="depot_name" id="schedDepotSelect" class="form-control" required>
+          {% for d in approved_depots %}
+            <option value="{{ d }}">{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size: 12px; font-weight: 700;">Collection Locality (Hubballi Only) *</label>
+        <input type="text" name="locality" list="hubballiLocalityList" class="form-control" placeholder="Select from 40 wards or custom Hubballi area" required>
+        <datalist id="hubballiLocalityList">
+          {% for loc in canonical_localities %}
+            <option value="{{ loc }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div>
+        <label style="font-size: 12px; font-weight: 700;">Collection Shift *</label>
+        <select name="shift" class="form-control" required>
+          <option value="Morning">Morning (05:00 – 12:59)</option>
+          <option value="Evening">Evening (13:00 – 22:30)</option>
+        </select>
+      </div>
+
+      <div>
+        <label style="font-size: 12px; font-weight: 700;">Expected Collection Time (24h) *</label>
+        <input type="time" name="expected_time" class="form-control" value="08:00" required>
+      </div>
+
+      <div>
+        <label style="font-size: 12px; font-weight: 700;">Schedule Start Date *</label>
+        <input type="date" name="start_date" class="form-control" value="{{ reports.service_date }}" required>
+      </div>
+
+      <div>
+        <label style="font-size: 12px; font-weight: 700;">Schedule End Date *</label>
+        <input type="date" name="end_date" class="form-control" value="{{ reports.service_date }}" required>
+      </div>
+    </div>
+
+    <div>
+      <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 6px;">Collection Days (Monday to Sunday) *</label>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        {% for day in weekday_codes %}
+          <label style="display: inline-flex; align-items: center; gap: 5px; background: var(--slate-50); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--slate-200); font-size: 12px;">
+            <input type="checkbox" name="collection_days" value="{{ day }}" {% if day in ['Mon', 'Wed', 'Fri'] %}checked{% endif %}>
+            <span>{{ day }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary">+ Create Vehicle Collection Schedule</button>
+    </div>
+  </form>
+</section>
+
+<!-- 2. MISSED COLLECTION MANAGEMENT & RESCHEDULING -->
+<section class="panel" style="margin-bottom: 24px; border-left: 4px solid #f59e0b;">
+  <div class="panel-header">
+    <div>
+      <h3>Missed Collections &amp; Rescheduling Queue</h3>
+      <p>Reschedule missed stops and emit confirmed In-App Citizen Notifications</p>
+    </div>
+    <span class="badge badge-warning">{{ missed_logs|length }} Missed Pending Reschedule</span>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Schedule</th>
+          <th>Service Date</th>
+          <th>Locality</th>
+          <th>Vehicle / Driver</th>
+          <th>Recorded Reason</th>
+          <th>Reschedule Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in missed_logs %}
+          <tr>
+            <td><b>{{ m.schedule_code }}</b></td>
+            <td>{{ m.service_date }}</td>
+            <td><b>{{ m.locality }}</b></td>
+            <td>{{ m.vehicle_number }}<br><small style="color: var(--slate-500);">{{ m.driver_name }}</small></td>
+            <td>{{ m.missed_reason }}</td>
+            <td>
+              <form method="post" action="{{ url_for('api_schedule_reschedule_missed', schedule_id=m.schedule_id) }}" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="service_date" value="{{ m.service_date }}">
+                <input type="date" name="new_date" value="{{ reports.service_date }}" class="form-control" style="width: auto; font-size: 11px; padding: 4px;" required>
+                <input type="time" name="new_time" value="15:30" class="form-control" style="width: auto; font-size: 11px; padding: 4px;" required>
+                <input type="text" name="notes" placeholder="Reschedule notes" class="form-control" style="width: 140px; font-size: 11px; padding: 4px;">
+                <button type="submit" class="btn btn-sm btn-primary">Reschedule &amp; Notify</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--slate-500); padding: 16px;">No pending missed collections awaiting reschedule.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. SCHEDULES MANAGEMENT TABLE (FILTER, EDIT, PAUSE, CANCEL) -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h3>Master Hubballi Collection Schedules ({{ schedules|length }})</h3>
+      <p>Filter, edit timing/vehicle, pause, resume, or cancel schedules</p>
+    </div>
+    <form method="get" action="{{ url_for('admin_fleet_schedules_view') }}" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+      <input type="text" name="locality" value="{{ filter_loc }}" placeholder="Filter locality..." class="form-control" style="width: 150px; font-size: 12px; padding: 6px;">
+      <select name="vehicle_number" class="form-control" style="width: auto; font-size: 12px; padding: 6px;">
+        <option value="">All Vehicles</option>
+        {% for v in fleet_roster %}
+          <option value="{{ v.vehicle_number }}" {% if filter_veh == v.vehicle_number %}selected{% endif %}>{{ v.vehicle_number }}</option>
+        {% endfor %}
+      </select>
+      <select name="status" class="form-control" style="width: auto; font-size: 12px; padding: 6px;">
+        <option value="">All Statuses</option>
+        <option value="Active" {% if filter_status == 'Active' %}selected{% endif %}>Active</option>
+        <option value="Paused" {% if filter_status == 'Paused' %}selected{% endif %}>Paused</option>
+        <option value="Cancelled" {% if filter_status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+      </select>
+      <button type="submit" class="btn btn-sm btn-outline">Filter</button>
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Locality &amp; Status</th>
+          <th>Vehicle / Depot</th>
+          <th>Driver</th>
+          <th>Days &amp; Shift</th>
+          <th>Time Window</th>
+          <th>Lifecycle Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in schedules %}
+          <tr>
+            <td>
+              <b>{{ s.schedule_code }}</b><br>
+              <span class="badge {% if s.schedule_status == 'Active' %}badge-success{% elif s.schedule_status == 'Paused' %}badge-warning{% else %}badge-urgent{% endif %}">
+                {{ s.schedule_status }}
+              </span>
+              {% if s.is_simulated %}<br><small style="color: var(--slate-400);">Simulated</small>{% endif %}
+            </td>
+            <td>
+              <b>{{ s.locality }}</b><br>
+              <small style="color: {% if s.is_verified_locality %}#059669{% else %}#b45309{% endif %};">{{ s.locality_verification_status }}</small>
+            </td>
+            <td>
+              <b>{{ s.vehicle_number }}</b><br>
+              <small style="color: var(--slate-500);">Depot: {{ s.depot_name }}</small>
+            </td>
+            <td>
+              {{ s.driver_name }}<br>
+              <small style="color: var(--slate-400);">{{ s.driver_username or 'No linked username' }}</small>
+            </td>
+            <td>
+              <b>{{ s.days_display }}</b><br>
+              <small style="color: var(--slate-500);">{{ s.shift }} &bull; {{ s.start_date }} to {{ s.end_date }}</small>
+            </td>
+            <td><b>{{ s.expected_time_12h }}</b><br><small style="color: var(--slate-500);">{{ s.expected_time }}–{{ s.window_end_time }}</small></td>
+            <td>
+              {% if s.schedule_status != 'Cancelled' %}
+                <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                  {% if s.schedule_status == 'Active' %}
+                    <form method="post" action="{{ url_for('api_schedule_status_toggle', schedule_id=s.schedule_id) }}" style="display: inline;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="status" value="Paused">
+                      <button type="submit" class="btn btn-sm btn-outline">⏸ Pause</button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="{{ url_for('api_schedule_status_toggle', schedule_id=s.schedule_id) }}" style="display: inline;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="status" value="Active">
+                      <button type="submit" class="btn btn-sm btn-success">▶ Resume</button>
+                    </form>
+                  {% endif %}
+                  <form method="post" action="{{ url_for('api_schedule_status_toggle', schedule_id=s.schedule_id) }}" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="Cancelled">
+                    <button type="submit" class="btn btn-sm btn-danger">✕ Cancel</button>
+                  </form>
+                  <button type="button" class="btn btn-sm btn-outline"
+                          onclick="openEditSchedule({{ s.schedule_id }}, '{{ s.vehicle_number }}', '{{ s.driver_name|e }}', '{{ s.depot_name }}', '{{ s.locality|e }}', '{{ s.shift }}', '{{ s.expected_time }}', '{{ s.start_date }}', '{{ s.end_date }}', '{{ s.collection_days|join(',') }}')">
+                    ✎ Edit
+                  </button>
+                </div>
+              {% else %}
+                <small style="color: var(--slate-400);">Cancelled</small>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--slate-400); padding: 20px;">No vehicle schedules match the current filter.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 4. REPORTS & ANALYTICS (WEEKLY CHART, VEHICLE UTILIZATION, DRIVER ASSIGNMENTS) -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Weekly Collection Runs (Mon–Sun)</h3>
+        <p>{{ reports.data_label }}</p>
+      </div>
+    </div>
+    <div class="chart-wrapper"><canvas id="weeklyScheduleChart"></canvas></div>
+  </section>
+
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Vehicle Utilization Summary</h3>
+        <p>Active schedules, weekly runs, and ward coverage per compactor</p>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Depot</th>
+            <th>Schedules</th>
+            <th>Weekly Runs</th>
+            <th>Localities</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in reports.vehicle_utilization %}
+            <tr>
+              <td><b>{{ u.vehicle_number }}</b></td>
+              <td>{{ u.depot_name }}</td>
+              <td>{{ u.active_schedules }}</td>
+              <td>{{ u.weekly_runs }}</td>
+              <td>{{ u.localities_count }} wards</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Driver Assignment Summary</h3>
+      <p>Personal phone numbers hidden on summary tables to protect driver privacy</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Driver Name</th>
+          <th>Staff Username</th>
+          <th>Assigned Vehicle(s)</th>
+          <th>Active Schedules</th>
+          <th>Weekly Stops</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in reports.driver_assignments %}
+          <tr>
+            <td><b>{{ d.driver_name }}</b></td>
+            <td><code>{{ d.driver_username }}</code></td>
+            <td>{{ d.vehicles|join(', ') }}</td>
+            <td>{{ d.active_schedules }}</td>
+            <td>{{ d.weekly_stops }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- INLINE EDIT MODAL -->
+<div id="editScheduleModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
+  <div style="background: white; border-radius: 10px; max-width: 560px; width: 100%; padding: 20px; box-shadow: 0 12px 30px rgba(0,0,0,0.2);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="margin: 0;">Edit Vehicle Schedule</h3>
+      <button type="button" class="btn btn-sm btn-outline" onclick="closeEditModal()">✕</button>
+    </div>
+    <form id="editScheduleForm" method="post" action="">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+        <div>
+          <label style="font-size: 11px; font-weight: 700;">Vehicle</label>
+          <select name="vehicle_number" id="editVehicle" class="form-control" required>
+            {% for v in fleet_roster %}
+              <option value="{{ v.vehicle_number }}">{{ v.vehicle_number }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700;">Driver Name</label>
+          <input type="text" name="driver_name" id="editDriver" class="form-control" required>
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700;">Depot</label>
+          <select name="depot_name" id="editDepot" class="form-control" required>
+            {% for d in approved_depots %}
+              <option value="{{ d }}">{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700;">Locality (Hubballi)</label>
+          <input type="text" name="locality" id="editLocality" list="hubballiLocalityList" class="form-control" required>
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700;">Shift</label>
+          <select name="shift" id="editShift" class="form-control" required>
+            <option value="Morning">Morning</option>
+            <option value="Evening">Evening</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700;">Expected Time</label>
+          <input type="time" name="expected_time" id="editTime" class="form-control" required>
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700;">Start Date</label>
+          <input type="date" name="start_date" id="editStartDate" class="form-control" required>
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700;">End Date</label>
+          <input type="date" name="end_date" id="editEndDate" class="form-control" required>
+        </div>
+      </div>
+      <div style="margin-bottom: 14px;">
+        <label style="font-size: 11px; font-weight: 700;">Collection Days (comma-separated Mon..Sun)</label>
+        <input type="text" name="collection_days" id="editDays" class="form-control" required>
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Schedule Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function syncDriverFromVehicle() {
+  var sel = document.getElementById('schedVehicleSelect');
+  if (!sel || !sel.selectedOptions.length) return;
+  var opt = sel.selectedOptions[0];
+  var drv = document.getElementById('schedDriverName');
+  var usr = document.getElementById('schedDriverUsername');
+  var dep = document.getElementById('schedDepotSelect');
+  if (drv && opt.dataset.driver) drv.value = opt.dataset.driver;
+  if (usr) usr.value = opt.dataset.username || '';
+  if (dep && opt.dataset.depot) dep.value = opt.dataset.depot;
+}
+
+function openEditSchedule(id, vehicle, driver, depot, locality, shift, timeStr, startDate, endDate, daysCsv) {
+  var form = document.getElementById('editScheduleForm');
+  form.action = '/admin/fleet/schedules/' + id + '/edit';
+  document.getElementById('editVehicle').value = vehicle;
+  document.getElementById('editDriver').value = driver;
+  document.getElementById('editDepot').value = depot;
+  document.getElementById('editLocality').value = locality;
+  document.getElementById('editShift').value = shift;
+  document.getElementById('editTime').value = timeStr;
+  document.getElementById('editStartDate').value = startDate;
+  document.getElementById('editEndDate').value = endDate;
+  document.getElementById('editDays').value = daysCsv;
+  document.getElementById('editScheduleModal').style.display = 'flex';
+}
+
+function closeEditModal() {
+  document.getElementById('editScheduleModal').style.display = 'none';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  var canvas = document.getElementById('weeklyScheduleChart');
+  if (canvas && typeof Chart !== 'undefined') {
+    var weeklyData = {{ reports.weekly_by_day | tojson }};
+    var labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    var values = labels.map(function(d) { return weeklyData[d] || 0; });
+    new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Scheduled Locality Collections',
+          data: values,
+          backgroundColor: '#059669',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

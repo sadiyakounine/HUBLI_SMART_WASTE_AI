@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Service Temporarily Unavailable (500) | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Unexpected Application Error (HTTP 500){% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width: 720px; margin: 0 auto;">
+  <div class="panel-header">
+    <div>
+      <h3 style="color: #b91c1c;">Something went wrong on our side</h3>
+      <p>The request could not be completed due to a temporary internal issue.</p>
+    </div>
+    <span class="badge badge-danger">HTTP 500</span>
+  </div>
+
+  <div style="padding: 16px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; margin-bottom: 18px; color: #7f1d1d;">
+    <strong>Unable to process request right now</strong>
+    <p style="margin: 8px 0 0 0; font-size: 13px;">
+      An unexpected internal error occurred. Technical details have been recorded for municipal system
+      administrators. Please try again in a moment or return to a safe page below.
+    </p>
+  </div>
+
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Dashboard</a>
+    <a href="{{ url_for('submit_report') }}" class="btn btn-outline">Garbage Complaint Form</a>
+    <a href="{{ url_for('drainage_view') }}" class="btn btn-outline">Drainage &amp; Floods Portal</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+{% block title %}RFID Collection Verification | Hubli Smart Waste AI{% endblock %}
+{% block heading %}RFID-Based Door-to-Door & Bin Collection Verification{% endblock %}
+
+{% block content %}
+<!-- PROTOTYPE DEMONSTRATION NOTICE -->
+<div class="notice" style="margin-bottom: 20px;">
+  <b>PROTOTYPE RFID VERIFICATION NOTICE:</b> This module implements an end-to-end municipal waste collection verification workflow using demonstration RFID tags across Hubballi urban limits. <b>Physical RFID readers and hardware tags are currently simulated</b> for software testing and evaluation. The system architecture is fully decoupled and ready for industrial UHF RFID scanner integration.
+</div>
+
+<!-- TOP ACTION & KPI SUMMARY ROW -->
+<div class="stats-grid" style="margin-bottom: 24px;">
+  <div class="stat-card" style="border-left: 4px solid var(--primary);">
+    <span class="stat-label">Total Registered RFID Tags</span>
+    <span class="stat-value" id="kpiTotalTags">{{ summary.total_tags }}</span>
+    <span class="stat-meta">Households, Shops &amp; Smart Bins</span>
+  </div>
+  <div class="stat-card" style="border-left: 4px solid #10b981;">
+    <span class="stat-label">Verified Collections</span>
+    <span class="stat-value" id="kpiCollectedCount" style="color: #059669;">{{ summary.collected_count }}</span>
+    <span class="stat-meta">Scanned &amp; Cleared Today</span>
+  </div>
+  <div class="stat-card" style="border-left: 4px solid #ef4444;">
+    <span class="stat-label">Missed Collections</span>
+    <span class="stat-value" id="kpiMissedCount" style="color: #dc2626;">{{ summary.missed_count }}</span>
+    <span class="stat-meta">Locked / Inaccessible / Absent</span>
+  </div>
+  <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+    <span class="stat-label">Pending Collection</span>
+    <span class="stat-value" id="kpiPendingCount" style="color: #d97706;">{{ summary.pending_count }}</span>
+    <span class="stat-meta">Compactor Truck En Route</span>
+  </div>
+  <div class="stat-card" style="border-left: 4px solid #3b82f6;">
+    <span class="stat-label">Collection Completion Rate</span>
+    <span class="stat-value" id="kpiRatePercent" style="color: #0284c7;">{{ summary.verification_rate_percent }}%</span>
+    <span class="stat-meta">Daily Verification Index</span>
+  </div>
+</div>
+
+<!-- TWO-COLUMN WORKFLOW GRID: SCAN SIMULATOR + QUICK ACTIONS -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <!-- LEFT: SCAN SIMULATOR PANEL -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3 style="display: flex; align-items: center; gap: 8px;">
+          <span>🏷️</span> Simulated RFID Scanner Input
+        </h3>
+        <p>Simulate an electronic scan event from handheld or vehicle-mounted RFID reader</p>
+      </div>
+      <span class="badge badge-primary">Scanner Simulator</span>
+    </div>
+
+    <form id="rfidScanForm" onsubmit="handleRfidScan(event)" style="display: grid; gap: 14px;">
+      <div>
+        <label for="rfidTagSelect" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Select Registered Tag or Enter Tag ID <span style="color: #ef4444;">*</span>
+        </label>
+        <select id="rfidTagSelect" class="form-control" style="font-size: 13px;" onchange="syncTagSelection()">
+          <option value="">-- Choose from Demonstration Catalogue --</option>
+          {% for r in records %}
+            <option value="{{ r.tag_id }}" data-locality="{{ r.locality }}" data-status="{{ r.status }}">
+              {{ r.tag_id }} &bull; {{ r.entity_name }} ({{ r.locality }} - {{ r.status }})
+            </option>
+          {% endfor %}
+        </select>
+        <div style="margin-top: 6px;">
+          <input type="text" id="rfidCustomTagInput" class="form-control" placeholder="Or type Tag ID e.g., RFID-HBL-VID-101" style="font-size: 12px;">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div>
+          <label for="rfidScanStatus" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+            Collection Status <span style="color: #ef4444;">*</span>
+          </label>
+          <select id="rfidScanStatus" class="form-control" style="font-size: 13px;">
+            <option value="Collected">✅ Collected (Waste Picked Up)</option>
+            <option value="Missed">❌ Missed (Gate Locked / Absent)</option>
+            <option value="Pending">⏳ Pending (Reset to Scheduled)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="rfidScannerDevice" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+            Scanner Unit / Device
+          </label>
+          <select id="rfidScannerDevice" class="form-control" style="font-size: 13px;">
+            <option value="UHF-SCANNER-V01">Truck UHF Scanner #1 (KA-25-G-4401)</option>
+            <option value="UHF-SCANNER-C02">Truck UHF Scanner #2 (KA-25-G-4402)</option>
+            <option value="HANDHELD-HBL-03">Sanitarian Handheld PDA #3</option>
+            <option value="NFC-MOBILE-APP">Sanitarian Smartphone NFC</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="rfidScanNotes" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Verification Notes / Field Remarks
+        </label>
+        <input type="text" id="rfidScanNotes" class="form-control" placeholder="e.g., Door-to-door wet waste collected; waste segregated." style="font-size: 12px;">
+      </div>
+
+      <div id="scanFeedbackMsg" style="display: none; padding: 10px; border-radius: 6px; font-size: 12px;"></div>
+
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button type="submit" class="btn btn-primary" id="submitScanBtn" style="font-weight: 600;">
+          📲 Transmit RFID Scan Event
+        </button>
+        <button type="button" class="btn btn-outline" onclick="triggerSweep()" style="font-size: 12px;">
+          ⚡ Simulate Full Morning Sweep
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- RIGHT: HARDWARE READINESS & MUNICIPAL ARCHITECTURE -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>Industrial RFID Integration Architecture</h3>
+        <p>Deployment specifications for future physical hardware rollout in Hubballi</p>
+      </div>
+      <span class="badge badge-neutral">Architecture Spec</span>
+    </div>
+
+    <div style="font-size: 13px; color: var(--slate-700); line-height: 1.6;">
+      <p style="margin-top: 0;">In accordance with standard municipal smart solid-waste management frameworks, this module provides the ingestion gateway for two physical RFID collection tiers:</p>
+      
+      <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 6px; padding: 12px; margin-bottom: 12px;">
+        <b style="color: var(--slate-900);">1. Fixed Truck-Mounted UHF Readers (ISO 18000-6C):</b>
+        <p style="margin: 4px 0 0; font-size: 12px; color: var(--slate-600);">
+          Mounted near the rear compactor lifter arm. Automatically interrogates passive bin tags within a 3-meter read zone during mechanical lifting and payload tipping.
+        </p>
+      </div>
+
+      <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 6px; padding: 12px; margin-bottom: 12px;">
+        <b style="color: var(--slate-900);">2. Handheld NFC / RFID Scanners for Door-to-Door Sanitarians:</b>
+        <p style="margin: 4px 0 0; font-size: 12px; color: var(--slate-600);">
+          Sanitarians scan household QR/NFC wall plates during daily primary collection rounds, logging time-stamped segregation compliance.
+        </p>
+      </div>
+
+      <div style="font-size: 11px; color: var(--slate-500); border-top: 1px solid var(--slate-200); padding-top: 8px;">
+        🔒 <b>Integrity Guard:</b> No external physical hardware claims are active. All test payloads are logged locally in memory with strict Hubballi geographical boundaries.
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- RFID VERIFICATION LEDGER TABLE -->
+<section class="panel">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h3 style="display: flex; align-items: center; gap: 8px;">
+        <span>📋</span> Hubballi Urban RFID Collection Ledger
+      </h3>
+      <p>Demonstration verification logs covering households, commercial dumps, and public smart bins</p>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <select id="ledgerStatusFilter" class="form-control" style="font-size: 12px; padding: 4px 8px; width: auto;" onchange="filterLedger()">
+        <option value="all">All Statuses</option>
+        <option value="Collected">✅ Collected</option>
+        <option value="Missed">❌ Missed</option>
+        <option value="Pending">⏳ Pending</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table id="rfidLedgerTable">
+      <thead>
+        <tr>
+          <th>RFID Tag ID</th>
+          <th>Entity / Premise</th>
+          <th>Unit Type</th>
+          <th>Locality &amp; Ward</th>
+          <th>Assigned Vehicle</th>
+          <th>Status</th>
+          <th>Last Verification Time</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+          <tr data-status="{{ r.status }}" data-locality="{{ r.locality }}">
+            <td><code>{{ r.tag_id }}</code></td>
+            <td><b>{{ r.entity_name }}</b></td>
+            <td><small style="color: var(--slate-600);">{{ r.unit_type }}</small></td>
+            <td>
+              <b>📍 {{ r.locality }}</b>
+              <br><small style="color: var(--slate-500);">Provisional Ward {{ r.ward_no or 'Unassigned' }}</small>
+            </td>
+            <td><span class="badge badge-neutral">🚛 {{ r.vehicle_number }}</span></td>
+            <td>
+              <span class="badge {% if r.status == 'Collected' %}badge-success{% elif r.status == 'Missed' %}badge-danger{% else %}badge-warning{% endif %}">
+                ● {{ r.status }}
+              </span>
+            </td>
+            <td>
+              <small style="color: var(--slate-700);">{{ r.last_scanned_at or 'Awaiting Scan' }}</small>
+              {% if r.scanner_device %}
+                <br><small style="color: var(--slate-400); font-size: 10px;">{{ r.scanner_device }}</small>
+              {% endif %}
+            </td>
+            <td><small style="color: var(--slate-600);">{{ r.notes }}</small></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+function syncTagSelection() {
+  const sel = document.getElementById('rfidTagSelect');
+  const custom = document.getElementById('rfidCustomTagInput');
+  if (sel.value) {
+    custom.value = sel.value;
+  }
+}
+
+async function handleRfidScan(e) {
+  e.preventDefault();
+  const tagId = (document.getElementById('rfidCustomTagInput').value || document.getElementById('rfidTagSelect').value).trim();
+  const status = document.getElementById('rfidScanStatus').value;
+  const scanner = document.getElementById('rfidScannerDevice').value;
+  const notes = document.getElementById('rfidScanNotes').value;
+  const feedback = document.getElementById('scanFeedbackMsg');
+  const btn = document.getElementById('submitScanBtn');
+
+  if (!tagId) {
+    alert("Please select or enter an RFID Tag ID.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Transmitting...";
+
+  try {
+    const resp = await fetch("{{ url_for('api_rfid_scan') }}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        tag_id: tagId,
+        status: status,
+        scanner_device: scanner,
+        notes: notes
+      })
+    });
+
+    const data = await resp.json();
+    if (resp.ok && data.success) {
+      feedback.style.display = "block";
+      feedback.style.background = "#ecfdf5";
+      feedback.style.border = "1px solid #10b981";
+      feedback.style.color = "#065f46";
+      feedback.innerHTML = `<b>Success:</b> ${data.message}`;
+      setTimeout(() => { window.location.reload(); }, 900);
+    } else {
+      feedback.style.display = "block";
+      feedback.style.background = "#fef2f2";
+      feedback.style.border = "1px solid #ef4444";
+      feedback.style.color = "#991b1b";
+      feedback.innerHTML = `<b>Error:</b> ${data.message || data.error}`;
+    }
+  } catch (err) {
+    feedback.style.display = "block";
+    feedback.style.background = "#fef2f2";
+    feedback.style.color = "#991b1b";
+    feedback.innerText = "Network request failed.";
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "📲 Transmit RFID Scan Event";
+  }
+}
+
+async function triggerSweep() {
+  if (!confirm("Run demonstration fleet sweep to mark remaining pending collections as verified?")) return;
+  try {
+    const resp = await fetch("{{ url_for('api_rfid_scan') }}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "sweep" })
+    });
+    const data = await resp.json();
+    if (data.success) {
+      alert(`Sweep completed: ${data.updated_count} tags verified.`);
+      window.location.reload();
+    }
+  } catch (err) {
+    alert("Sweep failed: " + err);
+  }
+}
+
+function filterLedger() {
+  const filter = document.getElementById('ledgerStatusFilter').value.toLowerCase();
+  const rows = document.querySelectorAll('#rfidLedgerTable tbody tr');
+  rows.forEach(r => {
+    const status = (r.getAttribute('data-status') || '').toLowerCase();
+    if (filter === 'all' || status === filter) {
+      r.style.display = '';
+    } else {
+      r.style.display = 'none';
+    }
+  });
+}
+</script>
+{% endblock %}

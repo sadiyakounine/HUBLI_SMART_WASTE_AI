@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block heading %}Residential Street Monitoring{% endblock %}{% block content %}
+<div class="page-intro"><p>Community-based cleanliness and waste-segregation monitoring.</p><span class="tag neutral">Proposal module</span></div>
+<section class="panel"><h3>Residential street register</h3><div class="table-wrap"><table><thead><tr><th>Street</th><th>Area</th><th>Households</th><th>Cleanliness</th><th>Segregation</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.street_name }}</td><td>{{ r.area }}</td><td>{{ r.household_count }}</td><td>{{ r.cleanliness_status }}</td><td>{{ r.segregation_status }}</td></tr>{% endfor %}</tbody></table></div><p class="small-note">Municipal collection responsibilities remain unchanged by this proposed community participation model.</p></section>
+{% endblock %}

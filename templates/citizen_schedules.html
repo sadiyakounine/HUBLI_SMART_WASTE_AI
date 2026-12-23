@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Garbage Collection Schedules | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Hubballi Ward Garbage Collection Schedules &amp; Notifications{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>TRACKING &amp; NOTIFICATION DISCLOSURE:</b> {{ schedule_view.tracking_disclosure }} &bull;
+  <b>Notifications:</b> {{ schedule_view.notification_channel_notice }}. Dharwad localities are strictly excluded.
+</div>
+
+{% if lookup_error %}
+  <div class="flash danger" style="margin-bottom: 16px;">{{ lookup_error }}</div>
+{% endif %}
+
+<!-- LOCALITY SCHEDULE LOOKUP -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+    <div>
+      <h3>Check Your Hubballi Locality Collection Schedule</h3>
+      <p>Select from the 40 canonical Hubballi localities or look up a Hubballi sub-locality</p>
+    </div>
+    {% if can_admin_schedule %}
+      <a href="{{ url_for('admin_fleet_schedules_view') }}" class="btn btn-primary btn-sm">⚙ Manage Vehicle Schedules</a>
+    {% endif %}
+  </div>
+
+  <form method="get" action="{{ url_for('citizen_schedules_view') }}" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+    <div style="flex: 1; min-width: 220px;">
+      <label style="font-size: 12px; font-weight: 700;">Hubballi Locality</label>
+      <input type="text" name="locality" list="citizenLocalityList" value="{{ schedule_view.locality }}" class="form-control" required>
+      <datalist id="citizenLocalityList">
+        {% for loc in canonical_localities %}
+          <option value="{{ loc }}"></option>
+        {% endfor %}
+      </datalist>
+    </div>
+    <div>
+      <label style="font-size: 12px; font-weight: 700;">Date</label>
+      <input type="date" name="date" value="{{ schedule_view.service_date }}" class="form-control">
+    </div>
+    <button type="submit" class="btn btn-primary">Check Schedule</button>
+  </form>
+</section>
+
+<!-- CITIZEN TODAY STATUS & IN-APP NOTIFICATIONS -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>{{ schedule_view.locality }} — {{ schedule_view.service_date }} ({{ schedule_view.weekday }})</h3>
+        <p>{{ schedule_view.locality_verification_status }}</p>
+      </div>
+      <span class="badge {% if schedule_view.scheduled_today %}badge-success{% else %}badge-warning{% endif %}">
+        {% if schedule_view.scheduled_today %}Scheduled Today{% else %}Not Scheduled Today{% endif %}
+      </span>
+    </div>
+
+    {% if schedule_view.today_schedules %}
+      {% for item in schedule_view.today_schedules %}
+        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 12px; margin-bottom: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <b>Expected Time: {{ item.expected_time_12h }} ({{ item.shift }})</b>
+            <span class="badge {% if item.today_collection_status == 'Completed' %}badge-success{% elif item.today_collection_status == 'Missed' %}badge-urgent{% else %}badge-info{% endif %}">
+              {{ item.today_collection_status }}
+            </span>
+          </div>
+          <div style="font-size: 12px; color: var(--slate-600); margin-top: 4px;">
+            Assigned Vehicle: <b>{{ item.vehicle_number }}</b> &bull; Depot: {{ item.depot_name }}
+          </div>
+          <div style="font-size: 11px; color: {% if item.is_live_gps_confirmed %}#059669{% else %}#b45309{% endif %}; margin-top: 4px;">
+            {{ item.tracking_label }}
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px; color: #92400e;">
+        <b>Garbage collection is not scheduled in your locality today.</b><br>
+        <small>Check the weekly schedule days below for {{ schedule_view.locality }}.</small>
+      </div>
+    {% endif %}
+
+    {% if schedule_view.all_locality_schedules %}
+      <div style="margin-top: 14px;">
+        <b style="font-size: 12px; color: var(--slate-700);">Regular Weekly Schedule for {{ schedule_view.locality }}:</b>
+        {% for w in schedule_view.all_locality_schedules %}
+          <div style="font-size: 12px; color: var(--slate-600); padding: 4px 0;">
+            &bull; <b>{{ w.days_display }}</b> at <b>{{ w.expected_time_12h }}</b> ({{ w.shift }}) &mdash; {{ w.vehicle_number }} ({{ w.schedule_status }})
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>In-App Notifications &amp; Service Changes</h3>
+        <p>{{ schedule_view.notification_channel_notice }}</p>
+      </div>
+      <span class="badge badge-neutral">In-App Only</span>
+    </div>
+
+    <div style="display: grid; gap: 8px;">
+      {% for n in schedule_view.notifications %}
+        <div style="padding: 10px 12px; border-radius: 8px; border: 1px solid var(--slate-200); background: {% if n.notification_type == 'COMPLETED' %}#f0fdf4{% elif n.notification_type == 'RESCHEDULED' %}#eff6ff{% elif n.notification_type == 'NOT_SCHEDULED_TODAY' %}#fffbeb{% else %}var(--slate-50){% endif %};">
+          <div style="font-weight: 700; font-size: 12px;">{{ n.title }}</div>
+          <div style="font-size: 12px; color: var(--slate-700); margin-top: 2px;">{{ n.message }}</div>
+          <small style="color: var(--slate-400); font-size: 10px;">Channel: {{ n.delivery_channel }}</small>
+        </div>
+      {% endfor %}
+
+      {% for ann in schedule_view.announcements %}
+        <div style="padding: 8px 12px; border-radius: 8px; border: 1px dashed var(--slate-300); background: white;">
+          <div style="font-weight: 600; font-size: 12px;">📢 {{ ann.title }}</div>
+          <div style="font-size: 12px; color: var(--slate-600);">{{ ann.message }}</div>
+          <small style="color: var(--slate-400); font-size: 10px;">{{ ann.service_date }} &bull; {{ ann.delivery_channel }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<!-- PUBLIC 40-LOCALITY TIMETABLE (READ-ONLY, NO DRIVER PHONE EXPOSED) -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Hubballi Locality-Wise Collection Timetable ({{ coverage.covered_canonical_count }}/{{ coverage.total_canonical_localities }} Wards Covered)</h3>
+      <p>Public schedule reference across approved Hubballi depots (Simulated baseline + active updates)</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Locality</th>
+          <th>Vehicle</th>
+          <th>Depot</th>
+          <th>Days</th>
+          <th>Expected Time</th>
+          <th>Shift</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in all_active_schedules %}
+          <tr>
+            <td><b>{{ s.locality }}</b><br><small style="color: var(--slate-400);">{{ s.locality_verification_status }}</small></td>
+            <td>{{ s.vehicle_number }}</td>
+            <td>{{ s.depot_name }}</td>
+            <td>{{ s.days_display }}</td>
+            <td><b>{{ s.expected_time_12h }}</b></td>
+            <td>{{ s.shift }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

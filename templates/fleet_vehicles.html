@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+{% block title %}Collection Fleet Tracking &amp; Route Replay | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Hubballi Municipal Waste Collection Fleet Tracking &amp; Route Replay{% endblock %}
+
+{% block content %}
+<!-- SIMULATED FLEET GPS & ROUTE REPLAY NOTICE -->
+<div class="notice" style="margin-bottom: 20px;">
+  <b>SIMULATED FLEET GPS &amp; ROUTE REPLAY NOTICE:</b> Vehicle locations, telemetry pings, and route replay histories shown below are <b>synthetic demonstration records</b> for evaluating municipal compactor dispatch and route efficiency. <b>No physical GPS connection to municipal vehicles is active.</b> Geographic coordinates are strictly constrained to Hubballi urban limits (Dharwad strictly excluded).
+</div>
+
+<!-- TOP ACTION & KPI ROW -->
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+  <div style="font-size: 13px; color: var(--slate-600);">
+    Hubballi Urban Collection Coverage &bull; <b>{{ approved_areas|length }}</b> Active Operational Areas
+  </div>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+    <a href="{{ url_for('citizen_schedules_view') }}" class="btn btn-outline">🗓️ Collection Schedules</a>
+    <!-- + Add Area Button -->
+    <button type="button" class="btn btn-primary" id="openAddAreaBtn" onclick="toggleAddAreaModal(true)" 
+            style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; padding: 8px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+      <span style="font-size: 18px; font-weight: bold; line-height: 1;">+</span> Add Area
+    </button>
+  </div>
+</div>
+
+<!-- KPI METRICS GRID -->
+<div class="stats-grid" style="margin-bottom: 24px;">
+  <div class="stat-card">
+    <span class="stat-label">Registered Fleet Vehicles</span>
+    <span class="stat-value">{{ vehicles|length }}</span>
+    <span class="stat-meta">HDMC waste transport units</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">On Active Collection Route</span>
+    <span class="stat-value" style="color: #059669;">{{ on_route_count }}</span>
+    <span class="stat-meta">Dispatched in wards</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Fleet Payload Capacity</span>
+    <span class="stat-value" style="color: #0284c7;">
+      {% if total_capacity_tons is not none %}{{ total_capacity_tons }} Tons{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">
+      {% if available_capacity_tons is not none %}
+        Available now: <b>{{ available_capacity_tons }} Tons</b>
+      {% elif total_capacity_tons is not none %}
+        Actual rated compactor capacity
+      {% else %}
+        Capacity metadata unavailable
+      {% endif %}
+    </span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Active Collection Areas</span>
+    <span class="stat-value" style="color: #7c3aed;">{{ approved_areas|length }}</span>
+    <span class="stat-meta">Approved Hubballi localities</span>
+  </div>
+</div>
+
+<!-- 1. INTERACTIVE FLEET GPS TRACKING & ROUTE REPLAY MAP -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 12px;">
+    <div>
+      <h3 style="display: flex; align-items: center; gap: 8px;">
+        <span>🗺️</span> Fleet GPS Tracking &amp; Route Replay Map
+      </h3>
+      <p>Real-time vehicle position markers and historical telemetry breadcrumb replay across Hubballi urban limits</p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span class="badge badge-primary">Leaflet OpenStreetMap</span>
+      <span class="badge badge-warning" style="font-size: 11px;">Simulated Telemetry</span>
+    </div>
+  </div>
+
+  <!-- ROUTE REPLAY CONTROLS BAR -->
+  <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <!-- Vehicle Selector -->
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <label for="replayVehicleSelect" style="font-size: 12px; font-weight: 700; color: var(--slate-700);">Select Vehicle:</label>
+        <select id="replayVehicleSelect" class="form-control" style="font-size: 12px; padding: 6px 10px; width: auto;" onchange="loadVehicleReplay()">
+          {% for v in vehicles %}
+            <option value="{{ v.vehicle_number }}" {% if loop.first %}selected{% endif %}>
+              🚛 {{ v.vehicle_number }} ({{ v.assigned_area }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Playback Controls -->
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button type="button" class="btn btn-sm btn-primary" id="playReplayBtn" onclick="toggleReplay()">
+          ▶ Play Route Replay
+        </button>
+        <button type="button" class="btn btn-sm btn-white" onclick="resetReplay()">
+          ⏮ Reset
+        </button>
+        <select id="replaySpeedSelect" class="form-control" style="font-size: 11px; padding: 4px 8px; width: auto;" onchange="updateReplaySpeed()">
+          <option value="1000">Speed: 1x</option>
+          <option value="500" selected>Speed: 2x</option>
+          <option value="250">Speed: 4x</option>
+        </select>
+      </div>
+
+      <!-- Replay Telemetry Readout -->
+      <div id="replayStatusBadge" style="font-size: 12px; color: var(--slate-700); background: #ffffff; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--slate-200);">
+        Step: <b id="replayCurrentStep">0</b> / <span id="replayTotalSteps">0</span> &bull; 
+        Time: <b id="replayCurrentTime">--:--</b> &bull; 
+        Load: <b id="replayCurrentLoad">0%</b>
+      </div>
+    </div>
+
+    <!-- Waypoint Progress Bar -->
+    <div style="margin-top: 10px; height: 6px; background: var(--slate-200); border-radius: 4px; overflow: hidden;">
+      <div id="replayProgressBar" style="width: 0%; height: 100%; background: var(--primary); transition: width 0.2s ease;"></div>
+    </div>
+  </div>
+
+  <!-- Map Canvas -->
+  <div id="fleetMap" style="height: 480px; width: 100%; border-radius: 8px; z-index: 1;"></div>
+
+  <!-- Map Legend -->
+  <div style="padding: 10px 16px; background: var(--slate-50); border-top: 1px solid var(--slate-200); display: flex; flex-wrap: wrap; gap: 16px; font-size: 11px; color: var(--slate-600); align-items: center; border-radius: 0 0 8px 8px;">
+    <b>Map Symbols:</b>
+    <span style="display: inline-flex; align-items: center; gap: 4px;">🟢 <b>On Route Compactor</b></span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;">⚪ <b>Idle Depot Truck</b></span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;"><span style="display: inline-block; width: 18px; height: 3px; background: #2563eb;"></span> <b>Historical Replay Path</b></span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;">🔵 <b>Replayed Vehicle Waypoint</b></span>
+    <span style="display: inline-flex; align-items: center; gap: 4px;">🚩 <b>Collection Stops</b></span>
+  </div>
+</section>
+
+<!-- ADMIN REVIEW PANEL: PENDING AREA SUBMISSIONS -->
+{% if is_admin and pending_areas %}
+<section class="panel" style="margin-bottom: 24px; border-left: 4px solid #f59e0b;">
+  <div class="panel-header" style="background: #fffbeb;">
+    <div>
+      <h3 style="color: #92400e; display: flex; align-items: center; gap: 8px;">
+        <span>⏳</span> Administrator Review: Pending Area Submissions ({{ pending_areas|length }})
+      </h3>
+      <p style="color: #b45309;">Citizen-submitted localities awaiting verification and activation in the collection fleet</p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Area ID</th>
+          <th>Locality Name</th>
+          <th>Description &amp; Landmark</th>
+          <th>Submitted By</th>
+          <th>Submitted At</th>
+          <th>Admin Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pending_areas %}
+          <tr>
+            <td><code>{{ p.area_id }}</code></td>
+            <td><b>{{ p.name }}</b></td>
+            <td>
+              <div style="font-size: 12px; color: var(--slate-700);">{{ p.description or 'No description provided' }}</div>
+              {% if p.location_details %}
+                <small style="color: var(--slate-500);">📍 {{ p.location_details }}</small>
+              {% endif %}
+            </td>
+            <td><span class="badge badge-neutral">{{ p.submitted_by }}</span></td>
+            <td><small style="color: var(--slate-500);">{{ p.submitted_at }}</small></td>
+            <td>
+              <div style="display: inline-flex; gap: 6px;">
+                <!-- Approve Form -->
+                <form method="POST" action="{{ url_for('fleet_approve_area', area_id=p.area_id) }}" style="display: inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-success" style="font-size: 11px; padding: 4px 10px;">
+                    ✓ Approve
+                  </button>
+                </form>
+                <!-- Reject Form -->
+                <form method="POST" action="{{ url_for('fleet_reject_area', area_id=p.area_id) }}" style="display: inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-danger" style="font-size: 11px; padding: 4px 10px;">
+                    ✕ Reject
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<!-- 2. VEHICLE ROSTER & DISPATCH STATUS (WITH PRIVACY PROTECTION) -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Fleet Vehicles Roster &amp; Dispatch Status</h3>
+      <p>Driver contact information (privacy masked), assigned ward boundaries, and live telemetry</p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Vehicle Number</th>
+          <th>Driver Name &amp; Contact</th>
+          <th>Assigned Ward</th>
+          <th>Payload Status</th>
+          <th>Vehicle Status</th>
+          <th>Current Telemetry</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vehicles %}
+          <tr>
+            <td><b>🚛 {{ v.vehicle_number }}</b></td>
+            <td>
+              <b>{{ v.driver_name }}</b><br>
+              <small style="color: var(--slate-500);">
+                {% if v.driver_phone %}
+                  📞 {% if v.is_masked %}+91 {{ v.driver_phone }} (Protected){% else %}{{ v.driver_phone }} <span class="badge badge-success" style="font-size: 9px; padding: 1px 4px;">Staff View</span>{% endif %}
+                {% else %}
+                  📞 Not on record
+                {% endif %}
+              </small>
+            </td>
+            <td><span class="badge badge-neutral">{{ v.assigned_area }}</span></td>
+            <td>
+              <div style="width: 140px;">
+                {% set veh_load = v.load_status_percent %}
+                <div style="display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 2px;">
+                  <span>Load{% if v.capacity_tons is not none %} ({{ v.capacity_tons }}T cap){% endif %}</span>
+                  <b>{% if veh_load is not none %}{{ veh_load }}%{% else %}N/A{% endif %}</b>
+                </div>
+                <div style="height: 6px; background: var(--slate-100); border-radius: 10px; overflow: hidden;">
+                  <div style="width: {% if veh_load is not none %}{{ veh_load }}{% else %}0{% endif %}%; height: 100%; background: {% if veh_load is not none %}#059669{% else %}#94a3b8{% endif %};"></div>
+                </div>
+                {% if v.available_capacity_tons is not none %}
+                  <small style="font-size: 10px; color: var(--slate-500);">Avail: {{ v.available_capacity_tons }} T</small>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <span class="badge {% if v.vehicle_status == 'On Route' %}badge-success{% elif v.vehicle_status == 'Idle' %}badge-neutral{% else %}badge-warning{% endif %}">
+                ● {{ v.vehicle_status }}
+              </span>
+            </td>
+            <td>
+              <small style="color: var(--slate-600);">Lat: {{ v.current_lat }}, Lng: {{ v.current_lng }}</small><br>
+              <small style="color: var(--slate-400);">GPS Ping: {{ v.last_ping }}</small><br>
+              {% if v.get('is_simulated', True) %}
+                <span class="badge badge-neutral" style="font-size: 10px; margin-top: 2px;">Simulated Fleet Telemetry</span>
+              {% else %}
+                <span class="badge badge-success" style="font-size: 10px; margin-top: 2px;">Verified Device Telemetry ({{ v.get('telemetry_source', 'gps') }})</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. COLLECTION AREAS & WARD COVERAGE DIRECTORY -->
+<section class="panel">
+  <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+    <div>
+      <h3>Active Collection Fleet Areas &amp; Coverage Directory</h3>
+      <p>Authorized municipal service localities across Hubballi urban agglomeration (Dharwad strictly excluded)</p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span class="badge badge-success">{{ approved_areas|length }} Localities Active</span>
+    </div>
+  </div>
+
+  <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Area / Locality Name</th>
+          <th>Ward Reference</th>
+          <th>Locality Type</th>
+          <th>Verification Source</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in approved_areas %}
+          <tr>
+            <td>
+              <b>📍 {{ a.name }}</b>
+              {% if a.description %}
+                <br><small style="color: var(--slate-500);">{{ a.description }}</small>
+              {% endif %}
+            </td>
+            <td>
+              {% if a.ward_no %}
+                <span class="badge badge-neutral">Prov. Ward {{ a.ward_no }} (Unverified)</span>
+              {% else %}
+                <small style="color: var(--slate-400);">Unverified / Provisional</small>
+              {% endif %}
+            </td>
+            <td><small style="color: var(--slate-600);">{{ a.locality_type }}</small></td>
+            <td>
+              <span class="badge {% if a.source == 'HDMC Catalogue Locality' %}badge-primary{% else %}badge-info{% endif %}" style="font-size: 11px;">
+                {{ a.source }}
+              </span>
+            </td>
+            <td>
+              <span class="badge badge-success" style="font-size: 11px;">● Approved</span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ADD AREA MODAL DIALOG -->
+<div id="addAreaModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(2px);">
+  <div style="background: #ffffff; border-radius: 10px; width: 90%; max-width: 520px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); overflow: hidden; border: 1px solid var(--slate-200);">
+    <div style="padding: 16px 20px; background: var(--slate-50); border-bottom: 1px solid var(--slate-200); display: flex; justify-content: space-between; align-items: center;">
+      <h3 style="margin: 0; font-size: 16px; color: var(--slate-900); display: flex; align-items: center; gap: 8px;">
+        <span>📍</span> + Add Collection Fleet Area
+      </h3>
+      <button type="button" onclick="toggleAddAreaModal(false)" style="background: transparent; border: none; font-size: 20px; cursor: pointer; color: var(--slate-400); line-height: 1;">&times;</button>
+    </div>
+
+    <form method="POST" action="{{ url_for('fleet_add_area') }}" id="fleetAddAreaForm" style="padding: 20px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      {% if is_admin %}
+        <div style="background: #ecfdf5; border: 1px solid #10b981; border-left: 4px solid #059669; border-radius: 6px; padding: 10px 14px; font-size: 12px; color: #065f46; margin-bottom: 16px;">
+          <b>Admin Direct Addition:</b> As an administrator, your added area will be immediately <b>Approved</b> and activated across the collection fleet and 24/7 live monitoring.
+        </div>
+      {% else %}
+        <div style="background: #eff6ff; border: 1px solid #3b82f6; border-left: 4px solid #2563eb; border-radius: 6px; padding: 10px 14px; font-size: 12px; color: #1e40af; margin-bottom: 16px;">
+          <b>Citizen Area Submission:</b> Submitted areas will be reviewed by HDMC municipal administrators before being activated for fleet collection routes.
+        </div>
+      {% endif %}
+
+      <div style="margin-bottom: 14px;">
+        <label for="areaNameInput" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Area Name <span style="color: #ef4444;">*</span>
+        </label>
+        <input type="text" name="area_name" id="areaNameInput" class="form-control" 
+               placeholder="e.g. Unkal Cross Industrial Layout" required maxlength="100"
+               style="width: 100%; font-size: 13px; padding: 8px 12px;">
+        <small style="color: var(--slate-500); font-size: 11px;">Must be within Hubballi city limits. Dharwad localities are strictly rejected.</small>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label for="areaDescInput" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Area Description <small style="font-weight: normal; color: var(--slate-500);">(Optional)</small>
+        </label>
+        <textarea name="area_description" id="areaDescInput" rows="2" class="form-control" 
+                  placeholder="e.g. Commercial layout with high afternoon shop traffic and light waste bin needs"
+                  maxlength="255" style="width: 100%; font-size: 13px; padding: 8px 12px;"></textarea>
+      </div>
+
+      <div style="margin-bottom: 18px;">
+        <label for="areaDetailsInput" style="display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 4px;">
+          Locality / Address Details <small style="font-weight: normal; color: var(--slate-500);">(Optional)</small>
+        </label>
+        <input type="text" name="location_details" id="areaDetailsInput" class="form-control" 
+               placeholder="e.g. Off Gokul Road near Industrial Gate #2, Hubballi" maxlength="150"
+               style="width: 100%; font-size: 13px; padding: 8px 12px;">
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--slate-100); padding-top: 14px;">
+        <button type="button" class="btn btn-white" onclick="toggleAddAreaModal(false)" style="padding: 7px 16px; font-size: 12px;">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" style="padding: 7px 18px; font-size: 12px; font-weight: 600;">
+          {% if is_admin %}✓ Add Area (Direct Approval){% else %}📨 Submit Area for Review{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Vehicle Data Seed for Map
+const FLEET_VEHICLES = {{ vehicles|tojson|safe }};
+
+let fleetMap = null;
+let vehicleMarkers = {};
+let replayPolyline = null;
+let replayMovingMarker = null;
+let replayStopMarkers = [];
+let currentWaypoints = [];
+let currentReplayIndex = 0;
+let replayInterval = null;
+let replaySpeedMs = 500;
+let isPlaying = false;
+
+document.addEventListener("DOMContentLoaded", function() {
+  initFleetMap();
+  loadVehicleReplay();
+});
+
+function initFleetMap() {
+  if (fleetMap) return;
+
+  // Initialize Map centered on Hubballi Central (15.3647, 75.1240)
+  fleetMap = L.map("fleetMap").setView([15.3647, 75.1240], 13);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap contributors | Hubballi Smart Waste AI"
+  }).addTo(fleetMap);
+
+  // Render static vehicle location markers
+  FLEET_VEHICLES.forEach(v => {
+    const lat = parseFloat(v.current_lat) || 15.3647;
+    const lng = parseFloat(v.current_lng) || 75.1240;
+    const isOnline = (v.vehicle_status === "On Route");
+
+    const iconHtml = `<div style="background: ${isOnline ? '#059669' : '#64748b'}; color: white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.3); border: 2px solid white;">🚛</div>`;
+    const icon = L.divIcon({
+      className: "custom-truck-icon",
+      html: iconHtml,
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
+    });
+
+    const marker = L.marker([lat, lng], { icon: icon }).addTo(fleetMap);
+    const displayPhone = v.driver_phone ? (v.is_masked ? ('+91 ' + v.driver_phone + ' (Protected)') : v.driver_phone) : 'Not on record';
+
+    marker.bindPopup(`
+      <div style="font-family: inherit; font-size: 12px; line-height: 1.5;">
+        <b style="font-size: 14px; color: #0f172a;">🚛 ${v.vehicle_number}</b><br>
+        <b>Assigned Locality:</b> ${v.assigned_area}<br>
+        <b>Driver:</b> ${v.driver_name} (📞 ${displayPhone})<br>
+        <b>Status:</b> <span style="font-weight: bold; color: ${isOnline ? '#059669' : '#64748b'};">${v.vehicle_status}</span><br>
+        <b>Compactor Load:</b> ${v.load_status_percent}%<br>
+        <small style="color: #64748b;">Telemetry Ping: ${v.last_ping || 'Recent'}</small><br>
+        <span style="font-size: 10px; color: #d97706;">* Simulated Fleet GPS Telemetry</span>
+      </div>
+    `);
+    vehicleMarkers[v.vehicle_number] = marker;
+  });
+}
+
+async function loadVehicleReplay() {
+  resetReplay();
+  const vNum = document.getElementById("replayVehicleSelect").value;
+  try {
+    const resp = await fetch(`/api/fleet/vehicles/${vNum}/replay`);
+    const data = await resp.json();
+
+    if (resp.ok && data.waypoints) {
+      currentWaypoints = data.waypoints;
+      document.getElementById("replayTotalSteps").innerText = currentWaypoints.length;
+      document.getElementById("replayCurrentStep").innerText = "1";
+      document.getElementById("replayCurrentTime").innerText = currentWaypoints[0].time;
+      document.getElementById("replayCurrentLoad").innerText = currentWaypoints[0].load_pct + "%";
+      document.getElementById("replayProgressBar").style.width = "0%";
+
+      // Draw route line
+      const latlngs = currentWaypoints.map(w => [w.lat, w.lng]);
+      if (replayPolyline) fleetMap.removeLayer(replayPolyline);
+      replayPolyline = L.polyline(latlngs, {
+        color: "#2563eb",
+        weight: 4,
+        dashArray: "6, 8",
+        opacity: 0.8
+      }).addTo(fleetMap);
+
+      // Add stop markers
+      replayStopMarkers.forEach(m => fleetMap.removeLayer(m));
+      replayStopMarkers = [];
+
+      currentWaypoints.forEach((w, idx) => {
+        const stopIcon = L.divIcon({
+          className: "stop-icon",
+          html: `<div style="background: white; border: 2px solid #2563eb; color: #2563eb; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold;">${idx+1}</div>`,
+          iconSize: [20, 20],
+          iconAnchor: [10, 10]
+        });
+        const sm = L.marker([w.lat, w.lng], { icon: stopIcon }).addTo(fleetMap);
+        sm.bindPopup(`<b>Stop ${idx+1}:</b> ${w.location}<br><b>Time:</b> ${w.time}<br><b>Event:</b> ${w.status}<br><b>Load:</b> ${w.load_pct}%`);
+        replayStopMarkers.push(sm);
+      });
+
+      // Fit map bounds to replay route
+      fleetMap.fitBounds(replayPolyline.getBounds(), { padding: [40, 40] });
+
+      // Create moving marker
+      const startW = currentWaypoints[0];
+      const movingIcon = L.divIcon({
+        className: "moving-replay-icon",
+        html: `<div style="background: #2563eb; color: white; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 0 10px #2563eb; border: 2px solid white;">🚛</div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+      if (replayMovingMarker) fleetMap.removeLayer(replayMovingMarker);
+      replayMovingMarker = L.marker([startW.lat, startW.lng], { icon: movingIcon, zIndexOffset: 1000 }).addTo(fleetMap);
+    }
+  } catch (err) {
+    console.error("Failed to load replay:", err);
+  }
+}
+
+function toggleReplay() {
+  if (isPlaying) {
+    pauseReplay();
+  } else {
+    startReplay();
+  }
+}
+
+function startReplay() {
+  if (!currentWaypoints || currentWaypoints.length === 0) return;
+  isPlaying = true;
+  document.getElementById("playReplayBtn").innerText = "⏸ Pause Replay";
+  document.getElementById("playReplayBtn").className = "btn btn-sm btn-warning";
+
+  if (currentReplayIndex >= currentWaypoints.length - 1) {
+    currentReplayIndex = 0;
+  }
+
+  replayInterval = setInterval(() => {
+    if (currentReplayIndex < currentWaypoints.length - 1) {
+      currentReplayIndex++;
+      stepReplay(currentReplayIndex);
+    } else {
+      pauseReplay();
+    }
+  }, replaySpeedMs);
+}
+
+function pauseReplay() {
+  isPlaying = false;
+  if (replayInterval) clearInterval(replayInterval);
+  document.getElementById("playReplayBtn").innerText = "▶ Resume Replay";
+  document.getElementById("playReplayBtn").className = "btn btn-sm btn-primary";
+}
+
+function resetReplay() {
+  pauseReplay();
+  currentReplayIndex = 0;
+  document.getElementById("playReplayBtn").innerText = "▶ Play Route Replay";
+  document.getElementById("playReplayBtn").className = "btn btn-sm btn-primary";
+  if (currentWaypoints && currentWaypoints.length > 0) {
+    stepReplay(0);
+  }
+}
+
+function stepReplay(idx) {
+  if (!currentWaypoints || !currentWaypoints[idx]) return;
+  const w = currentWaypoints[idx];
+  document.getElementById("replayCurrentStep").innerText = idx + 1;
+  document.getElementById("replayCurrentTime").innerText = w.time;
+  document.getElementById("replayCurrentLoad").innerText = w.load_pct + "%";
+
+  const pct = Math.round(((idx) / (currentWaypoints.length - 1)) * 100);
+  document.getElementById("replayProgressBar").style.width = pct + "%";
+
+  if (replayMovingMarker) {
+    replayMovingMarker.setLatLng([w.lat, w.lng]);
+    replayMovingMarker.bindPopup(`
+      <b>Replay Active:</b> ${w.location}<br>
+      <b>Time:</b> ${w.time} &bull; <b>Speed:</b> ${w.speed_kmh} km/h<br>
+      <b>Payload:</b> ${w.load_pct}% &bull; <b>Action:</b> ${w.status}
+    `).openPopup();
+  }
+}
+
+function updateReplaySpeed() {
+  replaySpeedMs = parseInt(document.getElementById("replaySpeedSelect").value) || 500;
+  if (isPlaying) {
+    pauseReplay();
+    startReplay();
+  }
+}
+
+function toggleAddAreaModal(show) {
+  var modal = document.getElementById('addAreaModal');
+  if (modal) {
+    modal.style.display = show ? 'flex' : 'none';
+    if (show) {
+      var input = document.getElementById('areaNameInput');
+      if (input) {
+        setTimeout(function() { input.focus(); }, 100);
+      }
+    }
+  }
+}
+
+window.addEventListener('click', function(e) {
+  var modal = document.getElementById('addAreaModal');
+  if (e.target === modal) {
+    toggleAddAreaModal(false);
+  }
+});
+</script>
+{% endblock %}

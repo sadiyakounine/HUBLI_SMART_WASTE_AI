@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% block title %}Complaint Management Dashboard | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Complaint Management — Verification, Dispatch &amp; Feedback{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>COMPLAINT TRIAGE &amp; DISPATCH WORKSPACE:</b> Authorized for Complaint Administrators and Super Administrators. Verify incoming reports, dispatch municipal cleanup supervisors, export CSV records, and monitor citizen feedback without exposing personal contact details.
+</div>
+
+<!-- ACTION BAR -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+  <div style="display: flex; gap: 10px;">
+    <span class="badge badge-success" style="font-size: 13px; padding: 6px 14px;">
+      Logged in as: {{ session.get('user', {}).get('full_name', 'Complaint Admin') }}
+    </span>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <a href="{{ url_for('export_reports_csv') }}" class="btn btn-outline btn-sm">📥 Export Complaints CSV</a>
+  </div>
+</div>
+
+<!-- COMPLAINT KPI CARDS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Total Complaints</span>
+    <span class="stat-value">
+      {% if total_complaints is not none %}{{ total_complaints }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">All recorded Hubballi garbage reports</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Open / Unresolved Queue</span>
+    <span class="stat-value" style="color: #dc2626;">
+      {% if pending_reports is not none %}{{ pending_reports|length }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">Requires verification or staff cleanup</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Resolved Complaints</span>
+    <span class="stat-value" style="color: #10b981;">
+      {% if status_counts is not none %}{{ status_counts.get('Resolved', 0) }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">Closed and verified</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Urgent / High Priority</span>
+    <span class="stat-value">
+      {% if priority_counts is not none %}{{ priority_counts.get('Urgent', 0) + priority_counts.get('High', 0) }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">Escalated triage queue</span>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Complaints by Status</h3>
+        <p>Current resolution pipeline</p>
+      </div>
+    </div>
+    {% if status_counts is none %}
+      <p style="color: #b91c1c; font-size: 13px; font-weight: 600;">Data unavailable</p>
+    {% elif status_counts|length > 0 %}
+      <div style="height: 220px;">
+        <canvas id="complaintStatusChart"></canvas>
+      </div>
+    {% else %}
+      <p style="color: var(--slate-500); font-size: 13px;">No complaint status records yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Complaints by Priority</h3>
+        <p>Urgency distribution across open and closed reports</p>
+      </div>
+    </div>
+    {% if priority_counts is none %}
+      <p style="color: #b91c1c; font-size: 13px; font-weight: 600;">Data unavailable</p>
+    {% elif priority_counts|length > 0 %}
+      <div style="height: 220px;">
+        <canvas id="complaintPriorityChart"></canvas>
+      </div>
+    {% else %}
+      <p style="color: var(--slate-500); font-size: 13px;">No complaint priority records yet.</p>
+    {% endif %}
+  </section>
+</div>
+
+<!-- PENDING COMPLAINTS QUEUE -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Unresolved Citizen Complaints (Verification &amp; Dispatch)</h3>
+      <p>Assign cleaning supervisors or verify reported submissions</p>
+    </div>
+    {% if pending_reports is not none %}
+      <span class="badge badge-urgent">{{ pending_reports|length }} Complaints Pending</span>
+    {% endif %}
+  </div>
+
+  {% if pending_reports is not none %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Tracking ID</th>
+            <th>Location &amp; Area</th>
+            <th>Waste Category</th>
+            <th>Priority</th>
+            <th>Current Status</th>
+            <th>Assign Staff Supervisor</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in pending_reports %}
+            <tr>
+              <td>
+                <b>{{ r.tracking_code or ('#HBL-' ~ r.report_id) }}</b>
+                {% if r.duplicate_of_report_id %}
+                  <span class="badge badge-warning" style="display: block; margin-top: 4px; font-size: 9px; padding: 2px 6px;">
+                    Duplicate of #{{ r.duplicate_of_report_id }} ({{ r.duplicate_similarity_score }}%)
+                  </span>
+                {% endif %}
+              </td>
+              <td>
+                <b>{{ r.location }}</b>
+                <small style="display: block; color: var(--slate-400);">{{ r.area or 'Hubballi' }}</small>
+              </td>
+              <td><span class="badge badge-neutral">{{ r.waste_category }}</span></td>
+              <td><span class="badge badge-{{ r.priority|lower }}">{{ r.priority }}</span></td>
+              <td>
+                <span class="badge {% if r.status == 'Cleaning Assigned' %}badge-low{% else %}badge-warning{% endif %}">
+                  {{ r.status }}
+                </span>
+              </td>
+              <td>
+                {% if staff_list is not none %}
+                  <form method="post" action="{{ url_for('admin_assign_task', report_id=r.report_id) }}" style="display: flex; gap: 6px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="complaints">
+                    <select name="staff_id" class="form-control" style="padding: 4px 8px; font-size: 11px;" required>
+                      <option value="">Select Staff...</option>
+                      {% for s in staff_list %}
+                        <option value="{{ s.user_id }}" {% if r.assigned_staff_id == s.user_id %}selected{% endif %}>
+                          {{ s.full_name }} ({{ s.locality }})
+                        </option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Assign</button>
+                  </form>
+                {% else %}
+                  <span style="font-size: 11px; color: #b91c1c;">Staff list unavailable</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if r.status == 'Reported' %}
+                  <form method="post" action="{{ url_for('admin_verify_complaint', report_id=r.report_id) }}" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="complaints">
+                    <button type="submit" class="btn btn-outline btn-sm" style="color: var(--primary);">✓ Verify</button>
+                  </form>
+                {% elif r.status == 'Cleaning Assigned' or r.status == 'In Progress' %}
+                  <span style="font-size: 11px; color: var(--slate-400);">Awaiting Staff Work</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--slate-400); padding: 24px;">All complaints resolved! No pending items in queue.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+  {% endif %}
+</section>
+
+<!-- CITIZEN FEEDBACK LOG (PRIVACY-SAFE) -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Recent Citizen Resolution Feedback</h3>
+      <p>Ratings and service comments keyed strictly by complaint tracking code</p>
+    </div>
+  </div>
+  {% if feedback_rows is not none %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Tracking ID</th>
+            <th>Rating</th>
+            <th>Comments</th>
+            <th>Submitted At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in feedback_rows %}
+            <tr>
+              <td><code>{{ f.tracking_code }}</code></td>
+              <td><b>{{ f.rating }} / 5</b></td>
+              <td>{{ f.comments }}</td>
+              <td><small style="color: var(--slate-400);">{{ f.created_at }}</small></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--slate-400); padding: 20px;">No citizen feedback entries yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  if (!window.Chart) return;
+  {% if status_counts is not none and status_counts|length > 0 %}
+  const stCtx = document.getElementById('complaintStatusChart');
+  if (stCtx) {
+    new Chart(stCtx, {
+      type: 'doughnut',
+      data: {
+        labels: {{ status_counts.keys()|list|tojson }},
+        datasets: [{
+          data: {{ status_counts.values()|list|tojson }},
+          backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#10b981', '#64748b']
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false }
+    });
+  }
+  {% endif %}
+
+  {% if priority_counts is not none and priority_counts|length > 0 %}
+  const prCtx = document.getElementById('complaintPriorityChart');
+  if (prCtx) {
+    new Chart(prCtx, {
+      type: 'bar',
+      data: {
+        labels: {{ priority_counts.keys()|list|tojson }},
+        datasets: [{
+          label: 'Complaints',
+          data: {{ priority_counts.values()|list|tojson }},
+          backgroundColor: '#dc2626',
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+  {% endif %}
+})();
+</script>
+{% endblock %}

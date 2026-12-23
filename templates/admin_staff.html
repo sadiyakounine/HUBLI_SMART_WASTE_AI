@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Staff Directory &amp; Provisioning | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Field Staff Directory &amp; Schema-Safe Account Creation{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>FIELD STAFF WORKFORCE GOVERNANCE:</b> Accessible strictly to Field Operations Admin (<code>field_ops_admin</code>) and Super Admin (<code>super_admin</code>). Creates <code>staff</code> role accounts directly in MySQL <code>users</code>; operational cleanup-task assignment remains protected under Complaint &amp; Legacy Dispatch controls.
+</div>
+
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <!-- STAFF CREATION FORM -->
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Add Field Cleanup Supervisor (<code>staff</code>)</h3>
+        <p>Role fixed strictly to <code>staff</code>; Hubballi locality required (Dharwad rejected)</p>
+      </div>
+    </div>
+
+    {% if can_create_staff %}
+      <form method="post" action="{{ url_for('admin_staff_create') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>Username *</label>
+          <input type="text" name="username" class="form-control" required maxlength="50" placeholder="e.g. staff_unkal01">
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>Full Name *</label>
+          <input type="text" name="full_name" class="form-control" required maxlength="100" placeholder="Supervisor Name (Ward)">
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>Assigned Hubballi Ward / Locality *</label>
+          <input type="text" name="locality" class="form-control" required maxlength="100" value="Vidyanagar Ward 12">
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>Official Email (Optional)</label>
+          <input type="email" name="email" class="form-control" maxlength="100" placeholder="supervisor@hdmc.in">
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>Phone (Optional)</label>
+          <input type="text" name="phone" class="form-control" maxlength="20" placeholder="9845012345">
+        </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label>Initial Password * (min 8 chars)</label>
+          <input type="password" name="password" class="form-control" required minlength="8">
+        </div>
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label>Confirm Password *</label>
+          <input type="password" name="confirm_password" class="form-control" required minlength="8">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Register Staff Account</button>
+      </form>
+    {% else %}
+      <p style="color: var(--slate-500); font-size: 13px;">Staff creation permission not granted.</p>
+    {% endif %}
+  </section>
+
+  <!-- WORKFORCE SUMMARY & LINKS -->
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Staff Scope &amp; Task Dispatch Links</h3>
+        <p>Separation of duties between staff provisioning and complaint assignment</p>
+      </div>
+    </div>
+    <div class="stats-grid" style="margin-bottom: 16px;">
+      <div class="stat-card">
+        <span class="stat-label">Active Staff Accounts</span>
+        <span class="stat-value">
+          {% if staff_rows is not none %}{{ staff_rows|length }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+        </span>
+        <span class="stat-meta">Registered under <code>staff</code> role</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+      <a href="{{ url_for('field_ops_admin_dashboard') }}" class="btn btn-outline btn-sm">🛠️ Field Ops Dashboard</a>
+      <a href="{{ url_for('staff_tasks') }}" class="btn btn-outline btn-sm">👷 Staff Task Workstation</a>
+      {% if can_assign_complaints %}
+        <a href="{{ url_for('complaint_admin_dashboard') }}" class="btn btn-outline btn-sm">📋 Assign Complaints to Staff</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<!-- SANITIZED STAFF TABLE -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Registered Municipal Staff Roster</h3>
+      <p>Sanitized personnel directory (personal email/phone/password hashes excluded)</p>
+    </div>
+  </div>
+  {% if staff_rows is not none %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Staff ID</th>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Assigned Locality</th>
+            <th>Role</th>
+            <th>Active Tasks</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in staff_rows %}
+            <tr>
+              <td>#{{ s.user_id }}</td>
+              <td><code>{{ s.username }}</code></td>
+              <td><b>{{ s.full_name }}</b></td>
+              <td>{{ s.locality }}</td>
+              <td><span class="badge badge-success">{{ s.role }}</span></td>
+              <td>
+                {% if staff_task_counts is not none %}
+                  <b>{{ staff_task_counts.get(s.user_id, 0) }}</b>
+                {% else %}
+                  <span style="color: #b91c1c; font-size: 12px;">Data unavailable</span>
+                {% endif %}
+              </td>
+              <td><small style="color: var(--slate-500);">{{ s.account_status }}</small></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--slate-400); padding: 20px;">No staff accounts registered.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+  {% endif %}
+</section>
+{% endblock %}

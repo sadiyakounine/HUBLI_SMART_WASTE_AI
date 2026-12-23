@@ -1,0 +1,649 @@
+{% extends "base.html" %}
+{% block title %}Citywide Route Heuristics (TSP & VRP) | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Hubballi Municipal Waste Collection Route Dispatch (Heuristic Models){% endblock %}
+
+{% block content %}
+<!-- DEMONSTRATION & SAFETY INTEGRITY BANNER -->
+<div class="notice" style="border-left: 4px solid #059669; background: #ecfdf5; color: #065f46; margin-bottom: 20px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+    <div>
+      <b style="font-size: 14px;">MUNICIPAL FLEET HEURISTIC DISPATCH ENGINE (HUBBALLI ONLY)</b>
+      <p style="margin: 4px 0 0 0; font-size: 12px; color: #047857;">
+        Calculates dispatch sequences using <b>OpenStreetMap Road-Network Routing (Dijkstra)</b>, <b>Priority-Weighted Nearest Neighbour</b>, <b>2-Opt Local Improvement</b>, and <b>Sector-Sweep Capacitated VRP</b>. One-way traffic on <i>Broadway &rarr; Durgad Bail</i> is strictly enforced.
+      </p>
+      <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px;">
+        <span style="background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; font-weight: 600;">Verified Register: 37 Provisional</span>
+        <span style="background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-weight: 600;">3 Boundary Uncertain (Rayapur, Kusugal Rd, Gopankoppa)</span>
+        <span style="background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-weight: 600;">0 Officially Verified (Disclosed: No Gazette GIS Shapefile)</span>
+        <span style="background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 4px; font-weight: 600;">11 Dharwad Excluded</span>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end;">
+      <span class="badge badge-success" style="padding: 6px 12px; font-size: 11px;">✓ Road Network Coverage: {{ route_result.road_network_coverage_pct }}%</span>
+      <span class="badge" style="background: #0284c7; color: #ffffff; padding: 6px 12px; font-size: 11px;">✓ Closed Depot Loop: Confirmed</span>
+      <span class="badge badge-primary" style="padding: 4px 10px; font-size: 10px;">✓ Dharwad Scope: 0 (Excluded)</span>
+    </div>
+  </div>
+</div>
+
+<!-- VALIDATION ERROR BANNER -->
+{% if route_result.error_message %}
+  <div class="notice" style="border-left: 4px solid #dc2626; background: #fef2f2; color: #991b1b; margin-bottom: 20px;">
+    <b style="font-size: 13px;">⚠️ ROUTE PARAMETER VALIDATION ERROR</b>
+    <p style="margin: 4px 0 0 0; font-size: 12px;">{{ route_result.error_message }}</p>
+  </div>
+{% endif %}
+
+<!-- CAPACITY WARNING BANNER (IF INFEASIBLE OR UNASSIGNED STOPS DETECTED) -->
+{% if not route_result.is_capacity_feasible and not route_result.error_message %}
+  <div class="notice" style="border-left: 4px solid #ef4444; background: #fef2f2; color: #991b1b; margin-bottom: 20px;">
+    <b style="font-size: 13px;">⚠️ FLEET CAPACITY LIMIT ENFORCED (PARTIAL ASSIGNMENT)</b>
+    <p style="margin: 4px 0 6px 0; font-size: 12px;">
+      The following stops could not be assigned to the requested fleet without violating the {{ route_result.vehicle_capacity_kg }} kg vehicle capacity limit:
+    </p>
+    <ul style="margin: 0; padding-left: 20px; font-size: 12px;">
+      {% for inf in route_result.infeasible_stops %}
+        <li><b>{{ inf.name }}</b> ({{ inf.demand_kg }} kg): <span style="color: #b91c1c;">{{ inf.reason }}</span></li>
+      {% endfor %}
+      {% for una in route_result.unassigned_stops %}
+        <li><b>{{ una.name }}</b> ({{ una.demand_kg }} kg): <span style="color: #b91c1c;">{{ una.reason }}</span></li>
+      {% endfor %}
+    </ul>
+    <p style="margin: 6px 0 0 0; font-size: 11px; color: #7f1d1d;">
+      <i>To service these locations, increase the fleet vehicle count or deploy a compactor with higher payload capacity.</i>
+    </p>
+  </div>
+{% endif %}
+
+<!-- ROUTE HEURISTICS & SYNTHETIC SAVINGS CARDS -->
+<div class="stats-grid" style="margin-bottom: 12px;">
+  <div class="stat-card" style="border-top: 3px solid #059669;">
+    <span class="stat-label">Estimated Route Distance</span>
+    <span class="stat-value" style="color: #059669;">{{ route_result.total_distance_km }} km</span>
+    <span class="stat-meta">Vs. {{ route_result.unoptimized_distance_km }} km baseline unoptimized</span>
+  </div>
+  <div class="stat-card" style="border-top: 3px solid #0284c7;">
+    <span class="stat-label">Estimated Distance Saved</span>
+    <span class="stat-value" style="color: #0284c7;">{{ route_result.distance_saved_km }} km</span>
+    <span class="stat-meta">~{{ ((route_result.distance_saved_km / route_result.unoptimized_distance_km) * 100)|round(1) if route_result.unoptimized_distance_km > 0 else 0.0 }}% reduction vs unoptimized</span>
+  </div>
+  <div class="stat-card" style="border-top: 3px solid #f59e0b;">
+    <span class="stat-label">Synthetic Time Saved</span>
+    <span class="stat-value" style="color: #d97706;">{{ route_result.time_saved_minutes }} min</span>
+    <span class="stat-meta">Est. ~{{ route_result.estimated_duration_min }} min overall fleet runtime</span>
+  </div>
+  <div class="stat-card" style="border-top: 3px solid #10b981;">
+    <span class="stat-label">Synthetic Diesel & CO₂ Saved</span>
+    <span class="stat-value" style="color: #10b981;">{{ route_result.fuel_saved_liters }} L</span>
+    <span class="stat-meta">{{ route_result.co2_saved_kg }} kg CO₂ emissions avoided</span>
+  </div>
+</div>
+
+<!-- SYNTHETIC SAVINGS DISCLAIMER & MODEL ASSUMPTIONS NOTICE -->
+<div style="background: #f8fafc; border: 1px solid var(--slate-200); border-radius: 6px; padding: 8px 12px; margin-bottom: 24px; font-size: 11px; color: var(--slate-600); line-height: 1.5;">
+  <b>SYNTHETIC DEMONSTRATION ESTIMATES DISCLAIMER:</b>
+  All fuel, travel-time, and CO₂ savings metrics are theoretical demonstration estimates derived from configured simulation assumptions (Compactor Speed: 25 km/h, Diesel Consumption: 0.35 L/km, Diesel CO₂ Factor: 2.68 kg/L, Baseline Detour Factor: 1.38x). They are not measured municipal figures and have not been validated by HDMC.
+</div>
+
+<!-- MAIN TWO-COLUMN WORKSPACE: CONTROLS & MAP -->
+<div style="display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; margin-bottom: 24px;">
+  
+  <!-- LEFT COLUMN: ROUTE CONFIGURATION & LOCALITY SELECTOR -->
+  <section class="panel" style="padding: 18px;">
+    <div class="panel-header" style="margin-bottom: 14px; border-bottom: 1px solid var(--slate-200); padding-bottom: 10px;">
+      <div>
+        <h3 style="font-size: 15px; margin: 0;">Dispatch Parameters</h3>
+        <p style="font-size: 12px; color: var(--slate-500); margin: 2px 0 0 0;">Hubballi municipal fleet configuration</p>
+      </div>
+      <button type="button" class="btn btn-secondary" onclick="resetDefaults()" style="padding: 4px 8px; font-size: 11px;">Reset</button>
+    </div>
+
+    <form method="POST" action="/routes" id="routeOptimizerForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <!-- 1. STARTING DEPOT -->
+      <div style="margin-bottom: 14px;">
+        <label style="font-size: 12px; font-weight: 700; color: var(--slate-700); display: block; margin-bottom: 4px;">
+          Starting Municipal Depot (Departure & Return):
+        </label>
+        <select name="start_depot" id="depotSelect" class="form-control" style="width: 100%; font-size: 12px; padding: 8px;">
+          {% for d in depots %}
+            <option value="{{ d.name }}" {% if selected_depot == d.name or (selected_depot in ['CBT / City Bus Terminal', 'CBT Central'] and d.name == 'CBT Area') %}selected{% endif %}>
+              {{ d.label }} (Provisional Ward {{ d.ward_no }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- 2. FLEET ALLOCATION (VRP CONFIG) -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+        <div>
+          <label style="font-size: 11px; font-weight: 700; color: var(--slate-700); display: block; margin-bottom: 4px;">
+            Compactor Fleet:
+          </label>
+          <select name="num_vehicles" id="numVehiclesSelect" class="form-control" style="width: 100%; font-size: 12px; padding: 8px;">
+            <option value="1" {% if num_vehicles == 1 %}selected{% endif %}>1 Vehicle (TSP Heuristic)</option>
+            <option value="2" {% if num_vehicles == 2 %}selected{% endif %}>2 Vehicles (VRP Heuristic)</option>
+            <option value="3" {% if num_vehicles == 3 %}selected{% endif %}>3 Vehicles (VRP Heuristic)</option>
+            <option value="4" {% if num_vehicles == 4 %}selected{% endif %}>4 Vehicles (VRP Heuristic)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 11px; font-weight: 700; color: var(--slate-700); display: block; margin-bottom: 4px;">
+            Payload Cap (kg):
+          </label>
+          <input type="number" name="vehicle_capacity" value="{{ vehicle_capacity }}" step="250" min="500" max="10000" class="form-control" style="width: 100%; font-size: 12px; padding: 7px;">
+        </div>
+      </div>
+
+      <!-- 3. OPTIMIZATION ALGORITHM -->
+      <div style="margin-bottom: 14px;">
+        <label style="font-size: 11px; font-weight: 700; color: var(--slate-700); display: block; margin-bottom: 4px;">
+          Routing Algorithm:
+        </label>
+        <select name="algorithm" id="algoSelect" class="form-control" style="width: 100%; font-size: 12px; padding: 8px;">
+          <option value="2opt_tsp" {% if selected_algo == '2opt_tsp' %}selected{% endif %}>2-Opt Local Improvement Heuristic (Recommended)</option>
+          <option value="nearest_neighbour" {% if selected_algo == 'nearest_neighbour' %}selected{% endif %}>Priority-Weighted Nearest Neighbour Heuristic</option>
+          <option value="dijkstra" {% if selected_algo == 'dijkstra' %}selected{% endif %}>Dijkstra Shortest Path (Arterial Network Only)</option>
+        </select>
+      </div>
+
+      <!-- 4. SEARCHABLE LOCALITY CATALOGUE SELECTOR -->
+      <div style="margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <label style="font-size: 12px; font-weight: 700; color: var(--slate-700); margin: 0;">
+            Hubballi Stops (<span id="selectedCount">0</span> selected):
+          </label>
+          <div style="display: flex; gap: 4px;">
+            <button type="button" class="btn btn-secondary" onclick="selectHotspotsOnly()" style="padding: 2px 6px; font-size: 10px;">Hotspots</button>
+            <button type="button" class="btn btn-secondary" onclick="clearAllStops()" style="padding: 2px 6px; font-size: 10px;">Clear</button>
+          </div>
+        </div>
+
+        <!-- Search / Filter input -->
+        <input type="text" id="localitySearchInput" placeholder="🔍 Search Hubballi locality or provisional ward..." class="form-control" style="width: 100%; font-size: 12px; padding: 7px; margin-bottom: 8px;" onkeyup="filterLocalityList()">
+
+        <!-- Filter category tags -->
+        <div style="display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap;">
+          <button type="button" class="filter-chip active" onclick="setLocalityFilter('all', this)">All (40)</button>
+          <button type="button" class="filter-chip" onclick="setLocalityFilter('Hotspot', this)">Hotspots</button>
+          <button type="button" class="filter-chip" onclick="setLocalityFilter('Collection_Point', this)">Collection Points</button>
+          <button type="button" class="filter-chip" onclick="setLocalityFilter('Depot', this)">Depots</button>
+        </div>
+
+        <!-- Scrollable locality selection list -->
+        <div id="localityCheckList" style="max-height: 280px; overflow-y: auto; border: 1px solid var(--slate-200); border-radius: 6px; padding: 6px; background: #ffffff;">
+          {% for loc in localities %}
+            <label class="locality-item" data-category="{{ loc.category }}" data-priority="{{ loc.default_priority }}" data-ward="{{ loc.ward_no or '' }}" style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid var(--slate-100); cursor: pointer; border-radius: 4px; font-size: 12px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" name="stops" value="{{ loc.name }}" class="stop-checkbox" {% if loc.name in selected_stops %}checked{% endif %} onchange="updateSelectedCount()">
+                <div>
+                  <b style="color: var(--slate-900);">{{ loc.name }}</b>
+                  {% if loc.boundary_warning %}
+                    <span style="font-size: 10px; color: #b45309; margin-left: 4px;">⚠️ Boundary Warning</span>
+                  {% elif loc.ward_no %}
+                    <span style="font-size: 10px; color: var(--slate-400); margin-left: 4px;">Prov. Ward {{ loc.ward_no }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div style="display: flex; gap: 4px; align-items: center;">
+                {% if loc.category == 'Hotspot' %}
+                  <span class="badge" style="background: #fee2e2; color: #991b1b; font-size: 9px; padding: 2px 6px;">Hotspot</span>
+                {% elif loc.category == 'Depot' %}
+                  <span class="badge" style="background: #e0e7ff; color: #3730a3; font-size: 9px; padding: 2px 6px;">Depot</span>
+                {% else %}
+                  <span class="badge" style="background: #dcfce7; color: #166534; font-size: 9px; padding: 2px 6px;">Point</span>
+                {% endif %}
+                {% if loc.default_priority == 'High' %}
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;" title="High Priority Waste"></span>
+                {% elif loc.default_priority == 'Medium' %}
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;" title="Medium Priority Waste"></span>
+                {% else %}
+                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981;" title="Low Priority Waste"></span>
+                {% endif %}
+              </div>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- RECALCULATE SUBMIT BUTTON -->
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px; font-weight: 700; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 8px;">
+        <span>⚡ Calculate Heuristic Dispatch</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- RIGHT COLUMN: LEAFLET MAP & VEHICLE ITINERARIES -->
+  <div>
+    <!-- LEAFLET MAP PANEL -->
+    <section class="panel" style="margin-bottom: 20px;">
+      <div class="panel-header">
+        <div>
+          <h3 style="margin: 0; font-size: 16px;">Hubballi Dispatch Map</h3>
+          <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--slate-500);">
+            Interactive visualization showing heuristic vehicle traces and depot loops
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span style="font-size: 11px; color: var(--slate-600);"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #1e293b;"></span> Depot</span>
+          <span style="font-size: 11px; color: var(--slate-600);"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ef4444;"></span> Hotspot</span>
+          <span style="font-size: 11px; color: var(--slate-600);"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #10b981;"></span> Collection Point</span>
+        </div>
+      </div>
+
+      <!-- MAP CONTAINER -->
+      <div id="routeMap" style="height: 480px; width: 100%; border-radius: 8px; border: 1px solid var(--slate-200);"></div>
+
+      <!-- ROUTING TRANSPARENCY BREAKDOWN -->
+      <div style="margin-top: 12px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 6px; padding: 10px; font-size: 11px; color: var(--slate-700);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px;">
+          <div>
+            <b>Routing Provenance Breakdown:</b> 
+            <span class="badge" style="background: #dbeafe; color: #1e40af;">{{ route_result.road_graph_legs_count }} Road-Graph Legs</span>
+            <span class="badge" style="background: #fef3c7; color: #92400e;">{{ route_result.simulated_legs_count }} Simulated Circuity Legs (1.32x)</span>
+          </div>
+          <div>
+            <b>Capacity Status:</b> 
+            <span class="badge {% if route_result.is_capacity_feasible %}badge-success{% else %}badge-danger{% endif %}">
+              {{ route_result.capacity_status }}
+            </span>
+          </div>
+        </div>
+        <p style="margin: 4px 0 0 0; color: var(--slate-500); font-size: 11px;">
+          {{ route_result.routing_mode }}
+          {% if route_result.unresolvable_stops %}
+            <br/><span style="color: #b91c1c; font-weight: 600;">Unresolvable localities excluded (no fallback coordinates): {{ route_result.unresolvable_localities|join(', ') }}</span>
+          {% endif %}
+          {% if route_result.missing_road_graph_nodes %}
+            <br/><i>Simulated / off-graph nodes in request: {{ route_result.missing_road_graph_nodes|join(', ') }}</i>
+          {% endif %}
+        </p>
+      </div>
+    </section>
+
+    <!-- MULTI-VEHICLE FLEET DISPATCH SCHEDULE -->
+    <section class="panel">
+      <div class="panel-header" style="border-bottom: 1px solid var(--slate-200); padding-bottom: 10px; margin-bottom: 14px;">
+        <div>
+          <h3 style="margin: 0; font-size: 15px;">Fleet Dispatch Itinerary & Depot Loops</h3>
+          <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--slate-500);">
+            Heuristic collection order for {{ route_result.vehicle_routes|length }} active compactor unit(s) (All routes return to depot)
+          </p>
+        </div>
+        <span class="badge badge-success">{{ route_result.total_payload_kg }} kg Total Waste</span>
+      </div>
+
+      <!-- VEHICLE CARDS -->
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for vr in route_result.vehicle_routes %}
+          <div style="border: 1px solid var(--slate-200); border-radius: 8px; padding: 14px; background: var(--slate-50);">
+            <!-- Vehicle Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: {{ vr.color }};"></span>
+                <b style="font-size: 14px; color: var(--slate-900);">{{ vr.vehicle_id }}</b>
+                <span class="badge" style="background: #e2e8f0; color: #334155; font-size: 11px;">{{ vr.stops|length }} Stops</span>
+              </div>
+              <div style="display: flex; gap: 12px; font-size: 12px;">
+                <span><b>Distance:</b> {{ vr.distance_km }} km</span>
+                <span><b>Payload:</b> {{ vr.payload_kg }} / {{ vr.capacity_kg }} kg ({{ vr.capacity_utilization_pct }}%)</span>
+                <span><b>Est. Duration:</b> ~{{ vr.transit_time_min }} min</span>
+              </div>
+            </div>
+
+            <!-- Stop sequence pills -->
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+              {% for node in vr.tour %}
+                <div style="display: flex; align-items: center; gap: 6px; padding: 5px 10px; background: #ffffff; border-radius: 6px; border: 1px solid var(--slate-200); font-size: 12px;">
+                  <span style="width: 18px; height: 18px; border-radius: 50%; background: {% if loop.first or loop.last %}#1e293b{% else %}{{ vr.color }}{% endif %}; color: #ffffff; display: grid; place-items: center; font-size: 10px; font-weight: 700;">
+                    {{ loop.index }}
+                  </span>
+                  <span style="color: var(--slate-800); font-weight: {% if loop.first or loop.last %}700{% else %}500{% endif %};">
+                    {{ node }}
+                  </span>
+                  {% if loop.first %}
+                    <span style="font-size: 10px; color: #0284c7; font-weight: 700;">[Depot Start]</span>
+                  {% elif loop.last %}
+                    <span style="font-size: 10px; color: #059669; font-weight: 700;">[Depot Return]</span>
+                  {% endif %}
+                </div>
+                {% if not loop.last %}
+                  <span style="color: var(--slate-400); font-size: 11px;">➔</span>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- LEG-BY-LEG ROAD NETWORK PROVENANCE REGISTER -->
+    <section class="panel" style="margin-top: 20px;">
+      <div class="panel-header" style="border-bottom: 1px solid var(--slate-200); padding-bottom: 10px; margin-bottom: 12px;">
+        <div>
+          <h3 style="margin: 0; font-size: 15px;">Leg-by-Leg Turn-by-Turn Road Network Routing Provenance</h3>
+          <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--slate-500);">
+            Dijkstra shortest path legs on OpenStreetMap road grid &bull; {{ route_result.road_network_coverage_pct }}% on-network coverage
+          </p>
+        </div>
+        <span class="badge badge-success">{{ route_result.road_network_legs_count }} Road Legs ({{ route_result.simulated_legs_count }} Simulated)</span>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="table" style="font-size: 12px; width: 100%;">
+          <thead>
+            <tr style="background: var(--slate-100); text-align: left;">
+              <th style="padding: 8px 10px;">Leg #</th>
+              <th style="padding: 8px 10px;">Vehicle</th>
+              <th style="padding: 8px 10px;">Origin (From)</th>
+              <th style="padding: 8px 10px;">Destination (To)</th>
+              <th style="padding: 8px 10px;">Distance</th>
+              <th style="padding: 8px 10px;">Routing Provenance</th>
+              <th style="padding: 8px 10px;">Road Network Nodes (Dijkstra Path)</th>
+              <th style="padding: 8px 10px;">One-Way Restriction</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for leg in route_result.leg_provenance_details %}
+              <tr style="border-bottom: 1px solid var(--slate-100);">
+                <td style="padding: 8px 10px; font-weight: 700; color: var(--slate-500);">{{ loop.index }}</td>
+                <td style="padding: 8px 10px; font-weight: 600; color: var(--slate-700);">{{ leg.vehicle_id }}</td>
+                <td style="padding: 8px 10px; font-weight: 700; color: #0f172a;">{{ leg.from_stop }}</td>
+                <td style="padding: 8px 10px; font-weight: 700; color: #0f172a;">{{ leg.to_stop }}</td>
+                <td style="padding: 8px 10px; font-family: monospace; font-weight: 700; color: #059669;">{{ leg.distance_km }} km</td>
+                <td style="padding: 8px 10px;">
+                  {% if leg.provenance == 'road_network' %}
+                    <span class="badge badge-success" style="font-size: 10px;">✓ OSM Road Network (Dijkstra)</span>
+                  {% else %}
+                    <span class="badge" style="background: #fef3c7; color: #92400e; font-size: 10px;">⚠️ Simulated Haversine (1.32x)</span>
+                  {% endif %}
+                </td>
+                <td style="padding: 8px 10px; font-size: 11px; color: var(--slate-600);">
+                  {{ leg.path_nodes|join(' &rarr; ') }}
+                </td>
+                <td style="padding: 8px 10px;">
+                  {% if leg.is_oneway_constrained %}
+                    <span class="badge" style="background: #fee2e2; color: #991b1b; font-size: 10px;">One-Way Enforced</span>
+                  {% elif leg.from_stop == 'Broadway' and leg.to_stop == 'Durgad Bail' %}
+                    <span class="badge" style="background: #dbeafe; color: #1e40af; font-size: 10px;">One-Way Corridor</span>
+                  {% else %}
+                    <span style="color: var(--slate-400); font-size: 11px;">Standard Bi-directional</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- HUBBALLI 40-LOCALITY REFERENCE CATALOGUE TABLE (COLLAPSIBLE / SEARCHABLE) -->
+<section class="panel" style="margin-top: 10px;">
+  <div class="panel-header" style="cursor: pointer;" onclick="toggleCatalogueTable()">
+    <div>
+      <h3 style="margin: 0; font-size: 15px;">
+        Hubballi Locality Reference Catalogue (<span id="catalogueTotal">{{ localities|length }}</span> Localities)
+      </h3>
+      <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--slate-500);">
+        Provisional reference dataset · Dharwad localities strictly excluded · Ward numbers unverified
+      </p>
+    </div>
+    <span id="catalogueToggleBtn" class="badge badge-secondary">Click to Show / Hide</span>
+  </div>
+
+  <div id="catalogueTableContainer" style="margin-top: 14px; overflow-x: auto;">
+    <div style="background: #fffbeb; border: 1px solid #fef3c7; border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; font-size: 11px; color: #92400e;">
+      <b>GEOGRAPHIC VERIFICATION REGISTER:</b>
+      All 40 catalogue localities are classified with complete evidential transparency:
+      <b>37 Provisionally identified as Hubballi</b> (OpenStreetMap &amp; Satellite),
+      <b>3 Boundary uncertain</b> (Rayapur, Kusugal Road, Gopankoppa requiring revenue survey demarcation),
+      <b>0 Officially verified</b> (authoritative state Gazette GIS polygon shapefile not released into public record), and
+      <b>11 Dharwad localities strictly excluded</b>. All ward numbers remain strictly <b>Unverified / Provisional</b>.
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+      <input type="text" id="catalogueFilterInput" placeholder="Filter catalogue by name, provisional ward, or status..." class="form-control" style="width: 340px; font-size: 12px; padding: 6px 10px;" onkeyup="filterCatalogueTable()">
+      <span style="font-size: 11px; color: var(--slate-500);">Indicative Reference Data (Ward Nos. Provisional)</span>
+    </div>
+    <table class="table" style="font-size: 12px; width: 100%;" id="catalogueTable">
+      <thead>
+        <tr style="background: var(--slate-100); text-align: left;">
+          <th style="padding: 8px 10px;">#</th>
+          <th style="padding: 8px 10px;">Locality Name</th>
+          <th style="padding: 8px 10px;">City</th>
+          <th style="padding: 8px 10px;">Provisional Ward</th>
+          <th style="padding: 8px 10px;">Locality Status</th>
+          <th style="padding: 8px 10px;">Coordinates (Lat, Lng)</th>
+          <th style="padding: 8px 10px;">Category</th>
+          <th style="padding: 8px 10px;">Est. Daily Waste</th>
+          <th style="padding: 8px 10px;">Data Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for loc in localities %}
+          <tr class="catalogue-row" style="border-bottom: 1px solid var(--slate-100);">
+            <td style="padding: 8px 10px; color: var(--slate-400);">{{ loop.index }}</td>
+            <td style="padding: 8px 10px; font-weight: 700; color: var(--slate-900);">{{ loc.name }}</td>
+            <td style="padding: 8px 10px;"><span class="badge badge-success" style="font-size: 10px;">{{ loc.city }}</span></td>
+            <td style="padding: 8px 10px;">
+              {% if loc.ward_no %}
+                <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 10px;">Prov. Ward {{ loc.ward_no }}</span>
+              {% else %}
+                <span class="badge" style="background: #fef3c7; color: #92400e; font-size: 10px;">Unassigned</span>
+              {% endif %}
+            </td>
+            <td style="padding: 8px 10px;">
+              {% if loc.boundary_warning %}
+                <span style="color: #d97706; font-weight: 600;">⚠️ Boundary Uncertain</span>
+              {% else %}
+                <span style="color: #475569;">{{ loc.verification_status }}</span>
+              {% endif %}
+            </td>
+            <td style="padding: 8px 10px; font-family: monospace; font-size: 11px;">{{ loc.lat }}, {{ loc.lng }}</td>
+            <td style="padding: 8px 10px;">
+              <span class="badge" style="font-size: 10px; background: {% if loc.category == 'Hotspot' %}#fee2e2; color: #991b1b;{% elif loc.category == 'Depot' %}#e0e7ff; color: #3730a3;{% else %}#dcfce7; color: #166534;{% endif %}">
+                {{ loc.category }}
+              </span>
+            </td>
+            <td style="padding: 8px 10px;">{{ loc.waste_volume_est_kg }} kg</td>
+            <td style="padding: 8px 10px; color: var(--slate-500); font-size: 11px;">{{ loc.data_source }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- STYLES FOR CHIPS AND LIST -->
+<style>
+  .filter-chip {
+    border: 1px solid var(--slate-200);
+    background: #ffffff;
+    color: var(--slate-600);
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .filter-chip.active {
+    background: #059669;
+    color: #ffffff;
+    border-color: #059669;
+  }
+  .locality-item:hover {
+    background: var(--slate-50);
+  }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Server-rendered vehicle routes and coordinates
+  const vehicleRoutes = {{ route_result.vehicle_routes|tojson|safe }};
+  const allLocalities = {{ localities|tojson|safe }};
+
+  document.addEventListener("DOMContentLoaded", () => {
+    updateSelectedCount();
+    initMultiVehicleRouteMap("routeMap", vehicleRoutes);
+  });
+
+  // 1. Leaflet Interactive Multi-Vehicle Route Map
+  function initMultiVehicleRouteMap(elementId, routes) {
+    const el = document.getElementById(elementId);
+    if (!el || typeof L === "undefined") return;
+
+    // Center on Hubballi City Center
+    const map = L.map(elementId).setView([15.3647, 75.1240], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; OpenStreetMap | HDMC Hubballi Citywide Waste AI'
+    }).addTo(map);
+
+    const allBounds = [];
+
+    // Render each vehicle route
+    routes.forEach((vRoute, vIdx) => {
+      const coords = (vRoute.route_coordinates || []).filter(c => c.lat !== null && c.lat !== undefined && c.lng !== null && c.lng !== undefined);
+      if (coords.length === 0) return;
+
+      const latLngs = coords.map(c => [c.lat, c.lng]);
+      latLngs.forEach(ll => allBounds.push(ll));
+
+      // Polyline for this vehicle
+      const polyline = L.polyline(latLngs, {
+        color: vRoute.color || "#059669",
+        weight: 5,
+        opacity: 0.85,
+        dashArray: "2, 8"
+      }).addTo(map);
+
+      // Markers for each stop in this vehicle's tour
+      coords.forEach((pt, sIdx) => {
+        const isDepot = pt.is_depot;
+        const isHotspot = pt.category === "Hotspot";
+        
+        let markerColor = vRoute.color || "#059669";
+        let radius = 7;
+        if (isDepot) {
+          markerColor = "#1e293b";
+          radius = 10;
+        } else if (isHotspot) {
+          markerColor = "#ef4444";
+          radius = 8;
+        }
+
+        const marker = L.circleMarker([pt.lat, pt.lng], {
+          radius: radius,
+          fillColor: markerColor,
+          color: "#ffffff",
+          weight: 2,
+          fillOpacity: 1.0
+        }).addTo(map);
+
+        const popupContent = `
+          <div style="font-size: 12px; line-height: 1.4;">
+            <b style="color: #0f172a; font-size: 13px;">${pt.name}</b><br/>
+            <span style="color: ${vRoute.color}; font-weight: 700;">${vRoute.vehicle_id}</span><br/>
+            <b>Step #:</b> ${pt.sequence_number}<br/>
+            <b>Type:</b> ${pt.category || 'Collection Point'}<br/>
+            <b>Priority:</b> ${pt.priority || 'Medium'}
+          </div>
+        `;
+        marker.bindPopup(popupContent);
+      });
+    });
+
+    if (allBounds.length > 0) {
+      map.fitBounds(L.latLngBounds(allBounds), { padding: [40, 40] });
+    }
+  }
+
+  // 2. Client-side Search and Filter for Locality Checkbox List
+  let activeCategoryFilter = "all";
+
+  function setLocalityFilter(cat, chipEl) {
+    activeCategoryFilter = cat;
+    document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    chipEl.classList.add("active");
+    filterLocalityList();
+  }
+
+  function filterLocalityList() {
+    const q = (document.getElementById("localitySearchInput").value || "").toLowerCase().trim();
+    const items = document.querySelectorAll(".locality-item");
+
+    items.forEach(item => {
+      const text = item.innerText.toLowerCase();
+      const cat = item.getAttribute("data-category");
+      const ward = item.getAttribute("data-ward");
+
+      const matchQuery = !q || text.includes(q) || ward.includes(q);
+      const matchCat = (activeCategoryFilter === "all") || (cat === activeCategoryFilter);
+
+      if (matchQuery && matchCat) {
+        item.style.display = "flex";
+      } else {
+        item.style.display = "none";
+      }
+    });
+  }
+
+  function updateSelectedCount() {
+    const checked = document.querySelectorAll(".stop-checkbox:checked").length;
+    const el = document.getElementById("selectedCount");
+    if (el) el.innerText = checked;
+  }
+
+  function selectHotspotsOnly() {
+    document.querySelectorAll(".locality-item").forEach(item => {
+      const cb = item.querySelector(".stop-checkbox");
+      if (item.getAttribute("data-category") === "Hotspot") {
+        cb.checked = true;
+      } else {
+        cb.checked = false;
+      }
+    });
+    updateSelectedCount();
+  }
+
+  function clearAllStops() {
+    document.querySelectorAll(".stop-checkbox").forEach(cb => {
+      cb.checked = false;
+    });
+    updateSelectedCount();
+  }
+
+  function resetDefaults() {
+    document.getElementById("localitySearchInput").value = "";
+    activeCategoryFilter = "all";
+    document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    document.querySelector(".filter-chip").classList.add("active");
+    filterLocalityList();
+    selectHotspotsOnly();
+  }
+
+  // 3. Catalogue Table Filter
+  function filterCatalogueTable() {
+    const q = (document.getElementById("catalogueFilterInput").value || "").toLowerCase().trim();
+    const rows = document.querySelectorAll(".catalogue-row");
+    rows.forEach(r => {
+      const text = r.innerText.toLowerCase();
+      r.style.display = (!q || text.includes(q)) ? "" : "none";
+    });
+  }
+
+  function toggleCatalogueTable() {
+    const cont = document.getElementById("catalogueTableContainer");
+    const btn = document.getElementById("catalogueToggleBtn");
+    if (cont.style.display === "none") {
+      cont.style.display = "block";
+      btn.innerText = "Click to Hide";
+    } else {
+      cont.style.display = "none";
+      btn.innerText = "Click to Show";
+    }
+  }
+</script>
+{% endblock %}

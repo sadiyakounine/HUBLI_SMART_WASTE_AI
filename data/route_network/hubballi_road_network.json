@@ -1,0 +1,4599 @@
+{
+  "metadata": {
+    "dataset_name": "Hubballi Urban Waste Collection Road Network",
+    "geographic_scope": "Hubballi Urban Agglomeration, Dharwad District, Karnataka, India",
+    "dharwad_scope_excluded": true,
+    "compilation_date": "2026-11-24",
+    "licence": "Open Database License (ODbL) 1.0 / OpenStreetMap Contributors",
+    "source": "OpenStreetMap Road Alignments & HDMC Municipal Transit Corridors",
+    "vehicle_suitability": "Medium/Heavy Refuse Compactor (GVW 3.5t - 16t)",
+    "compactor_average_speed_kmh": 25.0,
+    "total_nodes": 40,
+    "total_edges": 139,
+    "total_road_network_km": 122.75,
+    "snapped_catalogue_localities": 40,
+    "coverage_percent": 100.0
+  },
+  "nodes": {
+    "Chennamma Circle": {
+      "id": "HUB-NODE-01",
+      "lat": 15.3533,
+      "lng": 75.1384,
+      "junction": "Rani Chennamma Traffic Island (PB Road / Lamington Road)",
+      "snapped": [
+        "Chennamma Circle"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Court Circle": {
+      "id": "HUB-NODE-02",
+      "lat": 15.351,
+      "lng": 75.134,
+      "junction": "District Court Complex (Lamington Road)",
+      "snapped": [
+        "Court Circle"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "CBT Area": {
+      "id": "HUB-NODE-03",
+      "lat": 15.349,
+      "lng": 75.132,
+      "junction": "Central Bus Terminal Depot Departure Bay",
+      "snapped": [
+        "CBT Area",
+        "CBT / City Bus Terminal"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Old Hubballi": {
+      "id": "HUB-NODE-04",
+      "lat": 15.342,
+      "lng": 75.143,
+      "junction": "Old Hubli Police Station / PB Road South",
+      "snapped": [
+        "Old Hubballi",
+        "Old Hubli (Durgad Bail)"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Durgad Bail": {
+      "id": "HUB-NODE-05",
+      "lat": 15.343,
+      "lng": 75.144,
+      "junction": "Durgad Bail Commercial Market Square",
+      "snapped": [
+        "Durgad Bail"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Broadway": {
+      "id": "HUB-NODE-06",
+      "lat": 15.3445,
+      "lng": 75.1395,
+      "junction": "Broadway One-Way Commercial Corridor",
+      "snapped": [
+        "Broadway"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Station Road": {
+      "id": "HUB-NODE-07",
+      "lat": 15.3468,
+      "lng": 75.1425,
+      "junction": "SSS Hubballi Railway Station Junction",
+      "snapped": [
+        "Station Road"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Keshwapur": {
+      "id": "HUB-NODE-08",
+      "lat": 15.3621,
+      "lng": 75.1482,
+      "junction": "Keshwapur Traffic Island (Kusugal / Gadag Road)",
+      "snapped": [
+        "Keshwapur",
+        "Keshwapur Traffic Island"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Bengeri": {
+      "id": "HUB-NODE-09",
+      "lat": 15.3725,
+      "lng": 75.161,
+      "junction": "Bengeri Khadi Gramodyoga / Market Road",
+      "snapped": [
+        "Bengeri",
+        "Bengeri Extension"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Kusugal Road": {
+      "id": "HUB-NODE-10",
+      "lat": 15.368,
+      "lng": 75.168,
+      "junction": "Kusugal Road Eastern Peri-Urban Corridor",
+      "snapped": [
+        "Kusugal Road"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Vidya Nagar": {
+      "id": "HUB-NODE-11",
+      "lat": 15.3687,
+      "lng": 75.1226,
+      "junction": "KLE Tech University Cross (PB Road)",
+      "snapped": [
+        "Vidya Nagar",
+        "Vidyanagar KLE Cross"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Shirur Park": {
+      "id": "HUB-NODE-12",
+      "lat": 15.374,
+      "lng": 75.118,
+      "junction": "Shirur Park 1st Stage Commercial Cross",
+      "snapped": [
+        "Shirur Park"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Akshay Colony": {
+      "id": "HUB-NODE-13",
+      "lat": 15.378,
+      "lng": 75.112,
+      "junction": "Akshay Colony Main Road",
+      "snapped": [
+        "Akshay Colony"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Deshpande Nagar": {
+      "id": "HUB-NODE-14",
+      "lat": 15.357,
+      "lng": 75.132,
+      "junction": "Deshpande Nagar Gymkhana Club Road",
+      "snapped": [
+        "Deshpande Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Hosur": {
+      "id": "HUB-NODE-15",
+      "lat": 15.355,
+      "lng": 75.128,
+      "junction": "Hosur Circle (Gokul Road Connector)",
+      "snapped": [
+        "Hosur"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Unkal": {
+      "id": "HUB-NODE-16",
+      "lat": 15.3855,
+      "lng": 75.1165,
+      "junction": "Unkal Lake Promenade Cross (PB Road)",
+      "snapped": [
+        "Unkal",
+        "Unkal Lake Promenade"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Bairidevarkoppa": {
+      "id": "HUB-NODE-17",
+      "lat": 15.395,
+      "lng": 75.105,
+      "junction": "Bairidevarkoppa BRTS Corridor Node",
+      "snapped": [
+        "Bairidevarkoppa"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Navanagar": {
+      "id": "HUB-NODE-18",
+      "lat": 15.405,
+      "lng": 75.087,
+      "junction": "HDMC Navanagar Zonal Office Depot Yard",
+      "snapped": [
+        "Navanagar",
+        "Navanagar HDMC Zonal"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Amargol": {
+      "id": "HUB-NODE-19",
+      "lat": 15.418,
+      "lng": 75.08,
+      "junction": "Amargol APMC Market Yard Gate",
+      "snapped": [
+        "Amargol"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Rayapur": {
+      "id": "HUB-NODE-20",
+      "lat": 15.43,
+      "lng": 75.065,
+      "junction": "Rayapur Industrial / Border Corridor Node",
+      "snapped": [
+        "Rayapur"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Gokul Road": {
+      "id": "HUB-NODE-21",
+      "lat": 15.3582,
+      "lng": 75.0975,
+      "junction": "Gokul Road Industrial Estate Gate 1",
+      "snapped": [
+        "Gokul Road",
+        "Gokul Road Industrial Gate"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Airport Road": {
+      "id": "HUB-NODE-22",
+      "lat": 15.361,
+      "lng": 75.089,
+      "junction": "Hubballi Airport Road Junction",
+      "snapped": [
+        "Airport Road"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Tarihal": {
+      "id": "HUB-NODE-23",
+      "lat": 15.335,
+      "lng": 75.085,
+      "junction": "Tarihal Industrial Estate Workshop Yard",
+      "snapped": [
+        "Tarihal"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Gabbur": {
+      "id": "HUB-NODE-24",
+      "lat": 15.318,
+      "lng": 75.145,
+      "junction": "Gabbur Solid Waste Transfer Facility (PB Road)",
+      "snapped": [
+        "Gabbur"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Anand Nagar": {
+      "id": "HUB-NODE-25",
+      "lat": 15.334,
+      "lng": 75.138,
+      "junction": "Anand Nagar Main Road",
+      "snapped": [
+        "Anand Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Mantur Road": {
+      "id": "HUB-NODE-26",
+      "lat": 15.338,
+      "lng": 75.158,
+      "junction": "Mantur Road Old Hubli Connector",
+      "snapped": [
+        "Mantur Road"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Ashok Nagar": {
+      "id": "HUB-NODE-27",
+      "lat": 15.3625,
+      "lng": 75.1155,
+      "junction": "Ashok Nagar Club Road Link",
+      "snapped": [
+        "Ashok Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Bhavani Nagar": {
+      "id": "HUB-NODE-28",
+      "lat": 15.34,
+      "lng": 75.151,
+      "junction": "Bhavani Nagar Old Hubli East Cross",
+      "snapped": [
+        "Bhavani Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Lingaraj Nagar": {
+      "id": "HUB-NODE-29",
+      "lat": 15.371,
+      "lng": 75.127,
+      "junction": "Lingaraj Nagar BVBCET East Gate",
+      "snapped": [
+        "Lingaraj Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Gopankoppa": {
+      "id": "HUB-NODE-30",
+      "lat": 15.379,
+      "lng": 75.172,
+      "junction": "Gopankoppa Ring Road Link",
+      "snapped": [
+        "Gopankoppa"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Manjunath Nagar": {
+      "id": "HUB-NODE-31",
+      "lat": 15.369,
+      "lng": 75.093,
+      "junction": "Manjunath Nagar Gokul-Airport Link",
+      "snapped": [
+        "Manjunath Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Rajnagar": {
+      "id": "HUB-NODE-32",
+      "lat": 15.3785,
+      "lng": 75.1245,
+      "junction": "Rajnagar Residential Main Cross",
+      "snapped": [
+        "Rajnagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Karwar Road Industrial Belt": {
+      "id": "HUB-NODE-33",
+      "lat": 15.326,
+      "lng": 75.125,
+      "junction": "SH-63 Karwar Road Industrial Corridor",
+      "snapped": [
+        "Karwar Road Industrial Belt"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Vishweshwar Nagar": {
+      "id": "HUB-NODE-34",
+      "lat": 15.331,
+      "lng": 75.148,
+      "junction": "Vishweshwar Nagar Industrial Cross",
+      "snapped": [
+        "Vishweshwar Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Ayodhya Nagar": {
+      "id": "HUB-NODE-35",
+      "lat": 15.336,
+      "lng": 75.144,
+      "junction": "Ayodhya Nagar Old Hubli South Road",
+      "snapped": [
+        "Ayodhya Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Nekar Nagar": {
+      "id": "HUB-NODE-36",
+      "lat": 15.329,
+      "lng": 75.154,
+      "junction": "Nekar Nagar Weavers Colony Cross",
+      "snapped": [
+        "Nekar Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Shanti Nagar": {
+      "id": "HUB-NODE-37",
+      "lat": 15.367,
+      "lng": 75.153,
+      "junction": "Shanti Nagar Keshwapur East Link",
+      "snapped": [
+        "Shanti Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Kumareshwar Nagar": {
+      "id": "HUB-NODE-38",
+      "lat": 15.412,
+      "lng": 75.091,
+      "junction": "Kumareshwar Nagar Old PB Road",
+      "snapped": [
+        "Kumareshwar Nagar"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Channapet": {
+      "id": "HUB-NODE-39",
+      "lat": 15.347,
+      "lng": 75.155,
+      "junction": "Channapet Railway Quarters Road",
+      "snapped": [
+        "Channapet"
+      ],
+      "snapping_dist_m": 0.0
+    },
+    "Bankapur Chowk": {
+      "id": "HUB-NODE-40",
+      "lat": 15.324,
+      "lng": 75.139,
+      "junction": "Bankapur Chowk PB Road Interchange",
+      "snapped": [
+        "Bankapur Chowk"
+      ],
+      "snapping_dist_m": 0.0
+    }
+  },
+  "edges": [
+    {
+      "from": "Chennamma Circle",
+      "to": "Court Circle",
+      "road": "Lamington Road",
+      "highway": "primary",
+      "distance_km": 0.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3533,
+          75.1384
+        ],
+        [
+          15.35329,
+          75.13787
+        ],
+        [
+          15.35295,
+          75.137
+        ],
+        [
+          15.35214,
+          75.13567
+        ],
+        [
+          15.351,
+          75.134
+        ]
+      ]
+    },
+    {
+      "from": "Court Circle",
+      "to": "Chennamma Circle",
+      "road": "Lamington Road",
+      "highway": "primary",
+      "distance_km": 0.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.351,
+          75.134
+        ],
+        [
+          15.35214,
+          75.13567
+        ],
+        [
+          15.35295,
+          75.137
+        ],
+        [
+          15.35329,
+          75.13787
+        ],
+        [
+          15.3533,
+          75.1384
+        ]
+      ]
+    },
+    {
+      "from": "Chennamma Circle",
+      "to": "CBT Area",
+      "road": "Gokul Connector Link",
+      "highway": "primary",
+      "distance_km": 1.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3533,
+          75.1384
+        ],
+        [
+          15.35279,
+          75.13737
+        ],
+        [
+          15.35195,
+          75.136
+        ],
+        [
+          15.35064,
+          75.13417
+        ],
+        [
+          15.349,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "CBT Area",
+      "to": "Chennamma Circle",
+      "road": "Gokul Connector Link",
+      "highway": "primary",
+      "distance_km": 1.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.349,
+          75.132
+        ],
+        [
+          15.35064,
+          75.13417
+        ],
+        [
+          15.35195,
+          75.136
+        ],
+        [
+          15.35279,
+          75.13737
+        ],
+        [
+          15.3533,
+          75.1384
+        ]
+      ]
+    },
+    {
+      "from": "Chennamma Circle",
+      "to": "Keshwapur",
+      "road": "Gadag Road / Railway Overbridge",
+      "highway": "primary",
+      "distance_km": 1.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3533,
+          75.1384
+        ],
+        [
+          15.35607,
+          75.14142
+        ],
+        [
+          15.3585,
+          75.1441
+        ],
+        [
+          15.36047,
+          75.14632
+        ],
+        [
+          15.3621,
+          75.1482
+        ]
+      ]
+    },
+    {
+      "from": "Keshwapur",
+      "to": "Chennamma Circle",
+      "road": "Gadag Road / Railway Overbridge",
+      "highway": "primary",
+      "distance_km": 1.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3621,
+          75.1482
+        ],
+        [
+          15.36047,
+          75.14632
+        ],
+        [
+          15.3585,
+          75.1441
+        ],
+        [
+          15.35607,
+          75.14142
+        ],
+        [
+          15.3533,
+          75.1384
+        ]
+      ]
+    },
+    {
+      "from": "Chennamma Circle",
+      "to": "Vidya Nagar",
+      "road": "Pune-Bengaluru Road (Old PB Road)",
+      "highway": "trunk",
+      "distance_km": 2.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3533,
+          75.1384
+        ],
+        [
+          15.35772,
+          75.13502
+        ],
+        [
+          15.3618,
+          75.1313
+        ],
+        [
+          15.36542,
+          75.12712
+        ],
+        [
+          15.3687,
+          75.1226
+        ]
+      ]
+    },
+    {
+      "from": "Vidya Nagar",
+      "to": "Chennamma Circle",
+      "road": "Pune-Bengaluru Road (Old PB Road)",
+      "highway": "trunk",
+      "distance_km": 2.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3687,
+          75.1226
+        ],
+        [
+          15.36542,
+          75.12712
+        ],
+        [
+          15.3618,
+          75.1313
+        ],
+        [
+          15.35772,
+          75.13502
+        ],
+        [
+          15.3533,
+          75.1384
+        ]
+      ]
+    },
+    {
+      "from": "Chennamma Circle",
+      "to": "Station Road",
+      "road": "Station Road North",
+      "highway": "secondary",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3533,
+          75.1384
+        ],
+        [
+          15.35224,
+          75.13999
+        ],
+        [
+          15.35085,
+          75.14125
+        ],
+        [
+          15.34899,
+          75.14204
+        ],
+        [
+          15.3468,
+          75.1425
+        ]
+      ]
+    },
+    {
+      "from": "Station Road",
+      "to": "Chennamma Circle",
+      "road": "Station Road North",
+      "highway": "secondary",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3468,
+          75.1425
+        ],
+        [
+          15.34899,
+          75.14204
+        ],
+        [
+          15.35085,
+          75.14125
+        ],
+        [
+          15.35224,
+          75.13999
+        ],
+        [
+          15.3533,
+          75.1384
+        ]
+      ]
+    },
+    {
+      "from": "Court Circle",
+      "to": "CBT Area",
+      "road": "Court-CBT Link Road",
+      "highway": "primary",
+      "distance_km": 0.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.351,
+          75.134
+        ],
+        [
+          15.35107,
+          75.13407
+        ],
+        [
+          15.3508,
+          75.1338
+        ],
+        [
+          15.35007,
+          75.13307
+        ],
+        [
+          15.349,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "CBT Area",
+      "to": "Court Circle",
+      "road": "Court-CBT Link Road",
+      "highway": "primary",
+      "distance_km": 0.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.349,
+          75.132
+        ],
+        [
+          15.35007,
+          75.13307
+        ],
+        [
+          15.3508,
+          75.1338
+        ],
+        [
+          15.35107,
+          75.13407
+        ],
+        [
+          15.351,
+          75.134
+        ]
+      ]
+    },
+    {
+      "from": "Court Circle",
+      "to": "Deshpande Nagar",
+      "road": "Club Road",
+      "highway": "secondary",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.351,
+          75.134
+        ],
+        [
+          15.35307,
+          75.13407
+        ],
+        [
+          15.3548,
+          75.1338
+        ],
+        [
+          15.35607,
+          75.13307
+        ],
+        [
+          15.357,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "Deshpande Nagar",
+      "to": "Court Circle",
+      "road": "Club Road",
+      "highway": "secondary",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.357,
+          75.132
+        ],
+        [
+          15.35607,
+          75.13307
+        ],
+        [
+          15.3548,
+          75.1338
+        ],
+        [
+          15.35307,
+          75.13407
+        ],
+        [
+          15.351,
+          75.134
+        ]
+      ]
+    },
+    {
+      "from": "Court Circle",
+      "to": "Hosur",
+      "road": "Hosur Link Road",
+      "highway": "secondary",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.351,
+          75.134
+        ],
+        [
+          15.35257,
+          75.13307
+        ],
+        [
+          15.3538,
+          75.1318
+        ],
+        [
+          15.35457,
+          75.13007
+        ],
+        [
+          15.355,
+          75.128
+        ]
+      ]
+    },
+    {
+      "from": "Hosur",
+      "to": "Court Circle",
+      "road": "Hosur Link Road",
+      "highway": "secondary",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.355,
+          75.128
+        ],
+        [
+          15.35457,
+          75.13007
+        ],
+        [
+          15.3538,
+          75.1318
+        ],
+        [
+          15.35257,
+          75.13307
+        ],
+        [
+          15.351,
+          75.134
+        ]
+      ]
+    },
+    {
+      "from": "CBT Area",
+      "to": "Old Hubballi",
+      "road": "Old PB Road South Corridor",
+      "highway": "primary",
+      "distance_km": 1.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.349,
+          75.132
+        ],
+        [
+          15.34782,
+          75.13532
+        ],
+        [
+          15.3463,
+          75.1383
+        ],
+        [
+          15.34432,
+          75.14082
+        ],
+        [
+          15.342,
+          75.143
+        ]
+      ]
+    },
+    {
+      "from": "Old Hubballi",
+      "to": "CBT Area",
+      "road": "Old PB Road South Corridor",
+      "highway": "primary",
+      "distance_km": 1.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.342,
+          75.143
+        ],
+        [
+          15.34432,
+          75.14082
+        ],
+        [
+          15.3463,
+          75.1383
+        ],
+        [
+          15.34782,
+          75.13532
+        ],
+        [
+          15.349,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "CBT Area",
+      "to": "Broadway",
+      "road": "Lamington-Broadway Link",
+      "highway": "secondary",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.349,
+          75.132
+        ],
+        [
+          15.34844,
+          75.13444
+        ],
+        [
+          15.34755,
+          75.13655
+        ],
+        [
+          15.34619,
+          75.13819
+        ],
+        [
+          15.3445,
+          75.1395
+        ]
+      ]
+    },
+    {
+      "from": "Broadway",
+      "to": "CBT Area",
+      "road": "Lamington-Broadway Link",
+      "highway": "secondary",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3445,
+          75.1395
+        ],
+        [
+          15.34619,
+          75.13819
+        ],
+        [
+          15.34755,
+          75.13655
+        ],
+        [
+          15.34844,
+          75.13444
+        ],
+        [
+          15.349,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "Broadway",
+      "to": "Durgad Bail",
+      "road": "Broadway Market One-Way Street",
+      "highway": "residential",
+      "distance_km": 0.5,
+      "oneway": true,
+      "geometry": [
+        [
+          15.3445,
+          75.1395
+        ],
+        [
+          15.34469,
+          75.14119
+        ],
+        [
+          15.34455,
+          75.14255
+        ],
+        [
+          15.34394,
+          75.14344
+        ],
+        [
+          15.343,
+          75.144
+        ]
+      ]
+    },
+    {
+      "from": "Durgad Bail",
+      "to": "Old Hubballi",
+      "road": "Durgad Bail Main Road",
+      "highway": "secondary",
+      "distance_km": 0.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.343,
+          75.144
+        ],
+        [
+          15.34332,
+          75.14432
+        ],
+        [
+          15.3433,
+          75.1443
+        ],
+        [
+          15.34282,
+          75.14382
+        ],
+        [
+          15.342,
+          75.143
+        ]
+      ]
+    },
+    {
+      "from": "Old Hubballi",
+      "to": "Durgad Bail",
+      "road": "Durgad Bail Main Road",
+      "highway": "secondary",
+      "distance_km": 0.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.342,
+          75.143
+        ],
+        [
+          15.34282,
+          75.14382
+        ],
+        [
+          15.3433,
+          75.1443
+        ],
+        [
+          15.34332,
+          75.14432
+        ],
+        [
+          15.343,
+          75.144
+        ]
+      ]
+    },
+    {
+      "from": "CBT Area",
+      "to": "Durgad Bail",
+      "road": "Koppikar Road",
+      "highway": "secondary",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.349,
+          75.132
+        ],
+        [
+          15.34807,
+          75.13557
+        ],
+        [
+          15.3468,
+          75.1388
+        ],
+        [
+          15.34507,
+          75.14157
+        ],
+        [
+          15.343,
+          75.144
+        ]
+      ]
+    },
+    {
+      "from": "Durgad Bail",
+      "to": "CBT Area",
+      "road": "Koppikar Road",
+      "highway": "secondary",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.343,
+          75.144
+        ],
+        [
+          15.34507,
+          75.14157
+        ],
+        [
+          15.3468,
+          75.1388
+        ],
+        [
+          15.34807,
+          75.13557
+        ],
+        [
+          15.349,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "Station Road",
+      "to": "Keshwapur",
+      "road": "Railway Colony Overbridge",
+      "highway": "secondary",
+      "distance_km": 1.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3468,
+          75.1425
+        ],
+        [
+          15.35119,
+          75.14449
+        ],
+        [
+          15.35525,
+          75.14615
+        ],
+        [
+          15.35884,
+          75.14734
+        ],
+        [
+          15.3621,
+          75.1482
+        ]
+      ]
+    },
+    {
+      "from": "Keshwapur",
+      "to": "Station Road",
+      "road": "Railway Colony Overbridge",
+      "highway": "secondary",
+      "distance_km": 1.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3621,
+          75.1482
+        ],
+        [
+          15.35884,
+          75.14734
+        ],
+        [
+          15.35525,
+          75.14615
+        ],
+        [
+          15.35119,
+          75.14449
+        ],
+        [
+          15.3468,
+          75.1425
+        ]
+      ]
+    },
+    {
+      "from": "Station Road",
+      "to": "CBT Area",
+      "road": "Station-CBT Road",
+      "highway": "secondary",
+      "distance_km": 1.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3468,
+          75.1425
+        ],
+        [
+          15.34792,
+          75.14044
+        ],
+        [
+          15.3487,
+          75.13805
+        ],
+        [
+          15.34902,
+          75.13519
+        ],
+        [
+          15.349,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "CBT Area",
+      "to": "Station Road",
+      "road": "Station-CBT Road",
+      "highway": "secondary",
+      "distance_km": 1.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.349,
+          75.132
+        ],
+        [
+          15.34902,
+          75.13519
+        ],
+        [
+          15.3487,
+          75.13805
+        ],
+        [
+          15.34792,
+          75.14044
+        ],
+        [
+          15.3468,
+          75.1425
+        ]
+      ]
+    },
+    {
+      "from": "Station Road",
+      "to": "Channapet",
+      "road": "Railway Quarters Road",
+      "highway": "residential",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3468,
+          75.1425
+        ],
+        [
+          15.34742,
+          75.14619
+        ],
+        [
+          15.3477,
+          75.14955
+        ],
+        [
+          15.34752,
+          75.15244
+        ],
+        [
+          15.347,
+          75.155
+        ]
+      ]
+    },
+    {
+      "from": "Channapet",
+      "to": "Station Road",
+      "road": "Railway Quarters Road",
+      "highway": "residential",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.347,
+          75.155
+        ],
+        [
+          15.34752,
+          75.15244
+        ],
+        [
+          15.3477,
+          75.14955
+        ],
+        [
+          15.34742,
+          75.14619
+        ],
+        [
+          15.3468,
+          75.1425
+        ]
+      ]
+    },
+    {
+      "from": "Vidya Nagar",
+      "to": "Shirur Park",
+      "road": "Shirur Park Main Road",
+      "highway": "tertiary",
+      "distance_km": 1.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3687,
+          75.1226
+        ],
+        [
+          15.37059,
+          75.12202
+        ],
+        [
+          15.37215,
+          75.1211
+        ],
+        [
+          15.37324,
+          75.11972
+        ],
+        [
+          15.374,
+          75.118
+        ]
+      ]
+    },
+    {
+      "from": "Shirur Park",
+      "to": "Vidya Nagar",
+      "road": "Shirur Park Main Road",
+      "highway": "tertiary",
+      "distance_km": 1.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.374,
+          75.118
+        ],
+        [
+          15.37324,
+          75.11972
+        ],
+        [
+          15.37215,
+          75.1211
+        ],
+        [
+          15.37059,
+          75.12202
+        ],
+        [
+          15.3687,
+          75.1226
+        ]
+      ]
+    },
+    {
+      "from": "Shirur Park",
+      "to": "Akshay Colony",
+      "road": "Chetana College Road",
+      "highway": "residential",
+      "distance_km": 1.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.374,
+          75.118
+        ],
+        [
+          15.37557,
+          75.11707
+        ],
+        [
+          15.3768,
+          75.1158
+        ],
+        [
+          15.37757,
+          75.11407
+        ],
+        [
+          15.378,
+          75.112
+        ]
+      ]
+    },
+    {
+      "from": "Akshay Colony",
+      "to": "Shirur Park",
+      "road": "Chetana College Road",
+      "highway": "residential",
+      "distance_km": 1.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.378,
+          75.112
+        ],
+        [
+          15.37757,
+          75.11407
+        ],
+        [
+          15.3768,
+          75.1158
+        ],
+        [
+          15.37557,
+          75.11707
+        ],
+        [
+          15.374,
+          75.118
+        ]
+      ]
+    },
+    {
+      "from": "Shirur Park",
+      "to": "Unkal",
+      "road": "Shirur Park-Unkal Link",
+      "highway": "tertiary",
+      "distance_km": 1.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.374,
+          75.118
+        ],
+        [
+          15.37744,
+          75.11819
+        ],
+        [
+          15.38055,
+          75.11805
+        ],
+        [
+          15.38319,
+          75.11744
+        ],
+        [
+          15.3855,
+          75.1165
+        ]
+      ]
+    },
+    {
+      "from": "Unkal",
+      "to": "Shirur Park",
+      "road": "Shirur Park-Unkal Link",
+      "highway": "tertiary",
+      "distance_km": 1.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3855,
+          75.1165
+        ],
+        [
+          15.38319,
+          75.11744
+        ],
+        [
+          15.38055,
+          75.11805
+        ],
+        [
+          15.37744,
+          75.11819
+        ],
+        [
+          15.374,
+          75.118
+        ]
+      ]
+    },
+    {
+      "from": "Akshay Colony",
+      "to": "Unkal",
+      "road": "Akshay-Unkal Cross",
+      "highway": "residential",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.378,
+          75.112
+        ],
+        [
+          15.38044,
+          75.11369
+        ],
+        [
+          15.38255,
+          75.11505
+        ],
+        [
+          15.38419,
+          75.11594
+        ],
+        [
+          15.3855,
+          75.1165
+        ]
+      ]
+    },
+    {
+      "from": "Unkal",
+      "to": "Akshay Colony",
+      "road": "Akshay-Unkal Cross",
+      "highway": "residential",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3855,
+          75.1165
+        ],
+        [
+          15.38419,
+          75.11594
+        ],
+        [
+          15.38255,
+          75.11505
+        ],
+        [
+          15.38044,
+          75.11369
+        ],
+        [
+          15.378,
+          75.112
+        ]
+      ]
+    },
+    {
+      "from": "Vidya Nagar",
+      "to": "Lingaraj Nagar",
+      "road": "BVBCET East Road",
+      "highway": "residential",
+      "distance_km": 0.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3687,
+          75.1226
+        ],
+        [
+          15.36984,
+          75.12427
+        ],
+        [
+          15.37065,
+          75.1256
+        ],
+        [
+          15.37099,
+          75.12647
+        ],
+        [
+          15.371,
+          75.127
+        ]
+      ]
+    },
+    {
+      "from": "Lingaraj Nagar",
+      "to": "Vidya Nagar",
+      "road": "BVBCET East Road",
+      "highway": "residential",
+      "distance_km": 0.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.371,
+          75.127
+        ],
+        [
+          15.37099,
+          75.12647
+        ],
+        [
+          15.37065,
+          75.1256
+        ],
+        [
+          15.36984,
+          75.12427
+        ],
+        [
+          15.3687,
+          75.1226
+        ]
+      ]
+    },
+    {
+      "from": "Lingaraj Nagar",
+      "to": "Shirur Park",
+      "road": "Lingaraj-Shirur Connector",
+      "highway": "residential",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.371,
+          75.127
+        ],
+        [
+          15.37232,
+          75.12532
+        ],
+        [
+          15.3733,
+          75.1233
+        ],
+        [
+          15.37382,
+          75.12082
+        ],
+        [
+          15.374,
+          75.118
+        ]
+      ]
+    },
+    {
+      "from": "Shirur Park",
+      "to": "Lingaraj Nagar",
+      "road": "Lingaraj-Shirur Connector",
+      "highway": "residential",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.374,
+          75.118
+        ],
+        [
+          15.37382,
+          75.12082
+        ],
+        [
+          15.3733,
+          75.1233
+        ],
+        [
+          15.37232,
+          75.12532
+        ],
+        [
+          15.371,
+          75.127
+        ]
+      ]
+    },
+    {
+      "from": "Akshay Colony",
+      "to": "Rajnagar",
+      "road": "Rajnagar Main Road",
+      "highway": "residential",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.378,
+          75.112
+        ],
+        [
+          15.37869,
+          75.11569
+        ],
+        [
+          15.37905,
+          75.11905
+        ],
+        [
+          15.37894,
+          75.12194
+        ],
+        [
+          15.3785,
+          75.1245
+        ]
+      ]
+    },
+    {
+      "from": "Rajnagar",
+      "to": "Akshay Colony",
+      "road": "Rajnagar Main Road",
+      "highway": "residential",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3785,
+          75.1245
+        ],
+        [
+          15.37894,
+          75.12194
+        ],
+        [
+          15.37905,
+          75.11905
+        ],
+        [
+          15.37869,
+          75.11569
+        ],
+        [
+          15.378,
+          75.112
+        ]
+      ]
+    },
+    {
+      "from": "Rajnagar",
+      "to": "Shirur Park",
+      "road": "Rajnagar-Shirur Link",
+      "highway": "residential",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3785,
+          75.1245
+        ],
+        [
+          15.37794,
+          75.12344
+        ],
+        [
+          15.37705,
+          75.12205
+        ],
+        [
+          15.37569,
+          75.12019
+        ],
+        [
+          15.374,
+          75.118
+        ]
+      ]
+    },
+    {
+      "from": "Shirur Park",
+      "to": "Rajnagar",
+      "road": "Rajnagar-Shirur Link",
+      "highway": "residential",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.374,
+          75.118
+        ],
+        [
+          15.37569,
+          75.12019
+        ],
+        [
+          15.37705,
+          75.12205
+        ],
+        [
+          15.37794,
+          75.12344
+        ],
+        [
+          15.3785,
+          75.1245
+        ]
+      ]
+    },
+    {
+      "from": "Deshpande Nagar",
+      "to": "Vidya Nagar",
+      "road": "Club Road North",
+      "highway": "secondary",
+      "distance_km": 1.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.357,
+          75.132
+        ],
+        [
+          15.36049,
+          75.13022
+        ],
+        [
+          15.36365,
+          75.1281
+        ],
+        [
+          15.36634,
+          75.12552
+        ],
+        [
+          15.3687,
+          75.1226
+        ]
+      ]
+    },
+    {
+      "from": "Vidya Nagar",
+      "to": "Deshpande Nagar",
+      "road": "Club Road North",
+      "highway": "secondary",
+      "distance_km": 1.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3687,
+          75.1226
+        ],
+        [
+          15.36634,
+          75.12552
+        ],
+        [
+          15.36365,
+          75.1281
+        ],
+        [
+          15.36049,
+          75.13022
+        ],
+        [
+          15.357,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "Deshpande Nagar",
+      "to": "Hosur",
+      "road": "Deshpande Nagar Cross",
+      "highway": "tertiary",
+      "distance_km": 0.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.357,
+          75.132
+        ],
+        [
+          15.35707,
+          75.13157
+        ],
+        [
+          15.3568,
+          75.1308
+        ],
+        [
+          15.35607,
+          75.12957
+        ],
+        [
+          15.355,
+          75.128
+        ]
+      ]
+    },
+    {
+      "from": "Hosur",
+      "to": "Deshpande Nagar",
+      "road": "Deshpande Nagar Cross",
+      "highway": "tertiary",
+      "distance_km": 0.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.355,
+          75.128
+        ],
+        [
+          15.35607,
+          75.12957
+        ],
+        [
+          15.3568,
+          75.1308
+        ],
+        [
+          15.35707,
+          75.13157
+        ],
+        [
+          15.357,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "Vidya Nagar",
+      "to": "Ashok Nagar",
+      "road": "Ashok Nagar Road",
+      "highway": "tertiary",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3687,
+          75.1226
+        ],
+        [
+          15.36772,
+          75.12139
+        ],
+        [
+          15.3664,
+          75.11985
+        ],
+        [
+          15.36462,
+          75.11784
+        ],
+        [
+          15.3625,
+          75.1155
+        ]
+      ]
+    },
+    {
+      "from": "Ashok Nagar",
+      "to": "Vidya Nagar",
+      "road": "Ashok Nagar Road",
+      "highway": "tertiary",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3625,
+          75.1155
+        ],
+        [
+          15.36462,
+          75.11784
+        ],
+        [
+          15.3664,
+          75.11985
+        ],
+        [
+          15.36772,
+          75.12139
+        ],
+        [
+          15.3687,
+          75.1226
+        ]
+      ]
+    },
+    {
+      "from": "Ashok Nagar",
+      "to": "Hosur",
+      "road": "Ashok Nagar-Hosur Link",
+      "highway": "tertiary",
+      "distance_km": 1.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3625,
+          75.1155
+        ],
+        [
+          15.36119,
+          75.11919
+        ],
+        [
+          15.35955,
+          75.12255
+        ],
+        [
+          15.35744,
+          75.12544
+        ],
+        [
+          15.355,
+          75.128
+        ]
+      ]
+    },
+    {
+      "from": "Hosur",
+      "to": "Ashok Nagar",
+      "road": "Ashok Nagar-Hosur Link",
+      "highway": "tertiary",
+      "distance_km": 1.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.355,
+          75.128
+        ],
+        [
+          15.35744,
+          75.12544
+        ],
+        [
+          15.35955,
+          75.12255
+        ],
+        [
+          15.36119,
+          75.11919
+        ],
+        [
+          15.3625,
+          75.1155
+        ]
+      ]
+    },
+    {
+      "from": "Vidya Nagar",
+      "to": "Unkal",
+      "road": "Old PB Road (BRTS Arterial)",
+      "highway": "trunk",
+      "distance_km": 2.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3687,
+          75.1226
+        ],
+        [
+          15.37347,
+          75.12164
+        ],
+        [
+          15.3779,
+          75.12035
+        ],
+        [
+          15.38187,
+          75.11859
+        ],
+        [
+          15.3855,
+          75.1165
+        ]
+      ]
+    },
+    {
+      "from": "Unkal",
+      "to": "Vidya Nagar",
+      "road": "Old PB Road (BRTS Arterial)",
+      "highway": "trunk",
+      "distance_km": 2.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3855,
+          75.1165
+        ],
+        [
+          15.38187,
+          75.11859
+        ],
+        [
+          15.3779,
+          75.12035
+        ],
+        [
+          15.37347,
+          75.12164
+        ],
+        [
+          15.3687,
+          75.1226
+        ]
+      ]
+    },
+    {
+      "from": "Unkal",
+      "to": "Bairidevarkoppa",
+      "road": "Old PB Road (BRTS Arterial)",
+      "highway": "trunk",
+      "distance_km": 1.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3855,
+          75.1165
+        ],
+        [
+          15.38844,
+          75.11419
+        ],
+        [
+          15.39105,
+          75.11155
+        ],
+        [
+          15.39319,
+          75.10844
+        ],
+        [
+          15.395,
+          75.105
+        ]
+      ]
+    },
+    {
+      "from": "Bairidevarkoppa",
+      "to": "Unkal",
+      "road": "Old PB Road (BRTS Arterial)",
+      "highway": "trunk",
+      "distance_km": 1.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.395,
+          75.105
+        ],
+        [
+          15.39319,
+          75.10844
+        ],
+        [
+          15.39105,
+          75.11155
+        ],
+        [
+          15.38844,
+          75.11419
+        ],
+        [
+          15.3855,
+          75.1165
+        ]
+      ]
+    },
+    {
+      "from": "Bairidevarkoppa",
+      "to": "Navanagar",
+      "road": "Old PB Road (BRTS Arterial)",
+      "highway": "trunk",
+      "distance_km": 2.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.395,
+          75.105
+        ],
+        [
+          15.39807,
+          75.10107
+        ],
+        [
+          15.4008,
+          75.0968
+        ],
+        [
+          15.40307,
+          75.09207
+        ],
+        [
+          15.405,
+          75.087
+        ]
+      ]
+    },
+    {
+      "from": "Navanagar",
+      "to": "Bairidevarkoppa",
+      "road": "Old PB Road (BRTS Arterial)",
+      "highway": "trunk",
+      "distance_km": 2.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.405,
+          75.087
+        ],
+        [
+          15.40307,
+          75.09207
+        ],
+        [
+          15.4008,
+          75.0968
+        ],
+        [
+          15.39807,
+          75.10107
+        ],
+        [
+          15.395,
+          75.105
+        ]
+      ]
+    },
+    {
+      "from": "Navanagar",
+      "to": "Kumareshwar Nagar",
+      "road": "Navanagar North Link",
+      "highway": "residential",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.405,
+          75.087
+        ],
+        [
+          15.40732,
+          75.08857
+        ],
+        [
+          15.4093,
+          75.0898
+        ],
+        [
+          15.41082,
+          75.09057
+        ],
+        [
+          15.412,
+          75.091
+        ]
+      ]
+    },
+    {
+      "from": "Kumareshwar Nagar",
+      "to": "Navanagar",
+      "road": "Navanagar North Link",
+      "highway": "residential",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.412,
+          75.091
+        ],
+        [
+          15.41082,
+          75.09057
+        ],
+        [
+          15.4093,
+          75.0898
+        ],
+        [
+          15.40732,
+          75.08857
+        ],
+        [
+          15.405,
+          75.087
+        ]
+      ]
+    },
+    {
+      "from": "Kumareshwar Nagar",
+      "to": "Amargol",
+      "road": "Amargol Road",
+      "highway": "secondary",
+      "distance_km": 1.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.412,
+          75.091
+        ],
+        [
+          15.41407,
+          75.08882
+        ],
+        [
+          15.4158,
+          75.0863
+        ],
+        [
+          15.41707,
+          75.08332
+        ],
+        [
+          15.418,
+          75.08
+        ]
+      ]
+    },
+    {
+      "from": "Amargol",
+      "to": "Kumareshwar Nagar",
+      "road": "Amargol Road",
+      "highway": "secondary",
+      "distance_km": 1.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.418,
+          75.08
+        ],
+        [
+          15.41707,
+          75.08332
+        ],
+        [
+          15.4158,
+          75.0863
+        ],
+        [
+          15.41407,
+          75.08882
+        ],
+        [
+          15.412,
+          75.091
+        ]
+      ]
+    },
+    {
+      "from": "Navanagar",
+      "to": "Amargol",
+      "road": "Old PB Road (BRTS Arterial)",
+      "highway": "trunk",
+      "distance_km": 2.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.405,
+          75.087
+        ],
+        [
+          15.40882,
+          75.08582
+        ],
+        [
+          15.4123,
+          75.0843
+        ],
+        [
+          15.41532,
+          75.08232
+        ],
+        [
+          15.418,
+          75.08
+        ]
+      ]
+    },
+    {
+      "from": "Amargol",
+      "to": "Navanagar",
+      "road": "Old PB Road (BRTS Arterial)",
+      "highway": "trunk",
+      "distance_km": 2.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.418,
+          75.08
+        ],
+        [
+          15.41532,
+          75.08232
+        ],
+        [
+          15.4123,
+          75.0843
+        ],
+        [
+          15.40882,
+          75.08582
+        ],
+        [
+          15.405,
+          75.087
+        ]
+      ]
+    },
+    {
+      "from": "Amargol",
+      "to": "Rayapur",
+      "road": "Old PB Road (Border Corridor)",
+      "highway": "trunk",
+      "distance_km": 2.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.418,
+          75.08
+        ],
+        [
+          15.42157,
+          75.07682
+        ],
+        [
+          15.4248,
+          75.0733
+        ],
+        [
+          15.42757,
+          75.06932
+        ],
+        [
+          15.43,
+          75.065
+        ]
+      ]
+    },
+    {
+      "from": "Rayapur",
+      "to": "Amargol",
+      "road": "Old PB Road (Border Corridor)",
+      "highway": "trunk",
+      "distance_km": 2.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.43,
+          75.065
+        ],
+        [
+          15.42757,
+          75.06932
+        ],
+        [
+          15.4248,
+          75.0733
+        ],
+        [
+          15.42157,
+          75.07682
+        ],
+        [
+          15.418,
+          75.08
+        ]
+      ]
+    },
+    {
+      "from": "Hosur",
+      "to": "Gokul Road",
+      "road": "Gokul Main Road",
+      "highway": "primary",
+      "distance_km": 3.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.355,
+          75.128
+        ],
+        [
+          15.35637,
+          75.12094
+        ],
+        [
+          15.3574,
+          75.11355
+        ],
+        [
+          15.35797,
+          75.10569
+        ],
+        [
+          15.3582,
+          75.0975
+        ]
+      ]
+    },
+    {
+      "from": "Gokul Road",
+      "to": "Hosur",
+      "road": "Gokul Main Road",
+      "highway": "primary",
+      "distance_km": 3.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3582,
+          75.0975
+        ],
+        [
+          15.35797,
+          75.10569
+        ],
+        [
+          15.3574,
+          75.11355
+        ],
+        [
+          15.35637,
+          75.12094
+        ],
+        [
+          15.355,
+          75.128
+        ]
+      ]
+    },
+    {
+      "from": "Court Circle",
+      "to": "Gokul Road",
+      "road": "Court-Gokul Road Arterial",
+      "highway": "primary",
+      "distance_km": 4.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.351,
+          75.134
+        ],
+        [
+          15.35337,
+          75.12544
+        ],
+        [
+          15.3554,
+          75.11655
+        ],
+        [
+          15.35697,
+          75.10719
+        ],
+        [
+          15.3582,
+          75.0975
+        ]
+      ]
+    },
+    {
+      "from": "Gokul Road",
+      "to": "Court Circle",
+      "road": "Court-Gokul Road Arterial",
+      "highway": "primary",
+      "distance_km": 4.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3582,
+          75.0975
+        ],
+        [
+          15.35697,
+          75.10719
+        ],
+        [
+          15.3554,
+          75.11655
+        ],
+        [
+          15.35337,
+          75.12544
+        ],
+        [
+          15.351,
+          75.134
+        ]
+      ]
+    },
+    {
+      "from": "Vidya Nagar",
+      "to": "Gokul Road",
+      "road": "KLE-Gokul Link Road",
+      "highway": "secondary",
+      "distance_km": 3.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3687,
+          75.1226
+        ],
+        [
+          15.36664,
+          75.11689
+        ],
+        [
+          15.36425,
+          75.11085
+        ],
+        [
+          15.36139,
+          75.10434
+        ],
+        [
+          15.3582,
+          75.0975
+        ]
+      ]
+    },
+    {
+      "from": "Gokul Road",
+      "to": "Vidya Nagar",
+      "road": "KLE-Gokul Link Road",
+      "highway": "secondary",
+      "distance_km": 3.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3582,
+          75.0975
+        ],
+        [
+          15.36139,
+          75.10434
+        ],
+        [
+          15.36425,
+          75.11085
+        ],
+        [
+          15.36664,
+          75.11689
+        ],
+        [
+          15.3687,
+          75.1226
+        ]
+      ]
+    },
+    {
+      "from": "Gokul Road",
+      "to": "Airport Road",
+      "road": "Airport Bypass Road",
+      "highway": "primary",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3582,
+          75.0975
+        ],
+        [
+          15.35947,
+          75.09594
+        ],
+        [
+          15.3604,
+          75.09405
+        ],
+        [
+          15.36087,
+          75.09169
+        ],
+        [
+          15.361,
+          75.089
+        ]
+      ]
+    },
+    {
+      "from": "Airport Road",
+      "to": "Gokul Road",
+      "road": "Airport Bypass Road",
+      "highway": "primary",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.361,
+          75.089
+        ],
+        [
+          15.36087,
+          75.09169
+        ],
+        [
+          15.3604,
+          75.09405
+        ],
+        [
+          15.35947,
+          75.09594
+        ],
+        [
+          15.3582,
+          75.0975
+        ]
+      ]
+    },
+    {
+      "from": "Gokul Road",
+      "to": "Manjunath Nagar",
+      "road": "Manjunath Nagar Cross",
+      "highway": "residential",
+      "distance_km": 1.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3582,
+          75.0975
+        ],
+        [
+          15.36147,
+          75.09694
+        ],
+        [
+          15.3644,
+          75.09605
+        ],
+        [
+          15.36687,
+          75.09469
+        ],
+        [
+          15.369,
+          75.093
+        ]
+      ]
+    },
+    {
+      "from": "Manjunath Nagar",
+      "to": "Gokul Road",
+      "road": "Manjunath Nagar Cross",
+      "highway": "residential",
+      "distance_km": 1.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.369,
+          75.093
+        ],
+        [
+          15.36687,
+          75.09469
+        ],
+        [
+          15.3644,
+          75.09605
+        ],
+        [
+          15.36147,
+          75.09694
+        ],
+        [
+          15.3582,
+          75.0975
+        ]
+      ]
+    },
+    {
+      "from": "Airport Road",
+      "to": "Manjunath Nagar",
+      "road": "Airport-Manjunath Link",
+      "highway": "tertiary",
+      "distance_km": 1.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.361,
+          75.089
+        ],
+        [
+          15.36357,
+          75.09057
+        ],
+        [
+          15.3658,
+          75.0918
+        ],
+        [
+          15.36757,
+          75.09257
+        ],
+        [
+          15.369,
+          75.093
+        ]
+      ]
+    },
+    {
+      "from": "Manjunath Nagar",
+      "to": "Airport Road",
+      "road": "Airport-Manjunath Link",
+      "highway": "tertiary",
+      "distance_km": 1.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.369,
+          75.093
+        ],
+        [
+          15.36757,
+          75.09257
+        ],
+        [
+          15.3658,
+          75.0918
+        ],
+        [
+          15.36357,
+          75.09057
+        ],
+        [
+          15.361,
+          75.089
+        ]
+      ]
+    },
+    {
+      "from": "Gokul Road",
+      "to": "Tarihal",
+      "road": "Gokul-Tarihal Industrial Road",
+      "highway": "primary",
+      "distance_km": 3.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3582,
+          75.0975
+        ],
+        [
+          15.35297,
+          75.09494
+        ],
+        [
+          15.3474,
+          75.09205
+        ],
+        [
+          15.34137,
+          75.08869
+        ],
+        [
+          15.335,
+          75.085
+        ]
+      ]
+    },
+    {
+      "from": "Tarihal",
+      "to": "Gokul Road",
+      "road": "Gokul-Tarihal Industrial Road",
+      "highway": "primary",
+      "distance_km": 3.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.335,
+          75.085
+        ],
+        [
+          15.34137,
+          75.08869
+        ],
+        [
+          15.3474,
+          75.09205
+        ],
+        [
+          15.35297,
+          75.09494
+        ],
+        [
+          15.3582,
+          75.0975
+        ]
+      ]
+    },
+    {
+      "from": "Airport Road",
+      "to": "Tarihal",
+      "road": "Airport-Tarihal Link",
+      "highway": "secondary",
+      "distance_km": 4.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.361,
+          75.089
+        ],
+        [
+          15.35507,
+          75.08857
+        ],
+        [
+          15.3488,
+          75.0878
+        ],
+        [
+          15.34207,
+          75.08657
+        ],
+        [
+          15.335,
+          75.085
+        ]
+      ]
+    },
+    {
+      "from": "Tarihal",
+      "to": "Airport Road",
+      "road": "Airport-Tarihal Link",
+      "highway": "secondary",
+      "distance_km": 4.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.335,
+          75.085
+        ],
+        [
+          15.34207,
+          75.08657
+        ],
+        [
+          15.3488,
+          75.0878
+        ],
+        [
+          15.35507,
+          75.08857
+        ],
+        [
+          15.361,
+          75.089
+        ]
+      ]
+    },
+    {
+      "from": "Navanagar",
+      "to": "Gokul Road",
+      "road": "Tarihal-Navanagar Bypass Link",
+      "highway": "secondary",
+      "distance_km": 5.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.405,
+          75.087
+        ],
+        [
+          15.39387,
+          75.09019
+        ],
+        [
+          15.3824,
+          75.09305
+        ],
+        [
+          15.37047,
+          75.09544
+        ],
+        [
+          15.3582,
+          75.0975
+        ]
+      ]
+    },
+    {
+      "from": "Gokul Road",
+      "to": "Navanagar",
+      "road": "Tarihal-Navanagar Bypass Link",
+      "highway": "secondary",
+      "distance_km": 5.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3582,
+          75.0975
+        ],
+        [
+          15.37047,
+          75.09544
+        ],
+        [
+          15.3824,
+          75.09305
+        ],
+        [
+          15.39387,
+          75.09019
+        ],
+        [
+          15.405,
+          75.087
+        ]
+      ]
+    },
+    {
+      "from": "Vidya Nagar",
+      "to": "Keshwapur",
+      "road": "KLE-Keshwapur Link (Via Railway Crossing)",
+      "highway": "secondary",
+      "distance_km": 3.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3687,
+          75.1226
+        ],
+        [
+          15.36762,
+          75.12957
+        ],
+        [
+          15.3662,
+          75.1362
+        ],
+        [
+          15.36432,
+          75.14237
+        ],
+        [
+          15.3621,
+          75.1482
+        ]
+      ]
+    },
+    {
+      "from": "Keshwapur",
+      "to": "Vidya Nagar",
+      "road": "KLE-Keshwapur Link (Via Railway Crossing)",
+      "highway": "secondary",
+      "distance_km": 3.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3621,
+          75.1482
+        ],
+        [
+          15.36432,
+          75.14237
+        ],
+        [
+          15.3662,
+          75.1362
+        ],
+        [
+          15.36762,
+          75.12957
+        ],
+        [
+          15.3687,
+          75.1226
+        ]
+      ]
+    },
+    {
+      "from": "Keshwapur",
+      "to": "Bengeri",
+      "road": "Bengeri Road",
+      "highway": "secondary",
+      "distance_km": 2.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3621,
+          75.1482
+        ],
+        [
+          15.36527,
+          75.15197
+        ],
+        [
+          15.3681,
+          75.1554
+        ],
+        [
+          15.37047,
+          75.15837
+        ],
+        [
+          15.3725,
+          75.161
+        ]
+      ]
+    },
+    {
+      "from": "Bengeri",
+      "to": "Keshwapur",
+      "road": "Bengeri Road",
+      "highway": "secondary",
+      "distance_km": 2.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3725,
+          75.161
+        ],
+        [
+          15.37047,
+          75.15837
+        ],
+        [
+          15.3681,
+          75.1554
+        ],
+        [
+          15.36527,
+          75.15197
+        ],
+        [
+          15.3621,
+          75.1482
+        ]
+      ]
+    },
+    {
+      "from": "Keshwapur",
+      "to": "Shanti Nagar",
+      "road": "Shanti Nagar Main Road",
+      "highway": "residential",
+      "distance_km": 0.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3621,
+          75.1482
+        ],
+        [
+          15.36389,
+          75.14997
+        ],
+        [
+          15.36535,
+          75.1514
+        ],
+        [
+          15.36634,
+          75.15237
+        ],
+        [
+          15.367,
+          75.153
+        ]
+      ]
+    },
+    {
+      "from": "Shanti Nagar",
+      "to": "Keshwapur",
+      "road": "Shanti Nagar Main Road",
+      "highway": "residential",
+      "distance_km": 0.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.367,
+          75.153
+        ],
+        [
+          15.36634,
+          75.15237
+        ],
+        [
+          15.36535,
+          75.1514
+        ],
+        [
+          15.36389,
+          75.14997
+        ],
+        [
+          15.3621,
+          75.1482
+        ]
+      ]
+    },
+    {
+      "from": "Shanti Nagar",
+      "to": "Bengeri",
+      "road": "Shanti Nagar-Bengeri Cross",
+      "highway": "residential",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.367,
+          75.153
+        ],
+        [
+          15.36894,
+          75.15557
+        ],
+        [
+          15.37055,
+          75.1578
+        ],
+        [
+          15.37169,
+          75.15957
+        ],
+        [
+          15.3725,
+          75.161
+        ]
+      ]
+    },
+    {
+      "from": "Bengeri",
+      "to": "Shanti Nagar",
+      "road": "Shanti Nagar-Bengeri Cross",
+      "highway": "residential",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3725,
+          75.161
+        ],
+        [
+          15.37169,
+          75.15957
+        ],
+        [
+          15.37055,
+          75.1578
+        ],
+        [
+          15.36894,
+          75.15557
+        ],
+        [
+          15.367,
+          75.153
+        ]
+      ]
+    },
+    {
+      "from": "Bengeri",
+      "to": "Kusugal Road",
+      "road": "Kusugal Road East",
+      "highway": "primary",
+      "distance_km": 1.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3725,
+          75.161
+        ],
+        [
+          15.37194,
+          75.16332
+        ],
+        [
+          15.37105,
+          75.1653
+        ],
+        [
+          15.36969,
+          75.16682
+        ],
+        [
+          15.368,
+          75.168
+        ]
+      ]
+    },
+    {
+      "from": "Kusugal Road",
+      "to": "Bengeri",
+      "road": "Kusugal Road East",
+      "highway": "primary",
+      "distance_km": 1.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.368,
+          75.168
+        ],
+        [
+          15.36969,
+          75.16682
+        ],
+        [
+          15.37105,
+          75.1653
+        ],
+        [
+          15.37194,
+          75.16332
+        ],
+        [
+          15.3725,
+          75.161
+        ]
+      ]
+    },
+    {
+      "from": "Keshwapur",
+      "to": "Kusugal Road",
+      "road": "Gadag-Kusugal Road",
+      "highway": "primary",
+      "distance_km": 2.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3621,
+          75.1482
+        ],
+        [
+          15.36414,
+          75.15372
+        ],
+        [
+          15.36585,
+          75.1589
+        ],
+        [
+          15.36709,
+          75.16362
+        ],
+        [
+          15.368,
+          75.168
+        ]
+      ]
+    },
+    {
+      "from": "Kusugal Road",
+      "to": "Keshwapur",
+      "road": "Gadag-Kusugal Road",
+      "highway": "primary",
+      "distance_km": 2.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.368,
+          75.168
+        ],
+        [
+          15.36709,
+          75.16362
+        ],
+        [
+          15.36585,
+          75.1589
+        ],
+        [
+          15.36414,
+          75.15372
+        ],
+        [
+          15.3621,
+          75.1482
+        ]
+      ]
+    },
+    {
+      "from": "Kusugal Road",
+      "to": "Gopankoppa",
+      "road": "Gopankoppa Road",
+      "highway": "secondary",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.368,
+          75.168
+        ],
+        [
+          15.37132,
+          75.16957
+        ],
+        [
+          15.3743,
+          75.1708
+        ],
+        [
+          15.37682,
+          75.17157
+        ],
+        [
+          15.379,
+          75.172
+        ]
+      ]
+    },
+    {
+      "from": "Gopankoppa",
+      "to": "Kusugal Road",
+      "road": "Gopankoppa Road",
+      "highway": "secondary",
+      "distance_km": 1.4,
+      "oneway": false,
+      "geometry": [
+        [
+          15.379,
+          75.172
+        ],
+        [
+          15.37682,
+          75.17157
+        ],
+        [
+          15.3743,
+          75.1708
+        ],
+        [
+          15.37132,
+          75.16957
+        ],
+        [
+          15.368,
+          75.168
+        ]
+      ]
+    },
+    {
+      "from": "Bengeri",
+      "to": "Gopankoppa",
+      "road": "Bengeri-Gopankoppa Cross",
+      "highway": "secondary",
+      "distance_km": 1.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.3725,
+          75.161
+        ],
+        [
+          15.37469,
+          75.16432
+        ],
+        [
+          15.37655,
+          75.1673
+        ],
+        [
+          15.37794,
+          75.16982
+        ],
+        [
+          15.379,
+          75.172
+        ]
+      ]
+    },
+    {
+      "from": "Gopankoppa",
+      "to": "Bengeri",
+      "road": "Bengeri-Gopankoppa Cross",
+      "highway": "secondary",
+      "distance_km": 1.6,
+      "oneway": false,
+      "geometry": [
+        [
+          15.379,
+          75.172
+        ],
+        [
+          15.37794,
+          75.16982
+        ],
+        [
+          15.37655,
+          75.1673
+        ],
+        [
+          15.37469,
+          75.16432
+        ],
+        [
+          15.3725,
+          75.161
+        ]
+      ]
+    },
+    {
+      "from": "Old Hubballi",
+      "to": "Anand Nagar",
+      "road": "Anand Nagar Road",
+      "highway": "secondary",
+      "distance_km": 1.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.342,
+          75.143
+        ],
+        [
+          15.34057,
+          75.14232
+        ],
+        [
+          15.3388,
+          75.1413
+        ],
+        [
+          15.33657,
+          75.13982
+        ],
+        [
+          15.334,
+          75.138
+        ]
+      ]
+    },
+    {
+      "from": "Anand Nagar",
+      "to": "Old Hubballi",
+      "road": "Anand Nagar Road",
+      "highway": "secondary",
+      "distance_km": 1.3,
+      "oneway": false,
+      "geometry": [
+        [
+          15.334,
+          75.138
+        ],
+        [
+          15.33657,
+          75.13982
+        ],
+        [
+          15.3388,
+          75.1413
+        ],
+        [
+          15.34057,
+          75.14232
+        ],
+        [
+          15.342,
+          75.143
+        ]
+      ]
+    },
+    {
+      "from": "Old Hubballi",
+      "to": "Bhavani Nagar",
+      "road": "Bhavani Nagar Road",
+      "highway": "residential",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.342,
+          75.143
+        ],
+        [
+          15.34207,
+          75.14557
+        ],
+        [
+          15.3418,
+          75.1478
+        ],
+        [
+          15.34107,
+          75.14957
+        ],
+        [
+          15.34,
+          75.151
+        ]
+      ]
+    },
+    {
+      "from": "Bhavani Nagar",
+      "to": "Old Hubballi",
+      "road": "Bhavani Nagar Road",
+      "highway": "residential",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.34,
+          75.151
+        ],
+        [
+          15.34107,
+          75.14957
+        ],
+        [
+          15.3418,
+          75.1478
+        ],
+        [
+          15.34207,
+          75.14557
+        ],
+        [
+          15.342,
+          75.143
+        ]
+      ]
+    },
+    {
+      "from": "Bhavani Nagar",
+      "to": "Channapet",
+      "road": "Channapet Link Road",
+      "highway": "residential",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.34,
+          75.151
+        ],
+        [
+          15.34232,
+          75.15257
+        ],
+        [
+          15.3443,
+          75.1538
+        ],
+        [
+          15.34582,
+          75.15457
+        ],
+        [
+          15.347,
+          75.155
+        ]
+      ]
+    },
+    {
+      "from": "Channapet",
+      "to": "Bhavani Nagar",
+      "road": "Channapet Link Road",
+      "highway": "residential",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.347,
+          75.155
+        ],
+        [
+          15.34582,
+          75.15457
+        ],
+        [
+          15.3443,
+          75.1538
+        ],
+        [
+          15.34232,
+          75.15257
+        ],
+        [
+          15.34,
+          75.151
+        ]
+      ]
+    },
+    {
+      "from": "Old Hubballi",
+      "to": "Mantur Road",
+      "road": "Mantur Road",
+      "highway": "secondary",
+      "distance_km": 1.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.342,
+          75.143
+        ],
+        [
+          15.34157,
+          75.14732
+        ],
+        [
+          15.3408,
+          75.1513
+        ],
+        [
+          15.33957,
+          75.15482
+        ],
+        [
+          15.338,
+          75.158
+        ]
+      ]
+    },
+    {
+      "from": "Mantur Road",
+      "to": "Old Hubballi",
+      "road": "Mantur Road",
+      "highway": "secondary",
+      "distance_km": 1.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.338,
+          75.158
+        ],
+        [
+          15.33957,
+          75.15482
+        ],
+        [
+          15.3408,
+          75.1513
+        ],
+        [
+          15.34157,
+          75.14732
+        ],
+        [
+          15.342,
+          75.143
+        ]
+      ]
+    },
+    {
+      "from": "Old Hubballi",
+      "to": "Ayodhya Nagar",
+      "road": "Ayodhya Nagar Road",
+      "highway": "residential",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.342,
+          75.143
+        ],
+        [
+          15.34107,
+          75.14382
+        ],
+        [
+          15.3398,
+          75.1443
+        ],
+        [
+          15.33807,
+          75.14432
+        ],
+        [
+          15.336,
+          75.144
+        ]
+      ]
+    },
+    {
+      "from": "Ayodhya Nagar",
+      "to": "Old Hubballi",
+      "road": "Ayodhya Nagar Road",
+      "highway": "residential",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.336,
+          75.144
+        ],
+        [
+          15.33807,
+          75.14432
+        ],
+        [
+          15.3398,
+          75.1443
+        ],
+        [
+          15.34107,
+          75.14382
+        ],
+        [
+          15.342,
+          75.143
+        ]
+      ]
+    },
+    {
+      "from": "Ayodhya Nagar",
+      "to": "Anand Nagar",
+      "road": "Ayodhya-Anand Connector",
+      "highway": "residential",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.336,
+          75.144
+        ],
+        [
+          15.33607,
+          75.14307
+        ],
+        [
+          15.3358,
+          75.1418
+        ],
+        [
+          15.33507,
+          75.14007
+        ],
+        [
+          15.334,
+          75.138
+        ]
+      ]
+    },
+    {
+      "from": "Anand Nagar",
+      "to": "Ayodhya Nagar",
+      "road": "Ayodhya-Anand Connector",
+      "highway": "residential",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.334,
+          75.138
+        ],
+        [
+          15.33507,
+          75.14007
+        ],
+        [
+          15.3358,
+          75.1418
+        ],
+        [
+          15.33607,
+          75.14307
+        ],
+        [
+          15.336,
+          75.144
+        ]
+      ]
+    },
+    {
+      "from": "Ayodhya Nagar",
+      "to": "Vishweshwar Nagar",
+      "road": "Industrial Cross Road",
+      "highway": "tertiary",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.336,
+          75.144
+        ],
+        [
+          15.33532,
+          75.14557
+        ],
+        [
+          15.3343,
+          75.1468
+        ],
+        [
+          15.33282,
+          75.14757
+        ],
+        [
+          15.331,
+          75.148
+        ]
+      ]
+    },
+    {
+      "from": "Vishweshwar Nagar",
+      "to": "Ayodhya Nagar",
+      "road": "Industrial Cross Road",
+      "highway": "tertiary",
+      "distance_km": 0.7,
+      "oneway": false,
+      "geometry": [
+        [
+          15.331,
+          75.148
+        ],
+        [
+          15.33282,
+          75.14757
+        ],
+        [
+          15.3343,
+          75.1468
+        ],
+        [
+          15.33532,
+          75.14557
+        ],
+        [
+          15.336,
+          75.144
+        ]
+      ]
+    },
+    {
+      "from": "Vishweshwar Nagar",
+      "to": "Nekar Nagar",
+      "road": "Nekar Nagar Road",
+      "highway": "residential",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.331,
+          75.148
+        ],
+        [
+          15.33107,
+          75.15007
+        ],
+        [
+          15.3308,
+          75.1518
+        ],
+        [
+          15.33007,
+          75.15307
+        ],
+        [
+          15.329,
+          75.154
+        ]
+      ]
+    },
+    {
+      "from": "Nekar Nagar",
+      "to": "Vishweshwar Nagar",
+      "road": "Nekar Nagar Road",
+      "highway": "residential",
+      "distance_km": 1.0,
+      "oneway": false,
+      "geometry": [
+        [
+          15.329,
+          75.154
+        ],
+        [
+          15.33007,
+          75.15307
+        ],
+        [
+          15.3308,
+          75.1518
+        ],
+        [
+          15.33107,
+          75.15007
+        ],
+        [
+          15.331,
+          75.148
+        ]
+      ]
+    },
+    {
+      "from": "Mantur Road",
+      "to": "Nekar Nagar",
+      "road": "Mantur-Nekar Link",
+      "highway": "residential",
+      "distance_km": 1.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.338,
+          75.158
+        ],
+        [
+          15.33632,
+          75.15757
+        ],
+        [
+          15.3343,
+          75.1568
+        ],
+        [
+          15.33182,
+          75.15557
+        ],
+        [
+          15.329,
+          75.154
+        ]
+      ]
+    },
+    {
+      "from": "Nekar Nagar",
+      "to": "Mantur Road",
+      "road": "Mantur-Nekar Link",
+      "highway": "residential",
+      "distance_km": 1.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.329,
+          75.154
+        ],
+        [
+          15.33182,
+          75.15557
+        ],
+        [
+          15.3343,
+          75.1568
+        ],
+        [
+          15.33632,
+          75.15757
+        ],
+        [
+          15.338,
+          75.158
+        ]
+      ]
+    },
+    {
+      "from": "Anand Nagar",
+      "to": "Gabbur",
+      "road": "Anand Nagar-Gabbur Link",
+      "highway": "secondary",
+      "distance_km": 2.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.334,
+          75.138
+        ],
+        [
+          15.33057,
+          75.14032
+        ],
+        [
+          15.3268,
+          75.1423
+        ],
+        [
+          15.32257,
+          75.14382
+        ],
+        [
+          15.318,
+          75.145
+        ]
+      ]
+    },
+    {
+      "from": "Gabbur",
+      "to": "Anand Nagar",
+      "road": "Anand Nagar-Gabbur Link",
+      "highway": "secondary",
+      "distance_km": 2.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.318,
+          75.145
+        ],
+        [
+          15.32257,
+          75.14382
+        ],
+        [
+          15.3268,
+          75.1423
+        ],
+        [
+          15.33057,
+          75.14032
+        ],
+        [
+          15.334,
+          75.138
+        ]
+      ]
+    },
+    {
+      "from": "Old Hubballi",
+      "to": "Gabbur",
+      "road": "Pune-Bengaluru Highway (PB Road South)",
+      "highway": "trunk",
+      "distance_km": 3.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.342,
+          75.143
+        ],
+        [
+          15.33657,
+          75.14407
+        ],
+        [
+          15.3308,
+          75.1448
+        ],
+        [
+          15.32457,
+          75.14507
+        ],
+        [
+          15.318,
+          75.145
+        ]
+      ]
+    },
+    {
+      "from": "Gabbur",
+      "to": "Old Hubballi",
+      "road": "Pune-Bengaluru Highway (PB Road South)",
+      "highway": "trunk",
+      "distance_km": 3.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.318,
+          75.145
+        ],
+        [
+          15.32457,
+          75.14507
+        ],
+        [
+          15.3308,
+          75.1448
+        ],
+        [
+          15.33657,
+          75.14407
+        ],
+        [
+          15.342,
+          75.143
+        ]
+      ]
+    },
+    {
+      "from": "Gabbur",
+      "to": "Bankapur Chowk",
+      "road": "PB Road South Interchange",
+      "highway": "trunk",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.318,
+          75.145
+        ],
+        [
+          15.32007,
+          75.14407
+        ],
+        [
+          15.3218,
+          75.1428
+        ],
+        [
+          15.32307,
+          75.14107
+        ],
+        [
+          15.324,
+          75.139
+        ]
+      ]
+    },
+    {
+      "from": "Bankapur Chowk",
+      "to": "Gabbur",
+      "road": "PB Road South Interchange",
+      "highway": "trunk",
+      "distance_km": 0.9,
+      "oneway": false,
+      "geometry": [
+        [
+          15.324,
+          75.139
+        ],
+        [
+          15.32307,
+          75.14107
+        ],
+        [
+          15.3218,
+          75.1428
+        ],
+        [
+          15.32007,
+          75.14407
+        ],
+        [
+          15.318,
+          75.145
+        ]
+      ]
+    },
+    {
+      "from": "Anand Nagar",
+      "to": "Bankapur Chowk",
+      "road": "Anand-Bankapur Link",
+      "highway": "secondary",
+      "distance_km": 1.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.334,
+          75.138
+        ],
+        [
+          15.33207,
+          75.13882
+        ],
+        [
+          15.3298,
+          75.1393
+        ],
+        [
+          15.32707,
+          75.13932
+        ],
+        [
+          15.324,
+          75.139
+        ]
+      ]
+    },
+    {
+      "from": "Bankapur Chowk",
+      "to": "Anand Nagar",
+      "road": "Anand-Bankapur Link",
+      "highway": "secondary",
+      "distance_km": 1.2,
+      "oneway": false,
+      "geometry": [
+        [
+          15.324,
+          75.139
+        ],
+        [
+          15.32707,
+          75.13932
+        ],
+        [
+          15.3298,
+          75.1393
+        ],
+        [
+          15.33207,
+          75.13882
+        ],
+        [
+          15.334,
+          75.138
+        ]
+      ]
+    },
+    {
+      "from": "Bankapur Chowk",
+      "to": "Karwar Road Industrial Belt",
+      "road": "Karwar Road South Connector",
+      "highway": "secondary",
+      "distance_km": 1.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.324,
+          75.139
+        ],
+        [
+          15.32507,
+          75.13607
+        ],
+        [
+          15.3258,
+          75.1328
+        ],
+        [
+          15.32607,
+          75.12907
+        ],
+        [
+          15.326,
+          75.125
+        ]
+      ]
+    },
+    {
+      "from": "Karwar Road Industrial Belt",
+      "to": "Bankapur Chowk",
+      "road": "Karwar Road South Connector",
+      "highway": "secondary",
+      "distance_km": 1.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.326,
+          75.125
+        ],
+        [
+          15.32607,
+          75.12907
+        ],
+        [
+          15.3258,
+          75.1328
+        ],
+        [
+          15.32507,
+          75.13607
+        ],
+        [
+          15.324,
+          75.139
+        ]
+      ]
+    },
+    {
+      "from": "Karwar Road Industrial Belt",
+      "to": "CBT Area",
+      "road": "State Highway 63 (Karwar Road)",
+      "highway": "primary",
+      "distance_km": 3.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.326,
+          75.125
+        ],
+        [
+          15.33232,
+          75.12732
+        ],
+        [
+          15.3383,
+          75.1293
+        ],
+        [
+          15.34382,
+          75.13082
+        ],
+        [
+          15.349,
+          75.132
+        ]
+      ]
+    },
+    {
+      "from": "CBT Area",
+      "to": "Karwar Road Industrial Belt",
+      "road": "State Highway 63 (Karwar Road)",
+      "highway": "primary",
+      "distance_km": 3.1,
+      "oneway": false,
+      "geometry": [
+        [
+          15.349,
+          75.132
+        ],
+        [
+          15.34382,
+          75.13082
+        ],
+        [
+          15.3383,
+          75.1293
+        ],
+        [
+          15.33232,
+          75.12732
+        ],
+        [
+          15.326,
+          75.125
+        ]
+      ]
+    },
+    {
+      "from": "Karwar Road Industrial Belt",
+      "to": "Tarihal",
+      "road": "Industrial Bypass Connector",
+      "highway": "secondary",
+      "distance_km": 4.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.326,
+          75.125
+        ],
+        [
+          15.32882,
+          75.11557
+        ],
+        [
+          15.3313,
+          75.1058
+        ],
+        [
+          15.33332,
+          75.09557
+        ],
+        [
+          15.335,
+          75.085
+        ]
+      ]
+    },
+    {
+      "from": "Tarihal",
+      "to": "Karwar Road Industrial Belt",
+      "road": "Industrial Bypass Connector",
+      "highway": "secondary",
+      "distance_km": 4.5,
+      "oneway": false,
+      "geometry": [
+        [
+          15.335,
+          75.085
+        ],
+        [
+          15.33332,
+          75.09557
+        ],
+        [
+          15.3313,
+          75.1058
+        ],
+        [
+          15.32882,
+          75.11557
+        ],
+        [
+          15.326,
+          75.125
+        ]
+      ]
+    },
+    {
+      "from": "Tarihal",
+      "to": "Gabbur",
+      "road": "National Highway 48 Bypass",
+      "highway": "trunk",
+      "distance_km": 6.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.335,
+          75.085
+        ],
+        [
+          15.33132,
+          75.10057
+        ],
+        [
+          15.3273,
+          75.1158
+        ],
+        [
+          15.32282,
+          75.13057
+        ],
+        [
+          15.318,
+          75.145
+        ]
+      ]
+    },
+    {
+      "from": "Gabbur",
+      "to": "Tarihal",
+      "road": "National Highway 48 Bypass",
+      "highway": "trunk",
+      "distance_km": 6.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.318,
+          75.145
+        ],
+        [
+          15.32282,
+          75.13057
+        ],
+        [
+          15.3273,
+          75.1158
+        ],
+        [
+          15.33132,
+          75.10057
+        ],
+        [
+          15.335,
+          75.085
+        ]
+      ]
+    },
+    {
+      "from": "Mantur Road",
+      "to": "Gabbur",
+      "road": "Mantur-Gabbur Link",
+      "highway": "secondary",
+      "distance_km": 2.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.338,
+          75.158
+        ],
+        [
+          15.33357,
+          75.15532
+        ],
+        [
+          15.3288,
+          75.1523
+        ],
+        [
+          15.32357,
+          75.14882
+        ],
+        [
+          15.318,
+          75.145
+        ]
+      ]
+    },
+    {
+      "from": "Gabbur",
+      "to": "Mantur Road",
+      "road": "Mantur-Gabbur Link",
+      "highway": "secondary",
+      "distance_km": 2.8,
+      "oneway": false,
+      "geometry": [
+        [
+          15.318,
+          75.145
+        ],
+        [
+          15.32357,
+          75.14882
+        ],
+        [
+          15.3288,
+          75.1523
+        ],
+        [
+          15.33357,
+          75.15532
+        ],
+        [
+          15.338,
+          75.158
+        ]
+      ]
+    }
+  ]
+}

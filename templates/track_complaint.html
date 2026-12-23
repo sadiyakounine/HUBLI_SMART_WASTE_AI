@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Track Garbage Complaint | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Public Complaint Tracking System{% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width: 900px; margin: 0 auto 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Lookup Complaint Status</h3>
+      <p>Enter your unique Hubballi Municipal tracking code (e.g. <b>HBL-2026-A1B2C3</b> or <b>DRN-2026-A1B2C3</b>)</p>
+    </div>
+  </div>
+
+  <form method="get" action="{{ url_for('public_track') }}" style="display: flex; gap: 12px; align-items: center;">
+    <input type="text" name="code" class="form-control" style="flex: 1;"
+           pattern="(HBL|DRN|hbl|drn)-\d{4}-[A-Za-z0-9]{3,16}"
+           value="{{ search_code }}" placeholder="Enter Tracking Code (e.g. HBL-2026-A1B2C3)" required>
+    <button type="submit" class="btn btn-primary">🔍 Track Status</button>
+  </form>
+</section>
+
+{% if report %}
+<section class="panel" style="max-width: 900px; margin: 0 auto;">
+  <div class="panel-header">
+    <div>
+      <span class="badge badge-success">Tracking Code: {{ report.tracking_code }}</span>
+      <h3 style="margin-top: 6px;">Complaint {{ report.tracking_code }}: {{ report.location }}</h3>
+      <p>Reported by <b>{{ report.reporter_name }}</b> on {{ report.created_at }}</p>
+    </div>
+    <div>
+      <span class="badge badge-{{ report.priority|lower }}" style="font-size: 13px;">Priority: {{ report.priority }}</span>
+    </div>
+  </div>
+
+  {% if duplicate_original %}
+    <div style="margin: 14px 0; padding: 12px 16px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 12px;">
+      ⚠️ <b>MUNICIPAL REVIEW NOTICE:</b> This complaint was detected in close geographic proximity ({{ report.duplicate_similarity_score }}% text similarity) to active complaint 
+      {% if duplicate_original.tracking_code %}
+        <a href="{{ url_for('public_track', code=duplicate_original.tracking_code) }}" style="color: #b45309; font-weight: 700;">
+          #{{ duplicate_original.tracking_code }} ({{ duplicate_original.location }})
+        </a>.
+      {% else %}
+        <b>({{ duplicate_original.location }})</b>.
+      {% endif %}
+      Both reports are linked for coordinated municipal dispatch.
+    </div>
+  {% endif %}
+
+  <!-- 5-STAGE VISUAL PROGRESS STEPPER -->
+  <!-- Statuses: Reported (Submitted) -> Under Review (Verified) -> Cleaning Assigned -> In Progress -> Resolved -->
+  {% set current_status = report.status %}
+  <div class="stepper">
+    <!-- Step 1: Submitted -->
+    <div class="step-item {% if current_status in ['Reported', 'Under Review', 'Cleaning Assigned', 'In Progress', 'Resolved'] %}completed{% endif %}">
+      <div class="step-circle">1</div>
+      <div class="step-label">Submitted</div>
+    </div>
+
+    <!-- Step 2: Verified -->
+    <div class="step-item {% if current_status in ['Under Review', 'Cleaning Assigned', 'In Progress', 'Resolved'] %}completed{% elif current_status == 'Reported' %}active{% endif %}">
+      <div class="step-circle">2</div>
+      <div class="step-label">Verified (HDMC)</div>
+    </div>
+
+    <!-- Step 3: Assigned -->
+    <div class="step-item {% if current_status in ['Cleaning Assigned', 'In Progress', 'Resolved'] %}completed{% endif %}">
+      <div class="step-circle">3</div>
+      <div class="step-label">Staff Assigned</div>
+    </div>
+
+    <!-- Step 4: In Progress -->
+    <div class="step-item {% if current_status in ['In Progress', 'Resolved'] %}completed{% endif %}">
+      <div class="step-circle">4</div>
+      <div class="step-label">In Progress</div>
+    </div>
+
+    <!-- Step 5: Resolved -->
+    <div class="step-item {% if current_status == 'Resolved' %}completed{% endif %}">
+      <div class="step-circle">5</div>
+      <div class="step-label">Resolved</div>
+    </div>
+  </div>
+
+  <!-- COMPLAINT DETAILS & EVIDENCE -->
+  <div class="two-col-grid" style="margin-top: 24px;">
+    <div>
+      <h4 style="font-size: 14px; margin-bottom: 12px; color: var(--slate-800);">Complaint Specification</h4>
+      <p style="font-size: 13px; margin-bottom: 8px;"><b>Hubballi Area:</b> {{ report.area or 'Hubballi Central' }}</p>
+      <p style="font-size: 13px; margin-bottom: 8px;"><b>Waste Category:</b> <span class="badge badge-neutral">{{ report.waste_category }}</span></p>
+      <p style="font-size: 13px; margin-bottom: 8px;"><b>Description:</b> {{ report.description }}</p>
+      <p style="font-size: 13px; margin-bottom: 8px;"><b>Assigned Supervisor:</b> {{ assigned_staff_name or 'Pending Assignment' }}</p>
+      <p style="font-size: 13px; margin-bottom: 8px;"><b>Verified By:</b> {{ report.verified_by or 'Pending HDMC Officer Review' }}</p>
+    </div>
+
+    <!-- PHOTO EVIDENCE -->
+    <div>
+      <h4 style="font-size: 14px; margin-bottom: 12px; color: var(--slate-800);">Photographic Evidence</h4>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <!-- Before Photo -->
+        <div>
+          <small style="display: block; font-weight: 700; color: var(--slate-600); margin-bottom: 4px;">Reported Photo:</small>
+          {% if report.image_path %}
+            <img src="{{ url_for('static', filename=report.image_path) }}" 
+                 style="width: 140px; height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid var(--slate-200);">
+          {% else %}
+            <div style="width: 140px; height: 110px; background: var(--slate-100); border-radius: 8px; display: grid; place-items: center; color: var(--slate-400); font-size: 11px;">No Photo</div>
+          {% endif %}
+        </div>
+
+        <!-- After Photo -->
+        <div>
+          <small style="display: block; font-weight: 700; color: var(--slate-600); margin-bottom: 4px;">After-Cleanup Photo:</small>
+          {% if cleanup_task and cleanup_task.after_image %}
+            <img src="{{ url_for('static', filename=cleanup_task.after_image) }}" 
+                 style="width: 140px; height: 110px; object-fit: cover; border-radius: 8px; border: 2px solid #10b981;">
+          {% else %}
+            <div style="width: 140px; height: 110px; background: var(--slate-100); border-radius: 8px; display: grid; place-items: center; color: var(--slate-400); font-size: 11px;">Awaiting Cleanup</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CITIZEN FEEDBACK FORM (If Resolved & Owned) -->
+  {% if report.status == 'Resolved' and can_submit_feedback %}
+    <div style="margin-top: 30px; padding: 20px; background: #f0fdf4; border-radius: 10px; border: 1px solid #bbf7d0;">
+      <h4 style="color: #166534; font-size: 15px; margin-bottom: 6px;">Citizen Feedback on Cleanup Resolution</h4>
+      <p style="font-size: 12px; color: #15803d; margin-bottom: 14px;">How satisfied are you with HDMC's waste clearing response?</p>
+      
+      <form method="post" action="{{ url_for('submit_feedback', report_id=report.report_id) }}" style="display: flex; gap: 12px; align-items: center;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="rating" class="form-control" style="width: 160px;" required>
+          <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+          <option value="4">⭐⭐⭐⭐ Good</option>
+          <option value="3">⭐⭐⭐ Satisfactory</option>
+          <option value="2">⭐⭐ Poor</option>
+          <option value="1">⭐ Unsatisfactory</option>
+        </select>
+        <input type="text" name="comments" class="form-control" placeholder="Optional comments on cleanup quality..." style="flex: 1;">
+        <button type="submit" class="btn btn-primary">Submit Rating</button>
+      </form>
+    </div>
+  {% endif %}
+</section>
+{% elif search_code %}
+<section class="panel" style="max-width: 900px; margin: 0 auto; text-align: center; padding: 40px;">
+  <p style="color: #b91c1c; font-weight: 700; font-size: 15px;">
+    {{ lookup_error or 'No accessible complaint found matching this tracking reference.' }}
+  </p>
+  <p style="color: var(--slate-600); font-size: 12px;">
+    Please verify that you are using a valid tracking code from the session that submitted the complaint, or sign in as authorized municipal staff.
+  </p>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm" style="margin-top: 12px;">Back to Dashboard</a>
+</section>
+{% endif %}
+{% endblock %}

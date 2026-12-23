@@ -1,0 +1,55 @@
+# ==============================================================================
+# Render Deployment Blueprint — Hubli Smart Waste AI
+# Note: External cloud MySQL 8.x database and secret env vars must be configured
+# manually in the Render Dashboard (no secrets or DB credentials stored here).
+# ==============================================================================
+services:
+  - type: web
+    name: hubli-smart-waste-ai
+    runtime: python
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /login
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.10.11"
+      - key: APP_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: FLASK_STRICT_SECURITY
+        value: "true"
+      - key: HTTPS_ENABLED
+        value: "true"
+      - key: ENABLE_DEMO_QUICK_LOGIN
+        value: "false"
+      - key: ALLOW_ADMIN_DEMO_QUICK_LOGIN
+        value: "false"
+      - key: ENABLE_CCTV_PIPELINE
+        value: "false"
+      - key: GPS_STORAGE_BACKEND
+        value: memory
+      - key: TF_CPP_MIN_LOG_LEVEL
+        value: "2"
+      - key: TF_ENABLE_ONEDNN_OPTS
+        value: "0"
+      - key: SECRET_KEY
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL_CA
+        sync: false
+      - key: WEBAUTHN_RP_ID
+        sync: false
+      - key: WEBAUTHN_RP_NAME
+        value: Hubballi Smart Waste AI
+      - key: WEBAUTHN_ALLOWED_ORIGINS
+        sync: false

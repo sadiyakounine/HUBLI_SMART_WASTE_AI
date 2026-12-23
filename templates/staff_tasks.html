@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Cleaning Staff Tasks | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Cleaning Field Supervisor Workstation{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>FIELD SUPERVISOR DESK:</b> Manage cleaning assignments dispatched to your team. Record on-site progress, capture after-cleanup photographic proof, and mark tasks for administrative verification.
+</div>
+
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Assigned Waste Cleaning Work Orders</h3>
+      <p>Logged in as: <b>{{ session.get('user', {}).get('full_name', 'Cleaning Staff') }}</b> ({{ session.get('user', {}).get('locality', 'Hubballi') }})</p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <a href="{{ url_for('driver_schedules_view') }}" class="btn btn-outline btn-sm">🚛 Driver Route Schedule</a>
+      <span class="badge badge-success">{{ my_tasks|length }} Active Tasks</span>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Task ID</th>
+          <th>Location / Landmark</th>
+          <th>Waste Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Evidence / Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in my_tasks %}
+          <tr>
+            <td><b>#TASK-{{ t.task_id }}</b><br><small style="color: var(--slate-400);">Ref: {{ t.tracking_code or ('#HBL-' ~ t.report_id) }}</small></td>
+            <td>
+              <b>{{ t.location }}</b><br>
+              <small style="color: var(--slate-500);">{{ t.description }}</small>
+            </td>
+            <td><span class="badge badge-neutral">{{ t.waste_category }}</span></td>
+            <td><span class="badge badge-{{ t.priority|lower }}">{{ t.priority }}</span></td>
+            <td>
+              <span class="badge {% if t.task_status == 'Completed' %}badge-success{% elif t.task_status == 'In Progress' %}badge-low{% else %}badge-warning{% endif %}">
+                {{ t.task_status }}
+              </span>
+            </td>
+            <td>
+              {% if t.task_status == 'Assigned' %}
+                <form method="post" action="{{ url_for('staff_update_task', task_id=t.task_id) }}" style="display: inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="status" value="In Progress">
+                  <button type="submit" class="btn btn-primary btn-sm">▶ Start Cleanup</button>
+                </form>
+              {% elif t.task_status == 'In Progress' %}
+                <!-- Upload After-Cleanup Form -->
+                <form method="post" action="{{ url_for('staff_complete_task', task_id=t.task_id) }}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 6px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label style="font-size: 10px; font-weight: 700; color: var(--slate-600);">Upload After-Cleanup Photo:</label>
+                  <input type="file" name="after_image" accept="image/*" class="form-control" style="font-size: 11px; padding: 4px;" required>
+                  <input type="text" name="notes" placeholder="Cleanup notes..." class="form-control" style="font-size: 11px; padding: 4px;">
+                  <button type="submit" class="btn btn-primary btn-sm" style="background: #16a34a;">✓ Mark Cleanup Completed</button>
+                </form>
+              {% elif t.task_status == 'Completed' %}
+                <span class="badge badge-success">✓ Awaiting Admin Verification</span>
+              {% elif t.task_status == 'Verified' %}
+                <span class="badge badge-success">🏆 Verified & Closed</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--slate-400); padding: 24px;">No active cleanup tasks assigned to your account right now.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

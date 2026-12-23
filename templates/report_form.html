@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Register Garbage Complaint | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Citizen Cleanliness Reporting Portal{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>REAL-TIME AI ASSISTANCE:</b> As you describe the garbage issue below, the embedded Machine Learning model will automatically predict the appropriate waste category and priority level in real-time.
+</div>
+
+<section class="panel" style="max-width: 900px; margin: 0 auto;">
+  <div class="panel-header">
+    <div>
+      <h3>Submit a New Garbage Complaint</h3>
+      <p>Report waste accumulation, overflowing bins, or public littering in Hubballi</p>
+    </div>
+    <span class="badge badge-success">AI-Enabled Form</span>
+  </div>
+
+  <form method="post" action="{{ url_for('submit_report') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <!-- Reporter Name -->
+      <div class="form-group">
+        <label>Your Name / Citizen Identifier *</label>
+        <input type="text" name="reporter_name" class="form-control" required 
+               value="{{ form_data.get('reporter_name') if form_data else session.get('user', {}).get('full_name', '') }}"
+               placeholder="e.g. Dr. Sneha Joshi">
+      </div>
+
+      <!-- Hubballi Ward / Area Selection (Approved Catalogue Only) -->
+      <div class="form-group">
+        <label>Hubballi Area / Ward * (Approved Catalogue Localities Only)</label>
+        <select name="area" class="form-control" required id="areaSelect">
+          <option value="">-- Select Approved Hubballi Locality --</option>
+          {% if localities %}
+            {% for loc in localities %}
+              <option value="{{ loc.name }}" {% if (form_data and form_data.get('area') == loc.name) or (selected_area == loc.name) %}selected{% endif %}>
+                {{ loc.name }} (Provisional Ward {{ loc.ward_no or 'Unassigned' }}){% if loc.boundary_warning %} [Boundary Margin]{% endif %}
+              </option>
+            {% endfor %}
+          {% else %}
+            <!-- Core Hubballi Fallback Localities -->
+            <option value="Chennamma Circle">Chennamma Circle (Central Hubballi)</option>
+            <option value="Vidya Nagar">Vidya Nagar (KLE Tech & Shirur Park)</option>
+            <option value="Gokul Road">Gokul Road (Industrial Area & Airport Rd)</option>
+            <option value="Unkal">Unkal (Unkal Lake & Sainagar)</option>
+            <option value="Keshwapur">Keshwapur (Railway Colony & Kusugal Rd)</option>
+            <option value="Old Hubballi">Old Hubballi (Durgad Bail & Market)</option>
+            <option value="Bengeri">Bengeri (Khadi Gramodyoga & Extension)</option>
+            <option value="Navanagar">Navanagar (Hubli-Dharwad Bypass)</option>
+            <option value="Court Circle">Court Circle (Station Rd & Lamington Rd)</option>
+          {% endif %}
+        </select>
+        <small style="display: block; margin-top: 4px; color: var(--slate-500); font-size: 11px;">
+          Note: Ward numbers are provisional. Dharwad localities are strictly excluded from this municipal module.
+        </small>
+      </div>
+
+      <!-- Street Location -->
+      <div class="form-group full">
+        <label>Exact Location / Landmark Address *</label>
+        <input type="text" name="location" class="form-control" required
+               value="{{ form_data.get('location', '') if form_data else '' }}"
+               placeholder="e.g. Near KLE Tech Main Gate, Vidyanagar, Hubballi">
+      </div>
+
+      <!-- Description with Real-time AI trigger -->
+      <div class="form-group full">
+        <label>Description of Waste Problem * (Minimum 5 meaningful characters · AI auto-classifies)</label>
+        <textarea name="description" id="complaintDescription" class="form-control" required
+                  minlength="5" data-min-meaningful-chars="5"
+                  placeholder="Describe the waste issue (e.g. Rotten vegetables and stinking food waste overflowing onto footpath near vegetable market)">{{ form_data.get('description', '') if form_data else '' }}</textarea>
+        
+        <!-- Live AI suggestion badge -->
+        <div style="margin-top: 8px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <span id="aiSuggestedCategory" class="badge badge-success" style="display: none; padding: 6px 12px; font-size: 12px;"></span>
+          <span id="aiSuggestedPriority" class="badge badge-warning" style="display: none; padding: 6px 12px; font-size: 12px;"></span>
+        </div>
+      </div>
+
+      <!-- Category (Auto-filled by AI, user can override) -->
+      <div class="form-group">
+        <label>Waste Category</label>
+        <select name="waste_category" id="wasteCategorySelect" class="form-control">
+          <option value="Unclassified">Unclassified</option>
+          <option value="Wet">Wet Waste (Organic/Food/Vegetables)</option>
+          <option value="Dry">Dry Waste (Plastic/Paper/Cartons/Bottles)</option>
+          <option value="Sanitary">Sanitary Waste (Pads/Diapers/Tissue)</option>
+          <option value="Special-care">Special-care (Hazardous/Medical/Chemical/E-waste)</option>
+        </select>
+      </div>
+
+      <!-- Priority -->
+      <div class="form-group">
+        <label>Complaint Urgency / Priority</label>
+        <select name="priority" id="prioritySelect" class="form-control">
+          <option value="Low">Low (Minor dry litter)</option>
+          <option value="Medium" selected>Medium (Standard accumulation)</option>
+          <option value="High">High (Foul smell / public obstruction)</option>
+          <option value="Urgent">Urgent (Health hazard / medical or toxic waste)</option>
+        </select>
+      </div>
+
+      <!-- Photograph Upload with Deep Learning Computer Vision -->
+      <div class="form-group full">
+        <label>Upload Garbage Photograph (Optional · Max 16 MB · Analyzed by MobileNetV2 Deep Learning AI)</label>
+        <input type="file" name="garbage_image" id="garbageImageInput" class="form-control"
+               accept="image/png, image/jpeg, image/jpg, image/webp" data-max-bytes="16777216">
+        
+        <div id="imageAiFeedback" style="display: none; margin-top: 12px; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--slate-200);">
+          <div style="display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;">
+            <img id="previewImage" src="" alt="Garbage Preview" 
+                 style="display: none; max-width: 200px; max-height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid var(--slate-300); box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            <div style="flex: 1; min-width: 240px;">
+              <div id="imageAiStatus" style="font-size: 13px; font-weight: 600; color: var(--slate-700); margin-bottom: 6px;">
+                🔄 Analyzing image with MobileNetV2...
+              </div>
+              <div id="imageAiDetails" style="display: none;">
+                <div style="margin-bottom: 6px;">
+                  <span style="font-size: 12px; color: var(--slate-600);">MobileNetV2 Classification:</span>
+                  <span id="imageCategoryBadge" class="badge badge-success" style="font-size: 12px; margin-left: 6px;"></span>
+                  <span id="imageConfidenceText" style="font-size: 12px; font-weight: 700; color: var(--primary-dark); margin-left: 6px;"></span>
+                </div>
+                <div id="imageProbBars" style="font-size: 11px; color: var(--slate-600); margin-top: 6px;"></div>
+                <small style="display: block; margin-top: 8px; color: var(--slate-500); font-size: 11px;">
+                  💡 <i>Category auto-selected. You can adjust the Waste Category dropdown above if needed.</i>
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 12px;">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-primary" style="padding: 12px 24px; font-size: 14px;">
+        🚀 Submit Complaint & Generate Tracking Code
+      </button>
+    </div>
+  </form>
+</section>
+{% endblock %}

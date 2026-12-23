@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Driver Route &amp; Collection Schedule | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Driver Collection Schedule Dashboard{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>DRIVER ASSIGNMENT SCOPE:</b>
+  {% if show_all %}
+    Supervisor / Fleet Admin Mode — inspecting all authorized Hubballi vehicle schedules for <b>{{ driver_data.service_date }} ({{ driver_data.weekday }})</b>.
+  {% else %}
+    You are viewing <b>only collection routes assigned to your account</b> (<b>{{ session.get('user', {}).get('full_name', 'Driver') }}</b>) for <b>{{ driver_data.service_date }} ({{ driver_data.weekday }})</b>. Unauthorized modification of another driver's stops is blocked.
+  {% endif %}
+</div>
+
+<!-- DRIVER DAILY KPI SUMMARY -->
+<div class="stats-grid" style="margin-bottom: 24px;">
+  <div class="stat-card">
+    <span class="stat-label">Today's Assigned Stops</span>
+    <span class="stat-value" style="color: #0284c7;">{{ driver_data.counts.total }}</span>
+    <span class="stat-meta">{{ driver_data.service_date }} ({{ driver_data.weekday }})</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Completed Localities</span>
+    <span class="stat-value" style="color: #059669;">{{ driver_data.counts.completed }}</span>
+    <span class="stat-meta">Verified stop logs</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Pending Localities</span>
+    <span class="stat-value" style="color: #d97706;">{{ driver_data.counts.pending }}</span>
+    <span class="stat-meta">Awaiting collection update</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Missed Collections</span>
+    <span class="stat-value" style="color: #dc2626;">{{ driver_data.counts.missed }}</span>
+    <span class="stat-meta">Rescheduled: {{ driver_data.counts.rescheduled }}</span>
+  </div>
+</div>
+
+<!-- ASSIGNED VEHICLE CARDS -->
+{% if driver_data.vehicle_assignments %}
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Vehicle Assignment Details</h3>
+      <p>Active Hubballi depot &amp; vehicle assignment for this shift</p>
+    </div>
+    {% if can_view_all %}
+      <div style="display: flex; gap: 6px;">
+        <a href="{{ url_for('driver_schedules_view', view='mine') }}" class="btn btn-sm {% if not show_all %}btn-primary{% else %}btn-outline{% endif %}">My Routes Only</a>
+        <a href="{{ url_for('driver_schedules_view', view='all') }}" class="btn btn-sm {% if show_all %}btn-primary{% else %}btn-outline{% endif %}">All Drivers</a>
+      </div>
+    {% endif %}
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+    {% for va in driver_data.vehicle_assignments %}
+      <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 12px; min-width: 220px;">
+        <div style="font-weight: 700; color: var(--slate-900);">🚛 {{ va.vehicle_number }}</div>
+        <div style="font-size: 12px; color: var(--slate-600);">{{ va.vehicle_type }} &bull; {{ va.capacity_tons }} T</div>
+        <div style="font-size: 12px; color: var(--slate-500);">Approved Depot: <b>{{ va.depot }}</b></div>
+        {% if va.is_simulated %}<span class="badge badge-warning" style="margin-top: 6px;">Simulated Roster</span>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- TODAY'S ASSIGNED ROUTE TIMETABLE -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Today's Assigned Route &amp; Collection Timings</h3>
+      <p>Record Completed status or report Missed collection with mandatory operational reason</p>
+    </div>
+    <form method="get" action="{{ url_for('driver_schedules_view') }}" style="display: flex; gap: 6px; align-items: center;">
+      {% if show_all %}<input type="hidden" name="view" value="all">{% endif %}
+      <input type="date" name="date" value="{{ driver_data.service_date }}" class="form-control" style="font-size: 12px; padding: 5px; width: auto;">
+      <button type="submit" class="btn btn-sm btn-outline">Load Date</button>
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Schedule Code</th>
+          <th>Locality</th>
+          <th>Timing &amp; Shift</th>
+          <th>Vehicle &amp; Depot</th>
+          <th>Status</th>
+          <th>Update Collection Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in driver_data.assigned_routes %}
+          <tr>
+            <td>
+              <b>{{ item.schedule_code }}</b>
+              {% if item.is_rescheduled_followup %}
+                <br><span class="badge badge-info">Rescheduled Follow-Up</span>
+              {% endif %}
+            </td>
+            <td>
+              <b>{{ item.locality }}</b><br>
+              <small style="color: var(--slate-500);">{{ item.locality_verification_status }}</small>
+            </td>
+            <td>
+              <b>{{ item.expected_time_12h }}</b><br>
+              <small style="color: var(--slate-500);">{{ item.shift }} ({{ item.expected_time }}–{{ item.window_end_time }})</small>
+            </td>
+            <td>{{ item.vehicle_number }}<br><small style="color: var(--slate-500);">{{ item.depot_name }}</small></td>
+            <td>
+              <span class="badge {% if item.collection_status == 'Completed' %}badge-success{% elif item.collection_status == 'Missed' %}badge-urgent{% elif item.collection_status == 'Rescheduled' %}badge-info{% else %}badge-warning{% endif %}">
+                {{ item.collection_status }}
+              </span>
+              {% if item.missed_reason %}
+                <br><small style="color: #b91c1c;">Reason: {{ item.missed_reason }}</small>
+              {% endif %}
+            </td>
+            <td>
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <form method="post" action="{{ url_for('driver_update_schedule_status', schedule_id=item.schedule_id) }}" style="display: inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="service_date" value="{{ item.service_date }}">
+                  <input type="hidden" name="status" value="Completed">
+                  <button type="submit" class="btn btn-sm btn-success">✓ Mark Completed</button>
+                </form>
+                <form method="post" action="{{ url_for('driver_update_schedule_status', schedule_id=item.schedule_id) }}" style="display: flex; gap: 4px; align-items: center;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="service_date" value="{{ item.service_date }}">
+                  <input type="hidden" name="status" value="Missed">
+                  <input type="text" name="missed_reason" placeholder="Reason if missed (min 3 chars)" class="form-control" style="font-size: 11px; padding: 4px; width: 170px;" required minlength="3">
+                  <button type="submit" class="btn btn-sm btn-danger">! Missed</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--slate-400); padding: 24px;">
+              No collection routes assigned to your account for {{ driver_data.service_date }} ({{ driver_data.weekday }}).
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

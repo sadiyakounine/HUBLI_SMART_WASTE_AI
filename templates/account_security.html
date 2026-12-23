@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Account Biometric & Passkey Security | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Account Security & Passkey Management{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>PUBLIC-KEY BIOMETRIC SECURITY:</b> Device biometrics (Windows Hello fingerprint, face, or PIN) verify strictly inside your device's hardware security module. This portal stores only cryptographic public keys and never captures or stores biometric images or templates.
+</div>
+
+<section class="panel" style="max-width: 920px; margin: 0 auto 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Enroll Biometric Device / Passkey</h3>
+      <p>Account: <b>{{ session['user']['full_name'] }}</b> (<code>{{ session['user']['username'] }}</code> · Role: <span class="badge badge-neutral">{{ session['user']['role'] }}</span> · RP ID: <code>{{ webauthn_rp_id }}</code>)</p>
+    </div>
+    {% if session['user']['role'] == 'admin' %}
+      <span class="badge {% if admin_stepup_verified %}badge-success{% else %}badge-warning{% endif %}">
+        {% if admin_stepup_verified %}Admin Step-Up Active{% else %}Admin Step-Up Required{% endif %}
+      </span>
+    {% else %}
+      <span class="badge {% if recent_password_verified %}badge-success{% else %}badge-warning{% endif %}">
+        {% if recent_password_verified %}Recent Password Active{% else %}Password Re-Confirmation Required{% endif %}
+      </span>
+    {% endif %}
+  </div>
+
+  <div id="userWebAuthnCapBanner" style="display: none; margin-bottom: 14px;"></div>
+  <div id="userWebAuthnStatus" style="display: none; margin-bottom: 14px;"></div>
+
+  {% if (session['user']['role'] == 'admin' and not admin_stepup_verified) or (session['user']['role'] != 'admin' and not recent_password_verified) %}
+    <div style="padding: 16px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; margin-bottom: 18px;">
+      <h4 style="font-size: 14px; color: #92400e; margin-bottom: 6px;">Confirm Your Password Before Enrolling</h4>
+      <p style="font-size: 12px; color: #78350f; margin-bottom: 12px;">
+        {% if session['user']['role'] == 'admin' %}
+          Administrator accounts require explicit password step-up confirmation within 3 minutes prior to enrolling a biometric authenticator.
+        {% else %}
+          For your account security, re-enter your current password before adding a new biometric passkey.
+        {% endif %}
+      </p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input type="password" id="stepUpPasswordInput" class="form-control" style="max-width: 280px;" placeholder="Current account password">
+        <button type="button" class="btn btn-primary btn-sm"
+                onclick="HdmcWebAuthn.confirmStepUpPassword({ passwordInputId: 'stepUpPasswordInput', statusBoxId: 'userWebAuthnStatus' })">
+          Verify Password
+        </button>
+      </div>
+    </div>
+  {% else %}
+    <div style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 240px;">
+        <label style="font-size: 12px; font-weight: 700;">Device Label (e.g., My Laptop Fingerprint, Phone Passkey)</label>
+        <input type="text" id="newPasskeyLabel" class="form-control" maxlength="80" placeholder="Work Laptop Windows Hello">
+      </div>
+      <button type="button" class="btn btn-primary"
+              onclick="HdmcWebAuthn.registerPasskeyDevice({ labelInputId: 'newPasskeyLabel', statusBoxId: 'userWebAuthnStatus' })">
+        + Register Biometric Passkey
+      </button>
+    </div>
+  {% endif %}
+</section>
+
+<section class="panel" style="max-width: 920px; margin: 0 auto;">
+  <div class="panel-header">
+    <div>
+      <h3>Your Registered Biometric Devices ({{ credentials|length }})</h3>
+      <p>Supports multiple authenticators per account; password login always remains available as fallback recovery.</p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Device Label</th>
+          <th>Enrolled Role</th>
+          <th>Sign Count</th>
+          <th>Last Successful Sign-In</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in credentials %}
+          <tr>
+            <td>
+              <b>{{ c.device_label }}</b>
+              <small style="display: block; color: var(--slate-400);">ID: {{ c.credential_id[:16] }}... ({{ c.credential_device_type }})</small>
+            </td>
+            <td><span class="badge badge-neutral">{{ c.registered_role }}</span></td>
+            <td>{{ c.sign_count }}</td>
+            <td>{{ c.last_used_at or 'Never used yet' }}</td>
+            <td>
+              {% if c.is_active %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-urgent">Revoked</span>
+                {% if c.revoked_reason %}<small style="display: block; color: #991b1b;">{{ c.revoked_reason }}</small>{% endif %}
+              {% endif %}
+            </td>
+            <td style="display: flex; gap: 6px; flex-wrap: wrap;">
+              {% if c.is_active %}
+                <button type="button" class="btn btn-outline btn-sm" style="color: #b91c1c;"
+                        onclick="HdmcWebAuthn.revokePasskey('{{ c.credential_id }}', { adminEndpoint: false, statusBoxId: 'userWebAuthnStatus' })">
+                  Revoke Compromised
+                </button>
+              {% endif %}
+              <button type="button" class="btn btn-outline btn-sm"
+                      onclick="HdmcWebAuthn.removePasskey('{{ c.credential_id }}', { adminEndpoint: false, statusBoxId: 'userWebAuthnStatus' })">
+                Remove
+              </button>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--slate-400); padding: 20px;">
+              No passkeys registered for your account yet. Confirm your password above to add your first device.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='webauthn_client.js') }}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    HdmcWebAuthn.checkBrowserCapability("userWebAuthnCapBanner");
+  });
+</script>
+{% endblock %}

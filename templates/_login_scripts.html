@@ -1,0 +1,36 @@
+<script src="{{ url_for('static', filename='webauthn_client.js') }}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (typeof HdmcWebAuthn !== "undefined" && document.getElementById("webauthnCapBanner")) {
+      HdmcWebAuthn.checkBrowserCapability("webauthnCapBanner");
+    }
+  });
+
+  function refreshCaptcha() {
+    var btn = document.getElementById("refreshCaptchaBtn");
+    if (btn) btn.disabled = true;
+    fetch("{{ url_for('api_refresh_captcha') }}", {
+      headers: { "Accept": "application/json" }
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data && data.success) {
+        var container = document.getElementById("captchaSvgContainer");
+        var idInput = document.getElementById("captchaIdInput");
+        var textInput = document.getElementById("captchaInput");
+        if (container) container.innerHTML = data.captcha_svg;
+        if (idInput) idInput.value = data.captcha_id;
+        if (textInput) {
+          textInput.value = "";
+          textInput.focus();
+        }
+      }
+    })
+    .catch(function(err) {
+      console.error("Could not refresh CAPTCHA:", err);
+    })
+    .finally(function() {
+      if (btn) btn.disabled = false;
+    });
+  }
+</script>

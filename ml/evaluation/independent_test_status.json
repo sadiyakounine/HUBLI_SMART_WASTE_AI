@@ -1,0 +1,5 @@
+{
+  "status": "BLOCKED_NO_INDEPENDENT_TEST_SET",
+  "test_dir": "ml/dataset/test",
+  "message": "Independent held-out test set directory (ml/dataset/test/) does not exist. Metrics cannot be computed or fabricated from validation data."
+}

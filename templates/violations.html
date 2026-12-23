@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block heading %}Violation & Warning Records{% endblock %}{% block content %}
+<div class="notice warning">IMPORTANT · These are record-management fields only. The application does not declare guilt, issue fines or enforce penalties. Only authorized officials may take action under applicable procedures.</div>
+<section class="panel"><h3>Reported incidents</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Type</th><th>Subject</th><th>Location</th><th>Verification</th><th>Warning stage</th><th>Resolution</th></tr></thead><tbody>{% for r in rows %}<tr><td>#{{ r.violation_id }}</td><td>{{ r.subject_type }}</td><td>{{ r.subject_name }}</td><td>{{ r.location }}</td><td>{{ r.verification_status }}</td><td>{{ r.warning_stage }}</td><td>{{ r.resolution_status }}</td></tr>{% else %}<tr><td colspan="7">No records.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}User Governance | Hubli Smart Waste AI{% endblock %}
+{% block heading %}User &amp; Role Governance (Schema-Safe Administration){% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>CURRENT MYSQL SCHEMA LIMITATIONS DOCUMENTED:</b>
+  {{ schema_limitations.role_enum_blocker }}<br>
+  <b>Account Status Column:</b> {{ schema_limitations.status_blocker }}
+  <br>
+  <span style="display:inline-block; margin-top:6px; padding:2px 8px; border-radius:4px; background:#f1f5f9; color:#334155; font-size:12px; font-weight:600;">
+    DB-Supported Roles: {{ schema_limitations.supported_db_roles|join(', ') }} &bull;
+    Schema-Blocked Roles: {{ schema_limitations.blocked_db_roles|join(', ') }}
+  </span>
+</div>
+
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <!-- SCHEMA-SAFE ACCOUNT PROVISIONING FORM -->
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Provision Authorized Operational Account</h3>
+        <p>Schema permits creating <code>staff</code> now; department-admin roles await schema ENUM migration</p>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('admin_users_create') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label>Role *</label>
+        <select name="role" class="form-control" required>
+          {% for r in persistable_creatable_roles %}
+            <option value="{{ r }}">{{ r }} (Schema Supported)</option>
+          {% endfor %}
+          {% for br in blocked_creatable_roles %}
+            <option value="{{ br }}" disabled>{{ br }} — Blocked by MySQL ENUM</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label>Username *</label>
+        <input type="text" name="username" class="form-control" required maxlength="50" placeholder="e.g. staff_ward14">
+      </div>
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label>Full Name *</label>
+        <input type="text" name="full_name" class="form-control" required maxlength="100" placeholder="Municipal Officer Name">
+      </div>
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label>Hubballi Locality / Ward *</label>
+        <input type="text" name="locality" class="form-control" required maxlength="100" value="Vidyanagar Ward 12">
+      </div>
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label>Official Email (Optional)</label>
+        <input type="email" name="email" class="form-control" maxlength="100" placeholder="officer@hdmc.in">
+      </div>
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label>Contact Phone (Optional)</label>
+        <input type="text" name="phone" class="form-control" maxlength="20" placeholder="9845012345">
+      </div>
+      <div class="form-group" style="margin-bottom: 10px;">
+        <label>Initial Password * (min 8 chars)</label>
+        <input type="password" name="password" class="form-control" required minlength="8">
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label>Confirm Password *</label>
+        <input type="password" name="confirm_password" class="form-control" required minlength="8">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Staff Account</button>
+    </form>
+  </section>
+
+  <!-- SCHEMA BLOCKER & POLICY SUMMARY -->
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>RBAC &amp; Schema Boundary Status</h3>
+        <p>Security invariants enforced across UI and API endpoints</p>
+      </div>
+    </div>
+    <ul style="font-size: 13px; color: var(--slate-700); padding-left: 18px; line-height: 1.7;">
+      <li><b>Self-role edits blocked:</b> Super Admins cannot alter their own role.</li>
+      <li><b>Legacy admin preserved:</b> Existing <code>admin</code> accounts are never auto-promoted to <code>super_admin</code>.</li>
+      <li><b>Zero workarounds:</b> Blocked canonical roles (<code>{{ schema_limitations.blocked_db_roles|join(', ') }}</code>) return HTTP 409 rather than being stored under fake mappings.</li>
+      <li><b>Privacy protection:</b> Password hashes, emails, phones, and passkey secrets are never displayed.</li>
+    </ul>
+    <div style="margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <a href="{{ url_for('admin_staff_view') }}" class="btn btn-outline btn-sm">🪪 Open Staff Directory</a>
+      <a href="{{ url_for('super_admin_dashboard') }}" class="btn btn-outline btn-sm">🏛️ Back to Super Admin</a>
+    </div>
+  </section>
+</div>
+
+<!-- SANITIZED USER DIRECTORY -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Registered Municipal &amp; Public Accounts</h3>
+      <p>Sanitized view (ID, username, name, role, locality, schema status, created timestamp)</p>
+    </div>
+    {% if users is not none %}
+      <span class="badge badge-neutral">{{ users|length }} Accounts</span>
+    {% endif %}
+  </div>
+  {% if users is not none %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Full Name</th>
+            <th>Role</th>
+            <th>Locality</th>
+            <th>Schema Status</th>
+            <th>Role Governance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>#{{ u.user_id }}</td>
+              <td><code>{{ u.username }}</code></td>
+              <td><b>{{ u.full_name }}</b></td>
+              <td><span class="badge badge-neutral">{{ u.role }}</span></td>
+              <td>{{ u.locality }}</td>
+              <td><small style="color: var(--slate-500);">{{ u.account_status }}</small></td>
+              <td>
+                {% if session.get('user', {}).get('user_id') == u.user_id %}
+                  <span style="font-size: 11px; color: var(--slate-400);">Self-modification blocked</span>
+                {% elif u.role == 'staff' %}
+                  <span style="font-size: 11px; color: var(--slate-500);">Assigned as staff</span>
+                {% elif u.role == 'admin' %}
+                  <span style="font-size: 11px; color: var(--slate-500);">Legacy admin preserved</span>
+                {% else %}
+                  <form method="post" action="{{ url_for('admin_users_update_role', target_user_id=u.user_id) }}" style="display: inline-flex; gap: 6px;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="role" class="form-control" style="padding: 3px 6px; font-size: 11px;">
+                      <option value="staff">Promote to staff</option>
+                    </select>
+                    <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--slate-400); padding: 20px;">No user accounts found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+  {% endif %}
+</section>
+{% endblock %}

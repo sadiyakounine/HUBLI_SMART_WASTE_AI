@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}Field Operations Dashboard | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Field Operations — Cleanup Tasks, Drainage &amp; 24/7 Monitoring{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>FIELD OPERATIONS &amp; TELEMETRY STATUS:</b>
+  Monitoring persistence: <b>{{ monitoring_summary.persistence_mode }}</b>
+  {% if not monitoring_summary.is_production_safe %}(Prototype In-Memory State){% endif %}
+  &bull; CCTV Illegal-Dumping Pipeline: <b>{{ cctv_status.status }} ({{ cctv_status.hardware_connection_state }})</b>
+  &bull; Watchdog active: <b>{{ 'Yes' if monitoring_summary.watchdog_worker_running else 'No' }}</b>
+  {% if monitoring_summary.degraded_reasons %}
+    <div style="margin-top: 6px; font-size: 12px; color: #92400e;">
+      Degraded indicators: {{ monitoring_summary.degraded_reasons|join('; ') }}
+    </div>
+  {% endif %}
+</div>
+
+<!-- FIELD OPS KPI CARDS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Cleanup Tasks (Recent 20)</span>
+    <span class="stat-value">
+      {% if task_counts is not none %}{{ task_counts.total }}{% else %}<span style="font-size: 16px; color: #b91c1c;">Data unavailable</span>{% endif %}
+    </span>
+    <span class="stat-meta">
+      {% if task_counts is not none %}
+        Assigned: {{ task_counts.assigned }} &bull; In Progress: {{ task_counts.in_progress }} &bull; Completed: {{ task_counts.completed }}
+      {% else %}
+        Data unavailable
+      {% endif %}
+    </span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Monitored Hubballi Areas</span>
+    <span class="stat-value">{{ monitoring_summary.active_monitoring_areas }} / {{ monitoring_summary.total_monitored_areas }}</span>
+    <span class="stat-meta">Pending complaint zones: {{ monitoring_summary.areas_with_pending_complaints }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Active Field Alerts</span>
+    <span class="stat-value" style="color: #dc2626;">{{ monitoring_summary.active_alerts_count }}</span>
+    <span class="stat-meta">Missed collection alerts: {{ monitoring_summary.missed_collection_alerts }}</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">CCTV Hardware Architecture</span>
+    <span class="stat-value" style="font-size: 16px;">{{ cctv_status.hardware_connection_state }}</span>
+    <span class="stat-meta">Active RTSP streams: {{ cctv_status.active_rtsp_streams }} &bull; Held events: {{ cctv_status.held_for_review_count }}</span>
+  </div>
+</div>
+
+<!-- QUICK WORKFLOW TOOLS -->
+<div style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;">
+  <a href="{{ url_for('live_monitoring_view') }}" class="btn btn-outline btn-sm">📡 Open 24/7 Live Monitoring</a>
+  <a href="{{ url_for('drainage_view') }}" class="btn btn-outline btn-sm">🌊 Open Drainage &amp; Floods</a>
+  <a href="{{ url_for('staff_tasks') }}" class="btn btn-outline btn-sm">👷 Staff Task Workstation</a>
+</div>
+
+<!-- TASK DISTRIBUTION CHART & ACTIVE ALERTS -->
+<div class="two-col-grid" style="margin-bottom: 24px;">
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Cleanup Task Status Breakdown</h3>
+        <p>Latest municipal cleanup dispatches</p>
+      </div>
+    </div>
+    {% if task_counts is none %}
+      <p style="color: #b91c1c; font-size: 13px; font-weight: 600;">Data unavailable</p>
+    {% elif task_counts.total > 0 %}
+      <div style="height: 220px;">
+        <canvas id="fieldTaskChart"></canvas>
+      </div>
+    {% else %}
+      <p style="color: var(--slate-500); font-size: 13px;">No cleanup tasks recorded yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" style="margin-bottom: 0;">
+    <div class="panel-header">
+      <div>
+        <h3>Active Operational Alerts</h3>
+        <p>Top active alerts from 24/7 monitoring engine</p>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Locality</th>
+            <th>Severity</th>
+            <th>Alert Type</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in active_alerts %}
+            <tr>
+              <td><b>{{ a.locality }}</b><small style="display:block; color: var(--slate-400);">{{ a.message }}</small></td>
+              <td><span class="badge badge-{{ a.severity|lower }}">{{ a.severity }}</span></td>
+              <td><code>{{ a.alert_type }}</code></td>
+              <td><span class="badge badge-warning">{{ a.status }}</span></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--slate-400);">No active field alerts.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- CLEANUP TASKS TABLE -->
+<section class="panel" style="margin-bottom: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Recent Field Cleanup Tasks</h3>
+      <p>Assigned cleaning supervisors and dispatch priorities (ownership controls enforced per staff user)</p>
+    </div>
+  </div>
+  {% if tasks is not none %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Tracking ID</th>
+            <th>Location &amp; Area</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Assigned Supervisor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tasks %}
+            <tr>
+              <td><b>#{{ t.task_id }}</b></td>
+              <td><code>{{ t.tracking_code or ('#HBL-' ~ t.report_id) }}</code></td>
+              <td>{{ t.location }} <small style="display:block; color: var(--slate-400);">{{ t.area }}</small></td>
+              <td><span class="badge badge-neutral">{{ t.waste_category }}</span></td>
+              <td><span class="badge badge-{{ t.priority|lower }}">{{ t.priority }}</span></td>
+              <td><span class="badge badge-warning">{{ t.task_status }}</span></td>
+              <td>{{ t.assigned_staff_name or 'Unassigned' }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--slate-400); padding: 20px;">No cleanup tasks recorded yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+  {% endif %}
+</section>
+
+<!-- DRAINAGE & FLOOD REPORTS -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Recent Drainage &amp; Stormwater Reports</h3>
+      <p>Latest 15 drainage incidents tracked in Hubballi</p>
+    </div>
+  </div>
+  {% if drainage_reports is not none %}
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Location &amp; Area</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Data Label</th>
+            <th>Reported</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in drainage_reports %}
+            <tr>
+              <td><code>#DRN-{{ d.drainage_id }}</code></td>
+              <td>{{ d.location }} <small style="display:block; color: var(--slate-400);">{{ d.area }}</small></td>
+              <td><span class="badge badge-{{ d.severity|lower }}">{{ d.severity }}</span></td>
+              <td><span class="badge badge-neutral">{{ d.status }}</span></td>
+              <td><small style="color: var(--slate-500);">{{ d.data_label or 'Citizen / Field Submission' }}</small></td>
+              <td><small style="color: var(--slate-400);">{{ d.created_at }}</small></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--slate-400); padding: 20px;">No drainage reports found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding: 16px; color: #b91c1c; font-weight: 600;">Data unavailable</div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  if (!window.Chart) return;
+  {% if task_counts is not none %}
+  const ctx = document.getElementById('fieldTaskChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Assigned', 'In Progress', 'Completed / Verified'],
+        datasets: [{
+          label: 'Tasks',
+          data: [{{ task_counts.assigned }}, {{ task_counts.in_progress }}, {{ task_counts.completed }}],
+          backgroundColor: ['#f59e0b', '#3b82f6', '#10b981'],
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+  }
+  {% endif %}
+})();
+</script>
+{% endblock %}

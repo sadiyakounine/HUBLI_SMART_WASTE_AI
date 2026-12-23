@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block heading %}Garbage Reports{% endblock %}{% block content %}
+<div class="page-intro"><p>Record garbage accumulation and track its review status.</p><span class="tag neutral">Sample / user-entered data</span></div>
+<section class="panel form-panel"><h3>Add a garbage report</h3><form method="post" class="form-grid"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Reporter name<input name="reporter_name" required placeholder="Example: Demo Citizen"></label>
+<label>Location<input name="location" required placeholder="Use a sample location for testing"></label>
+<label>Waste category<select name="waste_category"><option>Unclassified</option><option>Wet</option><option>Dry</option><option>Sanitary</option><option>Special-care</option></select></label>
+<label>Priority<select name="priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select></label>
+<label class="full">Description<textarea name="description" placeholder="Describe the reported issue"></textarea></label>
+<div class="full"><button class="primary" type="submit">＋ Save report</button></div></form></section>
+<section class="panel"><h3>All reports</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Location</th><th>Category</th><th>Priority</th><th>Status</th><th>Data label</th><th>Date</th></tr></thead><tbody>{% for r in rows %}<tr><td>#{{ r.report_id }}</td><td>{{ r.location }}</td><td>{{ r.waste_category }}</td><td><span class="tag {{ r.priority|lower }}">{{ r.priority }}</span></td><td>{{ r.status }}</td><td>{{ r.data_label }}</td><td>{{ r.created_at }}</td></tr>{% else %}<tr><td colspan="7">No records found.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

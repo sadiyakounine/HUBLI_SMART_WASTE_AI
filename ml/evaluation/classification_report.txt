@@ -1,0 +1,52 @@
+================================================================================
+ HUBLI SMART WASTE MANAGEMENT AI — MOBILENETV2 EVALUATION REPORT
+================================================================================
+
+Evaluated Model Checkpoint: mobilenetv2_waste_classifier.keras
+Inference Mode: compile=False (Read-only)
+Total Validation Samples: 1444
+Overall Accuracy: 98.48%
+Validation Loss: 0.04587
+Macro F1-Score: 97.06%
+Weighted F1-Score: 98.48%
+Correct Predictions: 1422
+Incorrect Predictions: 22
+
+--------------------------------------------------------------------------------
+Per-Class Classification Metrics:
+--------------------------------------------------------------------------------
+              precision    recall  f1-score   support
+
+         Dry     0.9909    0.9891    0.9900      1096
+    Sanitary     0.9722    0.9211    0.9459        38
+Special-care     1.0000    0.9858    0.9929       141
+         Wet     0.9371    0.9704    0.9535       169
+
+    accuracy                         0.9848      1444
+   macro avg     0.9751    0.9666    0.9706      1444
+weighted avg     0.9850    0.9848    0.9848      1444
+
+
+--------------------------------------------------------------------------------
+Confusion Matrix (Raw):
+--------------------------------------------------------------------------------
+[[1084,    1,    0,   11],
+ [   3,   35,    0,    0],
+ [   2,    0,  139,    0],
+ [   5,    0,    0,  164]]
+
+--------------------------------------------------------------------------------
+Confusion Matrix (Normalized %):
+--------------------------------------------------------------------------------
+[[9.891e+01, 9.000e-02, 0.000e+00, 1.000e+00],
+ [7.890e+00, 9.211e+01, 0.000e+00, 0.000e+00],
+ [1.420e+00, 0.000e+00, 9.858e+01, 0.000e+00],
+ [2.960e+00, 0.000e+00, 0.000e+00, 9.704e+01]]
+
+================================================================================
+ACADEMIC NOTICE & DISCLOSURE:
+Trained and evaluated on genuine external benchmark datasets (TrashNet, RealWaste,
+Sanitary Waste, Special-care Waste). Total 7,230 images (5,786 train, 1,444 val).
+This benchmark confirms image classification capability under controlled academic
+conditions, but does not claim or establish real-world Hubballi municipal telemetry.
+================================================================================

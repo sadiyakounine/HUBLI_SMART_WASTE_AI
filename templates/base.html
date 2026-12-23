@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Hubli Smart Waste AI — Hubballi Smart City{% endblock %}</title>
+  
+  <!-- Leaflet OpenStreetMap CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <!-- Project Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    {% set _u_role = session.get('user', {}).get('role') %}
+    <div class="brand">
+      <div class="brand-icon">♻</div>
+      <div class="brand-text">
+        <b>Hubli Smart Waste</b>
+        <small>AI · HDMC PROTOTYPE</small>
+      </div>
+    </div>
+
+    <div class="nav-label" data-i18n="workspace_nav">Core City Services</div>
+    <nav>
+      <a href="{{ url_for('dashboard') }}">▦ &nbsp; <span data-i18n="nav_dashboard">City Dashboard</span></a>
+      <a href="{{ url_for('submit_report') }}">⌖ &nbsp; <span data-i18n="nav_report">Report Waste (AI)</span></a>
+      <a href="{{ url_for('public_track') }}">🔍 &nbsp; <span data-i18n="nav_track">Track Complaint</span></a>
+      <a href="{{ url_for('smart_bins_view') }}">🗑 &nbsp; <span data-i18n="nav_bins">Smart IoT Bins</span></a>
+      <a href="{{ url_for('fleet_vehicles_view') }}">🚛 &nbsp; <span data-i18n="nav_vehicles">Collection Fleet &amp; Replay</span></a>
+      {% if _u_role in ['waste_admin', 'super_admin'] %}
+        <a href="{{ url_for('rfid_verification_view') }}">🏷️ &nbsp; <span>RFID Verification</span></a>
+        <a href="{{ url_for('waste_quantity_view') }}">⚖️ &nbsp; <span>Waste Quantity</span></a>
+      {% endif %}
+      <a href="{{ url_for('routes') }}">⇢ &nbsp; <span data-i18n="nav_routes">Dijkstra Routes</span></a>
+      <a href="{{ url_for('waste_segregation_view') }}">♻ &nbsp; <span data-i18n="nav_segregation">Waste Segregation</span></a>
+      <a href="{{ url_for('drainage_view') }}">🌊 &nbsp; <span data-i18n="nav_drainage">Drainage & Floods</span></a>
+    </nav>
+
+    <div class="nav-label">Administration & Monitoring</div>
+    <nav>
+      <a href="{{ url_for('live_monitoring_view') }}">📡 &nbsp; <b>24/7 Live Area Monitoring</b></a>
+      {% if _u_role == 'super_admin' %}
+        <a href="{{ url_for('super_admin_dashboard') }}">🏛️ &nbsp; <span>Super Admin</span></a>
+      {% endif %}
+      {% if _u_role in ['waste_admin', 'super_admin'] %}
+        <a href="{{ url_for('waste_admin_dashboard') }}">⚖️ &nbsp; <span>Waste Admin</span></a>
+      {% endif %}
+      {% if _u_role in ['field_ops_admin', 'super_admin'] %}
+        <a href="{{ url_for('field_ops_admin_dashboard') }}">🛠️ &nbsp; <span>Field Ops Admin</span></a>
+      {% endif %}
+      {% if _u_role in ['fleet_admin', 'super_admin'] %}
+        <a href="{{ url_for('fleet_admin_dashboard') }}">🚛 &nbsp; <span>Fleet Admin</span></a>
+      {% endif %}
+      {% if _u_role in ['complaint_admin', 'super_admin'] %}
+        <a href="{{ url_for('complaint_admin_dashboard') }}">📋 &nbsp; <span>Complaint Admin</span></a>
+      {% endif %}
+      {% if _u_role == 'super_admin' %}
+        <a href="{{ url_for('admin_users_view') }}">👥 &nbsp; <span>User Governance</span></a>
+      {% endif %}
+      {% if _u_role in ['field_ops_admin', 'super_admin'] %}
+        <a href="{{ url_for('admin_staff_view') }}">🪪 &nbsp; <span>Staff Directory</span></a>
+      {% endif %}
+      {% if _u_role in ['admin', 'super_admin'] %}
+        <a href="{{ url_for('admin_portal') }}">🛡️ &nbsp; <span>Admin Portal</span></a>
+      {% endif %}
+      {% if _u_role in ['staff', 'field_ops_admin', 'admin', 'super_admin'] %}
+        <a href="{{ url_for('staff_tasks') }}">👷 &nbsp; <span>Staff Tasks</span></a>
+      {% endif %}
+      <a href="{{ url_for('violations') }}">⚑ &nbsp; <span>Violations Register</span></a>
+      <a href="{{ url_for('green') }}">♧ &nbsp; <span>Green Hubballi</span></a>
+      <a href="{{ url_for('shops') }}">▣ &nbsp; <span>Commercial Shops</span></a>
+      <a href="{{ url_for('residential') }}">⌂ &nbsp; <span>Residential Wards</span></a>
+    </nav>
+
+    <div class="nav-label">Project Documentation &amp; Municipal Brief</div>
+    <nav>
+      <a href="{{ url_for('project_docs') }}">📘 &nbsp; <b>Hubballi Smart Waste AI – Project Documentation</b></a>
+      <a href="{{ url_for('hdmc_presentation') }}">🏛️ &nbsp; <b>HDMC Municipal Pitch</b></a>
+      <a href="{{ url_for('ai_modules') }}">✳ &nbsp; <span>AI & ML Engine</span></a>
+      <a href="{{ url_for('about') }}">ⓘ &nbsp; <span>About Project</span></a>
+    </nav>
+
+    <div class="sidebar-user">
+      {% if session.get('user') %}
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <b style="color: white;">{{ session['user']['full_name'] }}</b>
+          <span class="user-badge">{{ session['user']['role'] }}</span>
+        </div>
+        <small style="color: #94a3b8;">{{ session['user']['locality'] }}</small>
+        <div style="display: flex; gap: 6px; margin-top: 6px;">
+          <a href="{{ url_for('account_security') }}" class="btn btn-outline btn-sm" style="flex: 1; justify-content: center; background: #1e293b; color: #e2e8f0; border: 1px solid #475569;">Passkeys</a>
+          <form method="post" action="{{ url_for('logout') }}" style="flex: 1; margin: 0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline btn-sm" style="width: 100%; justify-content: center; background: #334155; color: white; border: none;">Logout</button>
+          </form>
+        </div>
+      {% else %}
+        <b style="color: white;">Public Guest Access</b>
+        <small style="color: #94a3b8;">Log in to access staff/admin tools</small>
+        <div style="display: flex; gap: 6px; margin-top: 6px;">
+          <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm" style="flex: 1; justify-content: center;">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-outline btn-sm" style="flex: 1; justify-content: center;">Sign Up</a>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="eyebrow">HUBBALLI-DHARWAD MUNICIPAL CORPORATION · SMART WASTE AI PROTOTYPE</span>
+        <h2>{% block heading %}Dashboard{% endblock %}</h2>
+      </div>
+      <div class="topbar-right">
+        <!-- Multilingual Language Selector -->
+        <select id="langSelector" class="lang-select">
+          <option value="en">English (ENG)</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+        </select>
+        <span class="badge badge-success" style="padding: 6px 12px;">● System Active</span>
+      </div>
+    </header>
+
+    <!-- Flash Notifications -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Page Content -->
+    {% block content %}{% endblock %}
+
+    <footer style="margin-top: 40px; border-top: 1px solid var(--slate-200); padding-top: 20px; display: flex; justify-content: space-between; font-size: 11px; color: var(--slate-400); flex-wrap: wrap; gap: 10px;">
+      <div>Hubballi Smart Waste AI · Municipal Cleanliness, Geospatial Routing &amp; AI Monitoring Prototype</div>
+      <div>Designed for Hubballi, Karnataka · Synthetic Demo Data Labelled for Integrity</div>
+    </footer>
+  </main>
+</div>
+
+<!-- Leaflet OpenStreetMap JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- Chart.js for Interactive Analytics -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Project Interactive Engine -->
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

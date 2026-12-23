@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}AI & Machine Learning Engine | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Hubballi AI & Machine Learning Intelligence Architecture{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>APPLIED AI &amp; MACHINE LEARNING INTEGRATION:</b> This module integrates trained Machine Learning algorithms alongside MobileNetV2 waste image classification. Evaluated on external benchmark datasets and labelled synthetic demonstration corpora.
+</div>
+
+<!-- 3 AI ENGINE MODULES -->
+<div class="three-col-grid" style="margin-bottom: 24px;">
+  <div class="panel" style="margin-bottom: 0;">
+    <span style="font-size: 28px; color: var(--primary);">🧠</span>
+    <h3 style="margin-top: 8px;">NLP Text Classifier</h3>
+    <span class="badge badge-success">Model: Scikit-Learn TF-IDF</span>
+    <p style="font-size: 12px; color: var(--slate-600); margin: 8px 0; line-height: 1.6;">
+      Processes citizen complaint descriptions and classifies into <b>Wet, Dry, Sanitary, or Special-care</b> waste while estimating urgency ratings.
+    </p>
+    <small style="color: var(--primary-dark); font-weight: 700;">Trained & Serialized: ml/waste_classifier_model.pkl</small>
+  </div>
+
+  <div class="panel" style="margin-bottom: 0;">
+    <span style="font-size: 28px; color: #0284c7;">📷</span>
+    <h3 style="margin-top: 8px;">MobileNetV2 Image Classifier</h3>
+    <span class="badge badge-success">Deep Learning: 98.48% Benchmark Validation Accuracy</span>
+    <p style="font-size: 12px; color: var(--slate-600); margin: 8px 0; line-height: 1.6;">
+      Classifies garbage photographs into <b>Dry, Sanitary, Special-care, or Wet</b> waste using transfer learning (Epoch 15 optimal weights): <b>98.48% benchmark validation accuracy</b> on <b>1,444 validation images</b> (out of 7,230 total; independent held-out test set not yet evaluated).
+    </p>
+    <small style="color: #0369a1; font-weight: 700;">Serialized: ml/mobilenetv2_waste_classifier.keras</small>
+  </div>
+
+  <div class="panel" style="margin-bottom: 0;">
+    <span style="font-size: 28px; color: #ea580c;">📍</span>
+    <h3 style="margin-top: 8px;">Dijkstra Route Optimizer</h3>
+    <span class="badge badge-high">Graph Theory / Shortest Path</span>
+    <p style="font-size: 12px; color: var(--slate-600); margin: 8px 0; line-height: 1.6;">
+      Computes mathematically optimal transit paths for compactor fleets traversing Hubballi's road network, projected to reduce fuel use by ~28% under simulated assumption scenarios (not field-measured telemetry).
+    </p>
+    <small style="color: #c2410c; font-weight: 700;">Module: services/route_optimizer.py</small>
+  </div>
+</div>
+
+<!-- INTERACTIVE LIVE AI TESTER FOR VIVA DEMONSTRATION -->
+<div class="two-col-grid">
+  <!-- TEST TEXT CLASSIFIER -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>Live Machine Learning Model Inference Test</h3>
+        <p>Type any complaint text to test the NLP classification model live</p>
+      </div>
+      <span class="badge badge-success">Live Scikit-Learn Model</span>
+    </div>
+
+    <form id="aiTestForm" onsubmit="event.preventDefault(); runTestInference();">
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label>Complaint Description Text:</label>
+        <textarea id="testInputText" class="form-control" rows="3" placeholder="e.g. Rotten tomatoes, spoiled vegetables and kitchen waste thrown near bus stand"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="setPreset('Rotten tomatoes, vegetable peels and food waste smelling near market')">Sample 1: Wet Waste</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="setPreset('Empty cardboard boxes, plastic wrappers and water bottles piled up')">Sample 2: Dry Waste</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="setPreset('Used medical syringes, needle caps and expired drug bottles behind clinic')">Sample 3: Hazardous Waste</button>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+        ⚡ Run Scikit-Learn Inference
+      </button>
+    </form>
+
+    <div id="aiResultBox" style="display: none; margin-top: 20px; padding: 16px; background: var(--slate-50); border-radius: 8px; border: 1px solid var(--slate-200);">
+      <h4 style="font-size: 13px; color: var(--slate-800); margin-bottom: 10px;">Model Output & Confidence Breakdown:</h4>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span>Predicted Category:</span>
+        <b id="resCategory" class="badge badge-success" style="font-size: 12px;"></b>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span>Category Confidence:</span>
+        <b id="resCatConf" style="color: var(--primary-dark);"></b>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span>Predicted Urgency / Priority:</span>
+        <b id="resPriority" class="badge badge-warning" style="font-size: 12px;"></b>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span>Priority Confidence:</span>
+        <b id="resPrioConf" style="color: var(--primary-dark);"></b>
+      </div>
+      <small id="resNotice" style="display: block; margin-top: 8px; color: var(--slate-500); font-size: 10px;"></small>
+    </div>
+  </section>
+
+  <!-- TEST COMPUTER VISION IMAGE CLASSIFIER -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>MobileNetV2 Deep Learning Image Classification Test</h3>
+        <p>Upload a garbage photograph to run real-time inference on the trained 15-epoch neural network</p>
+      </div>
+      <span class="badge badge-success">MobileNetV2 Transfer Learning</span>
+    </div>
+
+    <form method="post" action="{{ url_for('test_cv_image') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label>Select Waste Photograph (PNG, JPG, JPEG, WEBP):</label>
+        <input type="file" name="test_image" accept="image/png, image/jpeg, image/jpg, image/webp" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; background: #0284c7;">
+        📷 Run MobileNetV2 Deep Learning Inference
+      </button>
+    </form>
+
+    {% if cv_result %}
+      <div style="margin-top: 20px; padding: 16px; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0;">
+        <h4 style="font-size: 13px; color: #166534; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+          <span>🎯 MobileNetV2 Inference Result:</span>
+          <span class="badge badge-success" style="font-size: 11px;">98.48% Benchmark Validation Accuracy</span>
+        </h4>
+
+        {% if cv_result.image_url %}
+          <div style="margin-bottom: 12px; text-align: center;">
+            <img src="{{ cv_result.image_url }}" alt="Uploaded Test Image" 
+                 style="max-width: 180px; max-height: 140px; border-radius: 8px; border: 1px solid #86efac; object-fit: cover;">
+          </div>
+        {% endif %}
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 13px;"><b>Predicted Category:</b></span>
+          <span class="badge badge-success" style="font-size: 13px; padding: 4px 10px;">{{ cv_result.detected_category }}</span>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 12px;"><b>Prediction Confidence:</b></span>
+          <span style="font-size: 13px; font-weight: 700; color: #166534;">{{ cv_result.confidence }}%</span>
+        </div>
+
+        {% if cv_result.probabilities %}
+          <div style="margin: 10px 0; padding: 8px; background: #ffffff; border-radius: 6px; border: 1px solid #dcfce7;">
+            <div style="font-size: 11px; font-weight: 700; color: #15803d; margin-bottom: 6px;">Softmax Probability Distribution across 4 Classes:</div>
+            {% for class_name, prob_val in cv_result.probabilities.items() %}
+              <div style="margin-bottom: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px;">
+                  <span><b>{{ class_name }}</b></span>
+                  <span>{{ prob_val }}%</span>
+                </div>
+                <div style="width: 100%; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden;">
+                  <div style="width: {{ prob_val }}%; height: 100%; background: {% if class_name == cv_result.detected_category %}#10b981{% else %}#94a3b8{% endif %}; border-radius: 3px;"></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <p style="font-size: 12px; margin-bottom: 6px;"><b>Container Overflow:</b> <span class="badge {% if cv_result.overflow_detected %}badge-urgent{% else %}badge-neutral{% endif %}">{{ 'YES (Critical Overflow)' if cv_result.overflow_detected else 'NO (Contained in boundary)' }}</span></p>
+        <p style="font-size: 12px; margin-bottom: 6px;"><b>Pixel Texture Variance Score:</b> {{ cv_result.density_score }} / 100</p>
+        
+        <div style="margin-top: 8px; font-size: 11px; color: #15803d;">
+          <b>Identified Diagnostic Features:</b>
+          <ul style="margin: 4px 0 0 16px;">
+            {% for f in cv_result.features_identified %}
+              <li>{{ f }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <small style="display: block; margin-top: 10px; color: #166534; font-size: 10px; border-top: 1px dashed #86efac; padding-top: 6px;">
+          {{ cv_result.data_notice }}
+        </small>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function setPreset(text) {
+    document.getElementById("testInputText").value = text;
+    runTestInference();
+  }
+
+  function runTestInference() {
+    const text = document.getElementById("testInputText").value.trim();
+    if (!text) return;
+
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    fetch("/api/predict-waste", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": csrfMeta ? (csrfMeta.getAttribute("content") || "") : ""
+      },
+      body: JSON.stringify({ description: text })
+    })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("aiResultBox").style.display = "block";
+      document.getElementById("resCategory").innerText = data.waste_category;
+      document.getElementById("resCatConf").innerText = data.category_confidence + "%";
+      document.getElementById("resPriority").innerText = data.priority;
+      document.getElementById("resPrioConf").innerText = data.priority_confidence + "%";
+      document.getElementById("resNotice").innerText = data.notice;
+    })
+    .catch(err => alert("Inference error: " + err));
+  }
+</script>
+{% endblock %}

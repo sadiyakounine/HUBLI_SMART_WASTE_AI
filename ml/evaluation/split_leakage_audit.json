@@ -1,0 +1,133 @@
+{
+  "dataset_root": "ml/dataset",
+  "train_exists": true,
+  "val_exists": true,
+  "independent_test_exists": false,
+  "train_total_images": 5786,
+  "val_total_images": 1444,
+  "test_total_images": 0,
+  "train_class_counts": {
+    "Dry": 4386,
+    "Sanitary": 152,
+    "Special-care": 570,
+    "Wet": 678
+  },
+  "val_class_counts": {
+    "Dry": 1096,
+    "Sanitary": 38,
+    "Special-care": 141,
+    "Wet": 169
+  },
+  "exact_sha256_train_val_overlap_count": 0,
+  "near_dhash_train_val_overlap_count": 28,
+  "dhash_hamming_threshold": 4,
+  "exact_overlap_samples": [],
+  "near_overlap_samples": [
+    {
+      "val_file": "Dry/dry_val_05814_paper444.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_00214_paper385.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 3
+    },
+    {
+      "val_file": "Dry/dry_val_05888_paper522.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_00828_paper534.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 3
+    },
+    {
+      "val_file": "Dry/dry_val_05935_cardboard83.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_00214_paper385.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 0
+    },
+    {
+      "val_file": "Dry/dry_val_05974_paper123.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_04384_paper547.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 4
+    },
+    {
+      "val_file": "Dry/dry_val_06010_paper265.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_00985_paper408.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 3
+    },
+    {
+      "val_file": "Dry/dry_val_06037_paper249.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_04328_cardboard341.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 3
+    },
+    {
+      "val_file": "Dry/dry_val_06044_cardboard386.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_02865_cardboard72.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 4
+    },
+    {
+      "val_file": "Dry/dry_val_06073_paper540.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_02363_paper56.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 4
+    },
+    {
+      "val_file": "Dry/dry_val_06135_paper136.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_01528_paper148.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 4
+    },
+    {
+      "val_file": "Dry/dry_val_06159_paper459.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_00439_paper466.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 2
+    },
+    {
+      "val_file": "Dry/dry_val_06169_cardboard346.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_00214_paper385.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 4
+    },
+    {
+      "val_file": "Dry/dry_val_06367_Glass_231.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_00511_Glass_229.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 4
+    },
+    {
+      "val_file": "Dry/dry_val_06408_Metal_216.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_01489_Metal_217.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 3
+    },
+    {
+      "val_file": "Dry/dry_val_06430_paper204.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_01785_paper361.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 4
+    },
+    {
+      "val_file": "Dry/dry_val_06444_paper284.jpg",
+      "val_category": "Dry",
+      "train_file": "Dry/dry_train_02877_paper180.jpg",
+      "train_category": "Dry",
+      "dhash_hamming_distance": 3
+    }
+  ],
+  "leakage_detected": true
+}

@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}HDMC Administrator Portal | Hubli Smart Waste AI{% endblock %}
+{% block heading %}HDMC Municipal Administration & Enforcement Portal{% endblock %}
+
+{% block content %}
+<div class="notice">
+  <b>MUNICIPAL DISPATCH CONTROL:</b> Authorized for HDMC sanitarians and zonal health inspectors. Review reported complaints, verify photographs, dispatch cleaning teams, and initiate database backups.
+</div>
+
+<!-- ADMIN ACTION BAR -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+  <div style="display: flex; gap: 10px;">
+    <span class="badge badge-success" style="font-size: 13px; padding: 6px 14px;">Logged in as: {{ session.get('user', {}).get('full_name', 'HDMC Chief Sanitarian') }}</span>
+  </div>
+  <div style="display: flex; gap: 10px;">
+    <form method="post" action="{{ url_for('trigger_backup') }}" style="display: inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-outline btn-sm">💾 Trigger System Backup</button>
+    </form>
+    <a href="{{ url_for('export_reports_csv') }}" class="btn btn-outline btn-sm">📥 Export Complaints CSV</a>
+  </div>
+</div>
+
+<!-- PENDING COMPLAINTS QUEUE REQUIRING VERIFICATION & DISPATCH -->
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <h3>Unresolved Citizen Complaints (Dispatch Queue)</h3>
+      <p>Assign cleaning supervisors or verify citizen submissions</p>
+    </div>
+    <span class="badge badge-urgent">{{ pending_reports|length }} Complaints Pending</span>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Tracking ID</th>
+          <th>Location & Area</th>
+          <th>Waste Category</th>
+          <th>Priority</th>
+          <th>Current Status</th>
+          <th>Assign Staff Supervisor</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in pending_reports %}
+          <tr>
+            <td>
+              <b>{{ r.tracking_code or ('#HBL-' ~ r.report_id) }}</b>
+              {% if r.duplicate_of_report_id %}
+                <span class="badge badge-warning" style="display: block; margin-top: 4px; font-size: 9px; padding: 2px 6px;">
+                  ⚠️ Duplicate of #{{ r.duplicate_of_report_id }} ({{ r.duplicate_similarity_score }}%)
+                </span>
+              {% endif %}
+            </td>
+            <td>
+              <b>{{ r.location }}</b>
+              <small style="display: block; color: var(--slate-400);">{{ r.area or 'Hubballi' }}</small>
+            </td>
+            <td><span class="badge badge-neutral">{{ r.waste_category }}</span></td>
+            <td><span class="badge badge-{{ r.priority|lower }}">{{ r.priority }}</span></td>
+            <td>
+              <span class="badge {% if r.status == 'Cleaning Assigned' %}badge-low{% else %}badge-warning{% endif %}">
+                {{ r.status }}
+              </span>
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('admin_assign_task', report_id=r.report_id) }}" style="display: flex; gap: 6px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="staff_id" class="form-control" style="padding: 4px 8px; font-size: 11px;" required>
+                  <option value="">Select Staff...</option>
+                  {% for s in staff_list %}
+                    <option value="{{ s.user_id }}" {% if r.assigned_staff_id == s.user_id %}selected{% endif %}>
+                      {{ s.full_name }} ({{ s.locality }})
+                    </option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Assign</button>
+              </form>
+            </td>
+            <td>
+              {% if r.status == 'Reported' %}
+                <form method="post" action="{{ url_for('admin_verify_complaint', report_id=r.report_id) }}" style="display: inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline btn-sm" style="color: var(--primary);">✓ Verify</button>
+                </form>
+              {% elif r.status == 'Cleaning Assigned' or r.status == 'In Progress' %}
+                <span style="font-size: 11px; color: var(--slate-400);">Awaiting Staff Work</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--slate-400); padding: 24px;">All complaints resolved! No pending items in queue.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ADMIN BIOMETRIC & PASSKEY SECURITY SETTINGS -->
+<section class="panel" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Biometric &amp; Passkey Security Settings (WebAuthn / Windows Hello)</h3>
+      <p>Register admin authenticators, view registered devices &amp; last login timestamps, remove devices, or revoke compromised credentials</p>
+    </div>
+    <span class="badge {% if admin_stepup_active %}badge-success{% else %}badge-warning{% endif %}">
+      {% if admin_stepup_active %}Admin Step-Up Verified{% else %}Step-Up Verification Required to Enroll{% endif %}
+    </span>
+  </div>
+
+  <div id="adminWebAuthnCapBanner" style="display: none; margin-bottom: 12px;"></div>
+  <div id="adminWebAuthnStatus" style="display: none; margin-bottom: 12px;"></div>
+
+  {% if not admin_stepup_active %}
+    <div style="padding: 14px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; margin-bottom: 18px;">
+      <b style="font-size: 13px; color: #92400e; display: block; margin-bottom: 4px;">Additional Administrator Verification Required</b>
+      <p style="font-size: 12px; color: #78350f; margin-bottom: 10px;">
+        Confirm your administrator password before registering a new biometric device on this privileged account.
+      </p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input type="password" id="adminStepUpPassword" class="form-control" style="max-width: 260px;" placeholder="Confirm administrator password">
+        <button type="button" class="btn btn-primary btn-sm"
+                onclick="HdmcWebAuthn.confirmStepUpPassword({ passwordInputId: 'adminStepUpPassword', statusBoxId: 'adminWebAuthnStatus' })">
+          Confirm Admin Password
+        </button>
+      </div>
+    </div>
+  {% else %}
+    <div style="display: flex; gap: 10px; align-items: flex-end; margin-bottom: 18px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 220px;">
+        <label style="font-size: 11px; font-weight: 700;">New Administrator Biometric Device Label</label>
+        <input type="text" id="adminPasskeyLabel" class="form-control" maxlength="80" placeholder="e.g., Chief Sanitarian Laptop Windows Hello">
+      </div>
+      <button type="button" class="btn btn-primary btn-sm"
+              onclick="HdmcWebAuthn.registerPasskeyDevice({ labelInputId: 'adminPasskeyLabel', statusBoxId: 'adminWebAuthnStatus', adminMode: true })">
+        + Register Biometric Device
+      </button>
+    </div>
+  {% endif %}
+
+  <h4 style="font-size: 13px; margin-bottom: 8px; color: var(--slate-700);">Your Admin Registered Biometric Devices ({{ admin_passkeys|length if admin_passkeys else 0 }})</h4>
+  <div class="table-responsive" style="margin-bottom: 20px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Device Label</th>
+          <th>Enrolled Role</th>
+          <th>Sign Count</th>
+          <th>Last Successful Authentication</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in admin_passkeys %}
+          <tr>
+            <td>
+              <b>{{ c.device_label }}</b>
+              <small style="display: block; color: var(--slate-400);">ID: {{ c.credential_id[:16] }}... ({{ c.credential_device_type }})</small>
+            </td>
+            <td><span class="badge badge-success">{{ c.registered_role }}</span></td>
+            <td>{{ c.sign_count }}</td>
+            <td>{{ c.last_used_at or 'Never authenticated yet' }}</td>
+            <td>
+              {% if c.is_active %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-urgent">Revoked</span>
+                {% if c.revoked_reason %}<small style="display: block; color: #991b1b;">{{ c.revoked_reason }}</small>{% endif %}
+              {% endif %}
+            </td>
+            <td style="display: flex; gap: 6px; flex-wrap: wrap;">
+              {% if c.is_active %}
+                <button type="button" class="btn btn-outline btn-sm" style="color: #b91c1c;"
+                        onclick="HdmcWebAuthn.revokePasskey('{{ c.credential_id }}', { adminEndpoint: true, statusBoxId: 'adminWebAuthnStatus' })">
+                  Revoke Compromised
+                </button>
+              {% endif %}
+              <button type="button" class="btn btn-outline btn-sm"
+                      onclick="HdmcWebAuthn.removePasskey('{{ c.credential_id }}', { adminEndpoint: true, statusBoxId: 'adminWebAuthnStatus' })">
+                Remove
+              </button>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--slate-400); padding: 14px;">No biometric devices registered for this administrator account yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h4 style="font-size: 13px; margin-bottom: 8px; color: var(--slate-700);">All Registered Portal Credentials &amp; Compromise Revocation Registry ({{ all_passkeys|length if all_passkeys else 0 }})</h4>
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>Device Label</th>
+          <th>Enrolled Role</th>
+          <th>Last Successful Auth</th>
+          <th>Status</th>
+          <th>Security Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in all_passkeys %}
+          <tr>
+            <td><b>{{ c.owner_username or ('User #' ~ c.user_id) }}</b></td>
+            <td>{{ c.device_label }}</td>
+            <td><span class="badge badge-neutral">{{ c.registered_role }}</span></td>
+            <td>{{ c.last_used_at or 'Never' }}</td>
+            <td>
+              {% if c.is_active %}
+                <span class="badge badge-success">Active</span>
+              {% else %}
+                <span class="badge badge-urgent">Revoked</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c.is_active %}
+                <button type="button" class="btn btn-outline btn-sm" style="color: #b91c1c;"
+                        onclick="HdmcWebAuthn.revokePasskey('{{ c.credential_id }}', { adminEndpoint: true, statusBoxId: 'adminWebAuthnStatus' })">
+                  Revoke Compromised
+                </button>
+              {% else %}
+                <span style="font-size: 11px; color: var(--slate-400);">{{ c.revoked_reason or 'Revoked' }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="text-align: center; color: var(--slate-400); padding: 14px;">No passkey credentials enrolled across the portal yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- RECENT AUDIT LOGS -->
+<section class="panel" style="margin-top: 24px;">
+  <div class="panel-header">
+    <div>
+      <h3>Municipal Audit Log & Action History</h3>
+      <p>Secure system accountability record for administrative compliance</p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Officer / User</th>
+          <th>Role</th>
+          <th>Action Performed</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in audit_logs %}
+          <tr>
+            <td>{{ a.created_at }}</td>
+            <td><b>{{ a.user_name }}</b></td>
+            <td><span class="badge badge-neutral">{{ a.role }}</span></td>
+            <td><b style="color: var(--primary-dark);">{{ a.action_name }}</b></td>
+            <td>{{ a.details }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--slate-400); padding: 18px;">No audit records logged yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='webauthn_client.js') }}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    HdmcWebAuthn.checkBrowserCapability("adminWebAuthnCapBanner");
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block heading %}Shopkeeper Cleanliness{% endblock %}{% block content %}
+<div class="page-intro"><p>Proposed monitoring register for participating commercial establishments.</p><span class="tag neutral">Proposal module</span></div>
+<section class="panel"><h3>Registered shops</h3><div class="table-wrap"><table><thead><tr><th>Shop</th><th>Area</th><th>Cleanliness</th><th>Last inspection</th><th>Note</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.shop_name }}</td><td>{{ r.area }}</td><td>{{ r.cleanliness_status }}</td><td>{{ r.last_inspection or '—' }}</td><td>{{ r.note or '—' }}</td></tr>{% endfor %}</tbody></table></div><p class="small-note">The proposed 100-metre responsibility concept is subject to HDMC review; this prototype does not impose obligations.</p></section>
+{% endblock %}

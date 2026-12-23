@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Citizen Registration | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Create a Citizen Account{% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width: 550px; margin: 30px auto;">
+  <div class="panel-header" style="text-align: center; border-bottom: none; margin-bottom: 10px;">
+    <div style="width: 100%;">
+      <h3>Hubballi Citizen Registration</h3>
+      <p>Join the digital cleanliness initiative for Hubballi-Dharwad</p>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('register') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group" style="margin-bottom: 12px;">
+      <label>Full Name *</label>
+      <input type="text" name="full_name" class="form-control" required placeholder="e.g. Ramesh Kulkarni">
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+      <label>Username *</label>
+      <input type="text" name="username" class="form-control" required placeholder="Choose a unique username">
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+      <label>Email Address</label>
+      <input type="email" name="email" class="form-control" placeholder="name@example.com">
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+      <label>Mobile Number (SMS Updates Not Active)</label>
+      <input type="tel" name="phone" class="form-control" placeholder="e.g. 9845012345">
+    </div>
+
+    <div class="form-group" style="margin-bottom: 12px;">
+      <label>Hubballi Locality / Ward *</label>
+      <select name="locality" class="form-control" required>
+        <option value="Vidyanagar">Vidyanagar (Ward 12)</option>
+        <option value="Chennamma Circle">Chennamma Circle (Ward 8)</option>
+        <option value="Old Hubli">Old Hubli / Durgad Bail (Ward 15)</option>
+        <option value="Keshwapur">Keshwapur (Ward 5)</option>
+        <option value="Gokul Road">Gokul Road (Ward 18)</option>
+        <option value="Unkal">Unkal / BVB Area (Ward 11)</option>
+        <option value="Bengeri">Bengeri Extension (Ward 9)</option>
+        <option value="Navanagar">Navanagar / Rayanna Nagar</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 14px;">
+      <label for="regPassword">Password *</label>
+      <input type="password" name="password" id="regPassword" class="form-control" required placeholder="Create a secure password" minlength="6">
+      <small style="color: var(--slate-500); font-size: 11px;">Minimum 6 characters recommended.</small>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 22px;">
+      <label for="regConfirmPassword">Confirm Password *</label>
+      <input type="password" name="confirm_password" id="regConfirmPassword" class="form-control" required placeholder="Re-enter your password">
+      <div id="passwordMismatchError" style="display: none; color: #dc2626; font-size: 12px; font-weight: 600; margin-top: 5px;">
+        ⚠️ Passwords do not match. Please re-enter to confirm.
+      </div>
+      <div id="passwordMatchSuccess" style="display: none; color: #059669; font-size: 12px; font-weight: 600; margin-top: 5px;">
+        ✓ Passwords match.
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px;">
+      Complete Citizen Registration
+    </button>
+  </form>
+
+  <div style="margin-top: 18px; text-align: center; font-size: 12px; color: var(--slate-600);">
+    Already registered? <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 700;">Sign in here</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var pw = document.getElementById("regPassword");
+    var cpw = document.getElementById("regConfirmPassword");
+    var err = document.getElementById("passwordMismatchError");
+    var succ = document.getElementById("passwordMatchSuccess");
+    var form = pw ? pw.closest("form") : null;
+
+    function checkMatch() {
+      if (!pw || !cpw) return true;
+      var v1 = pw.value;
+      var v2 = cpw.value;
+      if (!v2) {
+        if (err) err.style.display = "none";
+        if (succ) succ.style.display = "none";
+        cpw.style.borderColor = "";
+        return true;
+      }
+      if (v1 === v2) {
+        if (err) err.style.display = "none";
+        if (succ) succ.style.display = "block";
+        cpw.style.borderColor = "#10b981";
+        return true;
+      } else {
+        if (err) err.style.display = "block";
+        if (succ) succ.style.display = "none";
+        cpw.style.borderColor = "#ef4444";
+        return false;
+      }
+    }
+
+    if (pw) pw.addEventListener("input", checkMatch);
+    if (cpw) cpw.addEventListener("input", checkMatch);
+
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        if (pw && cpw && pw.value !== cpw.value) {
+          e.preventDefault();
+          if (err) err.style.display = "block";
+          if (succ) succ.style.display = "none";
+          cpw.style.borderColor = "#ef4444";
+          cpw.focus();
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

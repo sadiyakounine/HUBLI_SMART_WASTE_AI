@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+{% block title %}Waterlogging & Drainage Reports | Hubli Smart Waste AI{% endblock %}
+{% block heading %}Hubballi Stormwater Drain & Waterlogging Incidents{% endblock %}
+
+{% block content %}
+<div class="notice" style="margin-bottom: 20px;">
+  <b>MONSOON & STORM DRAIN RESILIENCE:</b> Report blocked drainage culverts, overflowing stormwater channels, and road waterlogging caused by illegal waste dumping. Register newly affected localities or submit complaints for rapid HDMC municipal response.
+</div>
+
+<!-- ACTION & LOOKUP BAR -->
+<section class="panel" style="margin-bottom: 24px; padding: 18px 20px; background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border: 1px solid #a7f3d0;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+    <!-- Action Buttons -->
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+      <button type="button" id="btnAddArea" class="btn btn-outline" style="background: #ffffff; border-color: #059669; color: #047857; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;" onclick="toggleAddAreaModal(true)">
+        <span style="font-size: 16px; font-weight: bold;">+</span> Add Affected Area
+      </button>
+      <button type="button" id="btnReportIssue" class="btn btn-primary" style="font-weight: 600; display: inline-flex; align-items: center; gap: 6px;" onclick="focusReportForm()">
+        <span>🌊</span> + Report Drainage/Flood Issue
+      </button>
+    </div>
+
+    <!-- Quick Reference Tracking Search -->
+    <form method="get" action="{{ url_for('drainage_view') }}" style="display: flex; gap: 8px; align-items: center; min-width: 280px; flex-grow: 1; max-width: 440px;">
+      <input type="text" name="track" class="form-control" placeholder="Lookup Tracking Code (e.g. DRN-2026-A1B2C3)" 
+             pattern="(DRN|drn)-\d{4}-[A-Za-z0-9]{3,16}"
+             value="{{ search_code }}" style="background: #ffffff; font-size: 13px;" required>
+      <button type="submit" class="btn btn-primary" style="white-space: nowrap; padding: 8px 14px; font-size: 13px;">
+        🔍 Track
+      </button>
+      {% if search_code %}
+        <a href="{{ url_for('drainage_view') }}" class="btn btn-white" style="padding: 8px 12px; font-size: 12px; text-decoration: none;">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+</section>
+
+{% if track_error %}
+<section class="panel" id="trackedErrorSection" style="margin-bottom: 24px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; padding: 14px 18px;">
+  <b>Tracking Lookup Notice:</b> {{ track_error }}
+</section>
+{% endif %}
+
+<!-- TRACKED COMPLAINT SUBMISSION CONFIRMATION & 4-STAGE STEPPER -->
+{% if tracked_report %}
+<section class="panel" id="trackedResultSection" style="margin-bottom: 24px; border: 2px solid var(--primary); background: #ffffff;">
+  <div class="panel-header" style="background: var(--slate-50); border-bottom: 1px solid var(--slate-200); padding: 14px 18px;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span class="badge badge-success" style="font-size: 13px; font-weight: 700; padding: 4px 10px;">
+          Reference Code: {{ tracked_report.tracking_code }}
+        </span>
+        <span class="badge {% if tracked_report.is_user_submitted or tracked_report.is_boundary_uncertain %}badge-warning{% else %}badge-neutral{% endif %}" style="font-size: 11px;">
+          {{ tracked_report.area_status }}
+        </span>
+        {% if tracked_report.is_boundary_uncertain %}
+          <span class="badge badge-warning" style="font-size: 11px;">Boundary Uncertain</span>
+        {% endif %}
+        {% if tracked_report.is_rural_postal_bo %}
+          <span class="badge badge-warning" style="font-size: 11px;">Rural Postal B.O. — Outside Confirmed Urban Wards</span>
+        {% endif %}
+        <span class="badge badge-{{ tracked_report.severity|lower }}" style="font-size: 11px;">
+          Severity: {{ tracked_report.severity }}
+        </span>
+      </div>
+      <h3 style="margin-top: 8px; font-size: 17px; color: var(--slate-900);">
+        {{ tracked_report.location }} — {{ tracked_report.area }}
+      </h3>
+      <p style="font-size: 12px; color: var(--slate-500); margin: 2px 0 0;">
+        Incident Type: <b>{{ tracked_report.issue_type }}</b> &bull; Recorded on {{ tracked_report.created_at }}
+      </p>
+    </div>
+    <div>
+      <span class="badge badge-primary" style="font-size: 13px; text-transform: uppercase;">
+        Status: {{ tracked_report.status }}
+      </span>
+    </div>
+  </div>
+
+  <div style="padding: 18px 20px;">
+    <!-- 4-Stage Stepper for Drainage Complaints -->
+    {% set st = tracked_report.status %}
+    <div class="stepper" style="margin: 16px 0 24px;">
+      <!-- Stage 1: Reported -->
+      <div class="step-item {% if st in ['Reported', 'Inspection Scheduled', 'Clearing In Progress', 'Resolved'] %}completed{% endif %}">
+        <div class="step-circle">1</div>
+        <div class="step-label">Reported</div>
+      </div>
+      <!-- Stage 2: Inspection Scheduled -->
+      <div class="step-item {% if st in ['Inspection Scheduled', 'Clearing In Progress', 'Resolved'] %}completed{% elif st == 'Reported' %}active{% endif %}">
+        <div class="step-circle">2</div>
+        <div class="step-label">Inspection Scheduled</div>
+      </div>
+      <!-- Stage 3: Clearing In Progress -->
+      <div class="step-item {% if st in ['Clearing In Progress', 'Resolved'] %}completed{% elif st == 'Inspection Scheduled' %}active{% endif %}">
+        <div class="step-circle">3</div>
+        <div class="step-label">Clearing In Progress</div>
+      </div>
+      <!-- Stage 4: Resolved -->
+      <div class="step-item {% if st == 'Resolved' %}completed{% endif %}">
+        <div class="step-circle">4</div>
+        <div class="step-label">Resolved</div>
+      </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="two-col-grid" style="gap: 20px; align-items: start;">
+      <div>
+        <h4 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-500); margin-bottom: 8px;">
+          Incident Specifics
+        </h4>
+        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 12px 14px; font-size: 13px;">
+          <p style="margin: 0 0 6px;"><b>Hubballi Locality:</b> {{ tracked_report.area }}</p>
+          <p style="margin: 0 0 6px;"><b>Exact Location / Landmark:</b> {{ tracked_report.location }}</p>
+          <p style="margin: 0 0 6px;"><b>Issue Classification:</b> <span class="badge badge-neutral">{{ tracked_report.issue_type }}</span></p>
+          {% if tracked_report.observation_datetime %}
+            <p style="margin: 0 0 6px;"><b>Physical Observation Time:</b> {{ tracked_report.observation_datetime }}</p>
+          {% endif %}
+          <p style="margin: 0 0 6px;"><b>Locality Source:</b> {{ tracked_report.area_status }}</p>
+          <p style="margin: 0;"><b>Description:</b> {{ tracked_report.clean_description }}</p>
+        </div>
+        <div style="margin-top: 10px; font-size: 11px; color: var(--slate-500);">
+          🔒 <i>Citizen privacy notice: Personal contact information is kept confidential for authorized HDMC engineering dispatch only and is not published.</i>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-500); margin-bottom: 8px;">
+          Field Photo & Status Actions
+        </h4>
+        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 12px 14px;">
+          {% if tracked_report.image_path %}
+            <div style="margin-bottom: 12px;">
+              <small style="display: block; font-weight: 600; color: var(--slate-600); margin-bottom: 6px;">Uploaded Photo Evidence:</small>
+              <img src="{{ url_for('static', filename=tracked_report.image_path) }}" 
+                   alt="Drainage obstruction" 
+                   style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 6px; border: 1px solid var(--slate-300);">
+            </div>
+          {% else %}
+            <div style="height: 90px; background: var(--slate-100); border-radius: 6px; display: grid; place-items: center; color: var(--slate-400); font-size: 12px; margin-bottom: 12px;">
+              No Photographic Evidence Attached
+            </div>
+          {% endif %}
+
+          {% if can_update_drainage_status %}
+            <div style="border-top: 1px solid var(--slate-200); padding-top: 10px;">
+              <label style="font-size: 11px; font-weight: 700; color: var(--slate-700); display: block; margin-bottom: 4px;">
+                Municipal Staff Status Update:
+              </label>
+              <form method="post" action="{{ url_for('drainage_status_update', drainage_id=tracked_report.drainage_id) }}" style="display: flex; gap: 8px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="status" class="form-control" style="font-size: 12px; padding: 4px 8px;">
+                  <option value="Reported" {% if tracked_report.status == 'Reported' %}selected{% endif %}>Reported</option>
+                  <option value="Inspection Scheduled" {% if tracked_report.status == 'Inspection Scheduled' %}selected{% endif %}>Inspection Scheduled</option>
+                  <option value="Clearing In Progress" {% if tracked_report.status == 'Clearing In Progress' %}selected{% endif %}>Clearing In Progress</option>
+                  <option value="Resolved" {% if tracked_report.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Update</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ADD AFFECTED AREA MODAL / CARD -->
+<div id="addAreaModal" style="display: none; margin-bottom: 24px;">
+  <section class="panel" style="border: 2px dashed #059669; background: #f0fdf4;">
+    <div class="panel-header" style="background: transparent; border-bottom: 1px solid #a7f3d0;">
+      <div>
+        <h3 style="color: #065f46; display: flex; align-items: center; gap: 8px;">
+          <span>➕</span> Register New Affected Locality / Area
+        </h3>
+        <p style="color: #047857;">Submit an unlisted Hubballi neighborhood or street facing drainage/flood risks</p>
+      </div>
+      <button type="button" class="btn btn-white btn-sm" onclick="toggleAddAreaModal(false)" style="color: #065f46;">✕ Close</button>
+    </div>
+
+    <div style="padding: 16px 20px;">
+      <div style="background: #ffffff; border: 1px solid #a7f3d0; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 12px; color: #065f46;">
+        ℹ️ <b>PROVISIONAL REGISTRATION:</b> User-registered areas (including rural postal Branch Office villages served by shared Hubballi PINs) are assigned status <b>User-Submitted / Pending Verification</b> and are never automatically promoted to approved HDMC urban localities. <i>Note: Postal PIN coverage does not define HDMC city boundaries, and Dharwad localities/PINs are strictly excluded.</i>
+      </div>
+
+      <form method="post" action="{{ url_for('drainage_view') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="form_action" value="register_area">
+
+        <div class="form-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 14px;">
+          <div class="form-group">
+            <label style="font-weight: 600; color: #065f46;">Area / Locality Name *</label>
+            <input type="text" name="area_name" id="regAreaName" class="form-control" required 
+                   placeholder="e.g. Anand Nagar Extension, Bengeri Cross" style="background: #ffffff;">
+          </div>
+
+          <div class="form-group">
+            <label style="font-weight: 600; color: #065f46;">Street or Landmark (Optional)</label>
+            <input type="text" name="street_landmark" class="form-control" 
+                   placeholder="e.g. Near Govt Primary School, 2nd Main" style="background: #ffffff;">
+          </div>
+
+          <div class="form-group">
+            <label style="font-weight: 600; color: #065f46;">Hubballi PIN Code (Optional)</label>
+            <input type="text" name="pin_code" class="form-control" 
+                   placeholder="e.g. 580020 or 580024" maxlength="6" style="background: #ffffff;">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label style="font-weight: 600; color: #065f46;">Additional Location Details (Optional)</label>
+          <textarea name="additional_details" class="form-control" rows="2" 
+                    placeholder="Provide nearby nala name, culvert reference, or approach road details..." style="background: #ffffff;"></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="btn btn-white" onclick="toggleAddAreaModal(false)">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="background: #059669; border-color: #059669;">
+            ➕ Save &amp; Register Affected Area
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- MAIN TWO-COLUMN WORKFLOW: REPORT FORM + RECENT INCIDENTS -->
+<div class="two-col-grid" style="align-items: start; gap: 24px;">
+
+  <!-- COMPLAINT SUBMISSION FORM -->
+  <section class="panel" id="reportFormPanel">
+    <div class="panel-header">
+      <div>
+        <h3 id="reportFormHeading" style="display: flex; align-items: center; gap: 8px;">
+          <span>🌊</span> Report a Blocked Drain / Flooding
+        </h3>
+        <p>Direct intake for HDMC Stormwater &amp; Underground Drainage (UGD) Division</p>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('drainage_view') }}" enctype="multipart/form-data" id="drainageComplaintForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="form_action" value="submit_complaint">
+
+      <!-- Reporter Info (Protected) -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+        <div class="form-group">
+          <label>Reporter Name *</label>
+          <input type="text" name="reporter_name" class="form-control" required 
+                 placeholder="e.g. Anand Angadi" value="{{ session.get('user', {}).get('full_name', '') }}">
+        </div>
+        <div class="form-group">
+          <label>Contact Phone / Email (Private)</label>
+          <input type="text" name="reporter_contact" class="form-control" 
+                 placeholder="e.g. 9845012345 (Confidential)">
+        </div>
+      </div>
+
+      <!-- Area Selection -->
+      <div class="form-group" style="margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <label style="margin-bottom: 0;">Hubballi Locality / Area *</label>
+          <button type="button" class="btn btn-white btn-sm" onclick="toggleAddAreaModal(true)" style="font-size: 11px; padding: 2px 8px; border-color: #059669; color: #047857;">
+            + Add New Area
+          </button>
+        </div>
+        <select name="area" id="drainageAreaSelect" class="form-control" required>
+          <option value="">-- Select Hubballi Locality --</option>
+
+          {% if user_areas %}
+            <optgroup label="⭐ User-Submitted Areas (Pending Verification)">
+              {% for ua in user_areas %}
+                <option value="{{ ua.name }}" {% if selected_area == ua.name %}selected{% endif %}>
+                  {{ ua.name }} (User-Submitted / Pending Verification)
+                </option>
+              {% endfor %}
+            </optgroup>
+          {% endif %}
+
+          <optgroup label="🏛️ HDMC Catalogue Localities">
+            {% for ca in catalogue_areas %}
+              <option value="{{ ca }}" {% if selected_area == ca or (not selected_area and ca == 'Court Circle') %}selected{% endif %}>
+                {{ ca }}{% if ca in (boundary_uncertain_areas|default([])) %} [Boundary Uncertain]{% endif %}
+              </option>
+            {% endfor %}
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- Custom area input toggle (if needed) -->
+      <div class="form-group" id="customAreaGroup" style="margin-bottom: 12px; display: none;">
+        <label>Enter Custom Locality Name *</label>
+        <input type="text" name="custom_area" id="customAreaInput" class="form-control" placeholder="Enter locality name">
+      </div>
+
+      <!-- Exact Location Landmark & Mandatory Hubballi PIN Code -->
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 12px;">
+        <div class="form-group">
+          <label>Exact Location Landmark *</label>
+          <input type="text" name="location" class="form-control" required 
+                 placeholder="e.g. Underpass culvert near Court Circle, Shirur Park 2nd Cross">
+        </div>
+        <div class="form-group">
+          <label>Hubballi PIN Code *</label>
+          <input type="text" name="pin_code" id="complaintPinCode" class="form-control" required
+                 pattern="[0-9]{6}" maxlength="6" inputmode="numeric"
+                 placeholder="e.g. 580020 or 580021">
+          <small style="color: var(--slate-400); font-size: 11px;">Mandatory 6-digit Hubballi PIN (postal coverage does not define HDMC city limits)</small>
+        </div>
+      </div>
+
+      <!-- Issue Type & Severity -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+        <div class="form-group">
+          <label>Issue Classification *</label>
+          <select name="issue_type" class="form-control" required>
+            <option value="Drainage blockage" selected>Drainage blockage</option>
+            <option value="Overflowing stormwater channel">Overflowing stormwater channel</option>
+            <option value="Road waterlogging">Road waterlogging</option>
+            <option value="Flooding / Property risk">Flooding / Property risk</option>
+            <option value="Damaged drainage culvert">Damaged drainage culvert</option>
+            <option value="Open / Broken manhole">Open / Broken manhole</option>
+            <option value="Other drainage obstruction">Other drainage obstruction</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Severity Level</label>
+          <select name="severity" class="form-control">
+            <option value="Low">Low (Slow drainage)</option>
+            <option value="Medium" selected>Medium (Water ponding on road)</option>
+            <option value="High">High (Submerged lane / nala overflow)</option>
+            <option value="Critical">Critical (Severe flood / building risk)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Observation Date/Time -->
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Observation Date &amp; Time (Optional)</label>
+        <input type="datetime-local" name="observation_datetime" class="form-control">
+      </div>
+
+      <!-- Description -->
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label>Description of Obstruction / Flooding * (Minimum 5 meaningful characters)</label>
+        <textarea name="description" id="drainageDescription" class="form-control" required rows="3"
+                  minlength="5" data-min-meaningful-chars="5"
+                  placeholder="Describe accumulation of garbage, silt, plastic waste, or stormwater overflow..."></textarea>
+      </div>
+
+      <!-- Photo Upload -->
+      <div class="form-group" style="margin-bottom: 18px;">
+        <label>Photographic Evidence (Optional · Max 16 MB)</label>
+        <input type="file" name="drainage_photo" class="form-control"
+               accept="image/png,image/jpeg,image/webp" data-max-bytes="16777216">
+        <small style="color: var(--slate-400); font-size: 11px;">Supported formats: PNG, JPG, JPEG, WEBP (Maximum upload size: 16 MB)</small>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; font-size: 15px; padding: 12px;">
+        🌊 Submit Drainage Incident Report
+      </button>
+    </form>
+  </section>
+
+  <!-- RECORDED INCIDENTS & STATUS TRACKING -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h3>Recorded Drainage Incidents</h3>
+        <p>Active flood, culvert, and stormwater blockage logs</p>
+      </div>
+      <span class="badge badge-warning">{{ drainage_list|length }} Reports</span>
+    </div>
+
+    {% if drainage_list %}
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for d in drainage_list %}
+          <div style="padding: 14px; background: var(--slate-50); border-radius: 8px; border: 1px solid var(--slate-200);">
+            <!-- Header with Title & Badges -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+              <div>
+                <b style="font-size: 14px; color: var(--slate-900);">{{ d.location }}</b>
+                <span style="font-size: 13px; color: var(--slate-600);">({{ d.area }})</span>
+                <span class="badge {% if d.is_user_submitted or d.is_boundary_uncertain %}badge-warning{% else %}badge-neutral{% endif %}" style="font-size: 10px; margin-left: 4px;">
+                  {{ d.area_status }}
+                </span>
+                {% if d.is_boundary_uncertain %}
+                  <span class="badge badge-warning" style="font-size: 10px; margin-left: 4px;">Boundary Uncertain</span>
+                {% endif %}
+                {% if d.is_rural_postal_bo %}
+                  <span class="badge badge-warning" style="font-size: 10px; margin-left: 4px;">Rural Postal B.O. — Outside Confirmed Urban Wards</span>
+                {% endif %}
+              </div>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <span class="badge badge-{{ d.severity|lower }}">{{ d.severity }}</span>
+                <span class="badge badge-primary" style="font-size: 11px;">{{ d.status }}</span>
+              </div>
+            </div>
+
+            <!-- Issue Type & Reference -->
+            <div style="display: flex; gap: 10px; align-items: center; font-size: 11px; color: var(--slate-500); margin-bottom: 6px; flex-wrap: wrap;">
+              <span>Ref: <b>{{ d.display_code }}</b></span>
+              <span>&bull;</span>
+              <span>Issue: <b>{{ d.issue_type }}</b></span>
+              {% if d.observation_datetime %}
+                <span>&bull;</span>
+                <span>Observed: {{ d.observation_datetime }}</span>
+              {% endif %}
+            </div>
+
+            <!-- Description -->
+            <p style="font-size: 12px; color: var(--slate-700); margin: 0 0 8px; line-height: 1.4;">
+              {{ d.clean_description }}
+            </p>
+
+            <!-- Photo Preview (if present) -->
+            {% if d.image_path %}
+              <div style="margin-bottom: 8px;">
+                <img src="{{ url_for('static', filename=d.image_path) }}" alt="Incident photo"
+                     style="width: 80px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid var(--slate-300);">
+              </div>
+            {% endif %}
+
+            <!-- Footer: Reporter & Action Link -->
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--slate-400); border-top: 1px solid var(--slate-200); padding-top: 6px;">
+              <span>Reported by: {{ d.reporter_name }} &bull; {{ d.created_at }}</span>
+              <a href="{{ url_for('drainage_view', track=d.display_code) }}" 
+                 class="btn btn-white btn-sm" style="font-size: 11px; padding: 2px 8px; text-decoration: none;">
+                🔍 View Progress
+              </a>
+            </div>
+
+            <!-- Municipal Staff Inline Status Controls -->
+            {% if can_update_drainage_status %}
+              <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--slate-300); display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
+                <span style="font-size: 10px; color: var(--slate-500); font-weight: 600;">Update Status:</span>
+                <form method="post" action="{{ url_for('drainage_status_update', drainage_id=d.drainage_id) }}" style="display: inline-flex; gap: 4px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <select name="status" style="font-size: 11px; padding: 2px 4px; border-radius: 4px; border: 1px solid var(--slate-300);">
+                    <option value="Reported" {% if d.status == 'Reported' %}selected{% endif %}>Reported</option>
+                    <option value="Inspection Scheduled" {% if d.status == 'Inspection Scheduled' %}selected{% endif %}>Inspection Scheduled</option>
+                    <option value="Clearing In Progress" {% if d.status == 'Clearing In Progress' %}selected{% endif %}>Clearing In Progress</option>
+                    <option value="Resolved" {% if d.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-outline" style="padding: 2px 6px; font-size: 10px;">Save</button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="padding: 30px; text-align: center; color: var(--slate-400);">
+        <p style="font-size: 14px; margin-bottom: 6px;">No drainage or waterlogging incidents recorded yet.</p>
+        <p style="font-size: 12px;">Use the form to report road waterlogging or drainage blockages.</p>
+      </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleAddAreaModal(show) {
+  var modal = document.getElementById("addAreaModal");
+  if (!modal) return;
+  modal.style.display = show ? "block" : "none";
+  if (show) {
+    var input = document.getElementById("regAreaName");
+    if (input) {
+      input.focus();
+      input.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+}
+
+function focusReportForm() {
+  var heading = document.getElementById("reportFormHeading");
+  var input = document.querySelector("#drainageComplaintForm input[name='reporter_name']");
+  if (heading) {
+    heading.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  if (input) {
+    input.focus();
+  }
+}
+
+// Auto scroll to tracking section if present
+document.addEventListener("DOMContentLoaded", function() {
+  var trackSection = document.getElementById("trackedResultSection");
+  if (trackSection) {
+    trackSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+});
+</script>
+{% endblock %}

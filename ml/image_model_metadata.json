@@ -1,0 +1,99 @@
+{
+  "model_architecture": "MobileNetV2 (Transfer Learning)",
+  "pretrained_weights": "ImageNet",
+  "input_shape": [
+    224,
+    224,
+    3
+  ],
+  "num_classes": 4,
+  "categories": [
+    "Dry",
+    "Sanitary",
+    "Special-care",
+    "Wet"
+  ],
+  "class_indices": {
+    "Dry": 0,
+    "Sanitary": 1,
+    "Special-care": 2,
+    "Wet": 3
+  },
+  "status": "Trained and Evaluated",
+  "best_epoch": 15,
+  "total_epochs_trained": 15,
+  "total_optimizer_steps": 5430,
+  "evaluation": {
+    "validation_accuracy_percent": 98.48,
+    "validation_loss": 0.04587,
+    "macro_f1_percent": 97.06,
+    "weighted_f1_percent": 98.48,
+    "correct_predictions": 1422,
+    "incorrect_predictions": 22,
+    "total_val_samples": 1444,
+    "per_class": {
+      "Dry": {
+        "precision": 0.9909,
+        "recall": 0.9891,
+        "f1_score": 0.99,
+        "support": 1096
+      },
+      "Sanitary": {
+        "precision": 0.9722,
+        "recall": 0.9211,
+        "f1_score": 0.9459,
+        "support": 38
+      },
+      "Special-care": {
+        "precision": 1.0,
+        "recall": 0.9858,
+        "f1_score": 0.9929,
+        "support": 141
+      },
+      "Wet": {
+        "precision": 0.9371,
+        "recall": 0.9704,
+        "f1_score": 0.9535,
+        "support": 169
+      }
+    }
+  },
+  "dataset_provenance": {
+    "total_images": 7230,
+    "train_images": 5786,
+    "val_images": 1444,
+    "sources": [
+      {
+        "name": "TrashNet",
+        "authors": "Gary Thung and Mindy Yang (Stanford University)",
+        "target_class": "Dry",
+        "license": "Open Source / Educational Reuse (GitHub) — formal SPDX license requires verification"
+      },
+      {
+        "name": "RealWaste",
+        "authors": "Sam Single, Golam Sorwar, Michael Phillips, Md Rafiqul Islam, Jun Shen (MDPI 2023)",
+        "target_class": "Wet, Dry",
+        "license": "Divergence recorded in manifest: UCI lists CC BY 4.0; GitHub sam-single/realwaste lists CC BY-NC-SA 4.0 — requires license verification before commercial/non-academic use"
+      },
+      {
+        "name": "Sanitary-Pad-Waste-Segregation-System",
+        "authors": "pm0221 (GitHub / Roboflow)",
+        "target_class": "Sanitary",
+        "license": "Requires SPDX license verification (manifest records educational and research purposes, Roboflow source)"
+      },
+      {
+        "name": "Biomedical_Waste_Dataset",
+        "authors": "akmalahmed525 (GitHub / Roboflow)",
+        "target_class": "Special-care",
+        "license": "Requires SPDX license verification (manifest records academic research, Roboflow source)"
+      }
+    ]
+  },
+  "independent_test_status": "BLOCKED_NO_INDEPENDENT_TEST_SET",
+  "split_leakage_audit_summary": {
+    "exact_sha256_train_val_overlap_count": 0,
+    "near_dhash_train_val_overlap_count": 28,
+    "breakdown": "6 genuine Roboflow-augmented Sanitary duplicates (15.8% of 38 Sanitary val images), 3 same-session burst pairs, and 19 studio-background TrashNet dHash false positives"
+  },
+  "academic_disclosure": "Trained and evaluated on external benchmark validation datasets (5,786 train / 1,444 val from TrashNet, RealWaste, Sanitary-Pad-Waste-Segregation-System, and Biomedical_Waste_Dataset). Achieves 98.48% validation accuracy (independent ml/dataset/test/ set not yet evaluated). Confirms close-up classification capability under academic conditions, not unconstrained Hubballi municipal street or CCTV accuracy."
+}

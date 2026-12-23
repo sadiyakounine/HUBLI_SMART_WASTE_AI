@@ -1,0 +1,434 @@
+[
+  {
+    "locality_name": "Chennamma Circle",
+    "snapped_node": "Chennamma Circle",
+    "node_id": "HUB-NODE-01",
+    "latitude": 15.3533,
+    "longitude": 75.1384,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Court Circle",
+    "snapped_node": "Court Circle",
+    "node_id": "HUB-NODE-02",
+    "latitude": 15.351,
+    "longitude": 75.134,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "CBT Area",
+    "snapped_node": "CBT Area",
+    "node_id": "HUB-NODE-03",
+    "latitude": 15.349,
+    "longitude": 75.132,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "CBT / City Bus Terminal",
+    "snapped_node": "CBT Area",
+    "node_id": "HUB-NODE-03",
+    "latitude": 15.349,
+    "longitude": 75.132,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Old Hubballi",
+    "snapped_node": "Old Hubballi",
+    "node_id": "HUB-NODE-04",
+    "latitude": 15.342,
+    "longitude": 75.143,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Old Hubli (Durgad Bail)",
+    "snapped_node": "Old Hubballi",
+    "node_id": "HUB-NODE-04",
+    "latitude": 15.342,
+    "longitude": 75.143,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Durgad Bail",
+    "snapped_node": "Durgad Bail",
+    "node_id": "HUB-NODE-05",
+    "latitude": 15.343,
+    "longitude": 75.144,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Broadway",
+    "snapped_node": "Broadway",
+    "node_id": "HUB-NODE-06",
+    "latitude": 15.3445,
+    "longitude": 75.1395,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Station Road",
+    "snapped_node": "Station Road",
+    "node_id": "HUB-NODE-07",
+    "latitude": 15.3468,
+    "longitude": 75.1425,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Keshwapur",
+    "snapped_node": "Keshwapur",
+    "node_id": "HUB-NODE-08",
+    "latitude": 15.3621,
+    "longitude": 75.1482,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Keshwapur Traffic Island",
+    "snapped_node": "Keshwapur",
+    "node_id": "HUB-NODE-08",
+    "latitude": 15.3621,
+    "longitude": 75.1482,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Bengeri",
+    "snapped_node": "Bengeri",
+    "node_id": "HUB-NODE-09",
+    "latitude": 15.3725,
+    "longitude": 75.161,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Bengeri Extension",
+    "snapped_node": "Bengeri",
+    "node_id": "HUB-NODE-09",
+    "latitude": 15.3725,
+    "longitude": 75.161,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Kusugal Road",
+    "snapped_node": "Kusugal Road",
+    "node_id": "HUB-NODE-10",
+    "latitude": 15.368,
+    "longitude": 75.168,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Vidya Nagar",
+    "snapped_node": "Vidya Nagar",
+    "node_id": "HUB-NODE-11",
+    "latitude": 15.3687,
+    "longitude": 75.1226,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Vidyanagar KLE Cross",
+    "snapped_node": "Vidya Nagar",
+    "node_id": "HUB-NODE-11",
+    "latitude": 15.3687,
+    "longitude": 75.1226,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Shirur Park",
+    "snapped_node": "Shirur Park",
+    "node_id": "HUB-NODE-12",
+    "latitude": 15.374,
+    "longitude": 75.118,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Akshay Colony",
+    "snapped_node": "Akshay Colony",
+    "node_id": "HUB-NODE-13",
+    "latitude": 15.378,
+    "longitude": 75.112,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Deshpande Nagar",
+    "snapped_node": "Deshpande Nagar",
+    "node_id": "HUB-NODE-14",
+    "latitude": 15.357,
+    "longitude": 75.132,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Hosur",
+    "snapped_node": "Hosur",
+    "node_id": "HUB-NODE-15",
+    "latitude": 15.355,
+    "longitude": 75.128,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Unkal",
+    "snapped_node": "Unkal",
+    "node_id": "HUB-NODE-16",
+    "latitude": 15.3855,
+    "longitude": 75.1165,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Unkal Lake Promenade",
+    "snapped_node": "Unkal",
+    "node_id": "HUB-NODE-16",
+    "latitude": 15.3855,
+    "longitude": 75.1165,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Bairidevarkoppa",
+    "snapped_node": "Bairidevarkoppa",
+    "node_id": "HUB-NODE-17",
+    "latitude": 15.395,
+    "longitude": 75.105,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Navanagar",
+    "snapped_node": "Navanagar",
+    "node_id": "HUB-NODE-18",
+    "latitude": 15.405,
+    "longitude": 75.087,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Navanagar HDMC Zonal",
+    "snapped_node": "Navanagar",
+    "node_id": "HUB-NODE-18",
+    "latitude": 15.405,
+    "longitude": 75.087,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Amargol",
+    "snapped_node": "Amargol",
+    "node_id": "HUB-NODE-19",
+    "latitude": 15.418,
+    "longitude": 75.08,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Rayapur",
+    "snapped_node": "Rayapur",
+    "node_id": "HUB-NODE-20",
+    "latitude": 15.43,
+    "longitude": 75.065,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Gokul Road",
+    "snapped_node": "Gokul Road",
+    "node_id": "HUB-NODE-21",
+    "latitude": 15.3582,
+    "longitude": 75.0975,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Gokul Road Industrial Gate",
+    "snapped_node": "Gokul Road",
+    "node_id": "HUB-NODE-21",
+    "latitude": 15.3582,
+    "longitude": 75.0975,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Airport Road",
+    "snapped_node": "Airport Road",
+    "node_id": "HUB-NODE-22",
+    "latitude": 15.361,
+    "longitude": 75.089,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Tarihal",
+    "snapped_node": "Tarihal",
+    "node_id": "HUB-NODE-23",
+    "latitude": 15.335,
+    "longitude": 75.085,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Gabbur",
+    "snapped_node": "Gabbur",
+    "node_id": "HUB-NODE-24",
+    "latitude": 15.318,
+    "longitude": 75.145,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Anand Nagar",
+    "snapped_node": "Anand Nagar",
+    "node_id": "HUB-NODE-25",
+    "latitude": 15.334,
+    "longitude": 75.138,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Mantur Road",
+    "snapped_node": "Mantur Road",
+    "node_id": "HUB-NODE-26",
+    "latitude": 15.338,
+    "longitude": 75.158,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Ashok Nagar",
+    "snapped_node": "Ashok Nagar",
+    "node_id": "HUB-NODE-27",
+    "latitude": 15.3625,
+    "longitude": 75.1155,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Bhavani Nagar",
+    "snapped_node": "Bhavani Nagar",
+    "node_id": "HUB-NODE-28",
+    "latitude": 15.34,
+    "longitude": 75.151,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Lingaraj Nagar",
+    "snapped_node": "Lingaraj Nagar",
+    "node_id": "HUB-NODE-29",
+    "latitude": 15.371,
+    "longitude": 75.127,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Gopankoppa",
+    "snapped_node": "Gopankoppa",
+    "node_id": "HUB-NODE-30",
+    "latitude": 15.379,
+    "longitude": 75.172,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Manjunath Nagar",
+    "snapped_node": "Manjunath Nagar",
+    "node_id": "HUB-NODE-31",
+    "latitude": 15.369,
+    "longitude": 75.093,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Rajnagar",
+    "snapped_node": "Rajnagar",
+    "node_id": "HUB-NODE-32",
+    "latitude": 15.3785,
+    "longitude": 75.1245,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Karwar Road Industrial Belt",
+    "snapped_node": "Karwar Road Industrial Belt",
+    "node_id": "HUB-NODE-33",
+    "latitude": 15.326,
+    "longitude": 75.125,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Vishweshwar Nagar",
+    "snapped_node": "Vishweshwar Nagar",
+    "node_id": "HUB-NODE-34",
+    "latitude": 15.331,
+    "longitude": 75.148,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Ayodhya Nagar",
+    "snapped_node": "Ayodhya Nagar",
+    "node_id": "HUB-NODE-35",
+    "latitude": 15.336,
+    "longitude": 75.144,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Nekar Nagar",
+    "snapped_node": "Nekar Nagar",
+    "node_id": "HUB-NODE-36",
+    "latitude": 15.329,
+    "longitude": 75.154,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Shanti Nagar",
+    "snapped_node": "Shanti Nagar",
+    "node_id": "HUB-NODE-37",
+    "latitude": 15.367,
+    "longitude": 75.153,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Kumareshwar Nagar",
+    "snapped_node": "Kumareshwar Nagar",
+    "node_id": "HUB-NODE-38",
+    "latitude": 15.412,
+    "longitude": 75.091,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Channapet",
+    "snapped_node": "Channapet",
+    "node_id": "HUB-NODE-39",
+    "latitude": 15.347,
+    "longitude": 75.155,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  },
+  {
+    "locality_name": "Bankapur Chowk",
+    "snapped_node": "Bankapur Chowk",
+    "node_id": "HUB-NODE-40",
+    "latitude": 15.324,
+    "longitude": 75.139,
+    "snapping_distance_m": 0.0,
+    "status": "Confirmed Snapped to Drivable Road Network"
+  }
+]
